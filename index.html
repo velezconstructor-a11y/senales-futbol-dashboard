@@ -824,7 +824,33 @@ function ccJustaVeredicto(mk, t, p){
   }
   return {txt, ok, pocos, fueraVip};
 }
-function ccRangoTxt(mk, t, cuota, p){
+// 29 nov 2026 (pedido: "a las señales estables que pierden por muy poco, ponles la cuota minima a la que ganarian"):
+// data.cuota_minima.senales[mercado][señal] (cuota_confianza.cuota_minima_senales). Trae una tabla [cuota, cuota minima,
+// acierto%] a lo largo de los precios de la señal: se usa la fila mas cercana al precio del partido, porque el acierto
+// BAJA cuando la cuota SUBE y un solo numero por señal quedaria bajo para las cuotas altas.
+function ccMinSenal(mk, t){ const M = (DATA && DATA.cuota_minima && DATA.cuota_minima.senales) || {}; return (M[mk] || {})[t] || null; }
+function ccMinFila(mk, t, cuota){
+  const z = ccMinSenal(mk, t), c = Number(cuota);
+  if(!z || !Array.isArray(z.tabla) || !z.tabla.length || !isFinite(c) || c <= 1) return null;
+  let b = z.tabla[0];
+  for(const f of z.tabla){ if(Math.abs(f[0] - c) < Math.abs(b[0] - c)) b = f; }
+  const fuera = c < z.tabla[0][0] - 0.1 || c > z.tabla[z.tabla.length - 1][0] + 0.1;
+  return {cmin: Number(b[1]), acierto: Number(b[2]), fuera, z};
+}
+function ccMinTxt(mk, t, cuota){
+  const f = ccMinFila(mk, t, cuota);
+  if(!f) return "";
+  const z = f.z, pr = z.prueba || {}, c = Number(cuota);
+  const ya = c >= f.cmin - 1e-9;
+  const globo = `Cuota mínima para ganar con el acierto real de esta señal: ${f.cmin.toFixed(2)} (acierto ${vipFmt(f.acierto, 0, false)}% en los partidos de esta señal con precio parecido; 1.02 ÷ acierto). `
+    + `La señal pierde a la cuota de Footy (${vipPct(z.roi)} en ${vipN(z.n)} partidos). Probado sin trampa (cada partido con la cuota mínima calculada solo con los anteriores, ${vipN(pr.n)} partidos): ${vipFmt(pr.uds_footy, 1)}u a la cuota de Footy contra ${vipFmt(pr.uds_min, 1)}u a la cuota mínima. `
+    + `Es el precio de equilibrio: con ${vipN(z.n)} partidos el número se mueve ±0.1. Footy no sabe cuánto paga tu casa: compara con la tuya.`
+    + (f.fuera ? " La cuota de este partido está fuera de los precios habituales de la señal." : "");
+  const col = ya ? "var(--win)" : "var(--amber)";
+  return ` <span style="font-size:0.95em;color:${col};" title="${vipEsc(globo)}">· 💰 cuota mínima ${f.cmin.toFixed(2)}${ya ? " (Footy ya la paga ✓)" : ` (Footy paga ${c.toFixed(2)}: tu casa debe pagar ${f.cmin.toFixed(2)} o más)`}${f.fuera ? " · precio poco habitual en esta señal" : ""}</span>`;
+}
+function ccRangoTxt(mk, t, cuota, p){ return ccRangoTxt0(mk, t, cuota, p) + ccMinTxt(mk, t, cuota); }
+function ccRangoTxt0(mk, t, cuota, p){
   const C = (DATA && DATA.cuota_confianza) || {};
   const r = (C[mk] || {})[t];
   if(!r) return C[mk] ? ` <span class="vip-dim" style="font-size:0.95em;">· 🎯 menos de 30 partidos, sin rango todavía</span>` : "";
@@ -930,7 +956,7 @@ function notaRescateO15(p){
   if(!motivo || motivo === "ninguno_evitar_o15" || motivo === "candado_sin_cuota") return "";
   const texto = ETIQUETAS_O15[motivo] || motivo;
   const opacidad = p.sug_o15 === "JUGAR" ? "1" : "0.6";
-  return ` · <span title="Por que se activo esta señal de Over 1.5" style="color:var(--amber);opacity:${opacidad};">${texto}</span>`;
+  return ` · <span title="Por que se activo esta señal de Over 1.5" style="color:var(--amber);opacity:${opacidad};">${texto}</span>${ccMinTxt("Over 1.5", motivo, ccCuotaMercado(p, "Over 1.5"))}`;
 }
 
 const ETIQUETAS_HT05 = {
@@ -2233,6 +2259,27 @@ function cambiarRangoOn(v){ RANGO_SOLO_ON = !!v; if(DATA) render(DATA); }
 function cambiarRangoJugar(v){ RANGO_SOLO_JUGAR = !!v; if(DATA) render(DATA); }
 const RANGO_JUGAR_VAL = {"BTTS": "JUGAR", "Over 2.5": "JUGAR", "Over 1.5": "JUGAR", "Combinada": "VIP"};
 
+// 29 nov 2026: tabla de las señales estables que pierden por poco, con la cuota minima a la que ganarian.
+function cuotaMinimaHtml(data){
+  const M = data && data.cuota_minima, S = M && M.senales;
+  if(!S) return "";
+  const mks = RANGO_MERCADOS.filter(mk => S[mk] && Object.keys(S[mk]).length && (RANGO_MK === "todos" || RANGO_MK === mk));
+  const par = M.parametros || {};
+  const filas = mks.map(mk => Object.entries(S[mk]).sort((a, b) => (b[1].prueba.uds_min - b[1].prueba.uds_footy) - (a[1].prueba.uds_min - a[1].prueba.uds_footy))
+    .map(([t, z]) => { const pr = z.prueba || {};
+      return `<tr><td style="min-width:200px;white-space:normal;" title="${vipEsc(ccNombreCompleto(mk, t))}">${vipEsc(ccNombre(mk, t))}<div class="vip-dim" style="font-size:11px;">${vipEsc(RANGO_MK_TXT[mk] || mk)}</div></td>
+        <td class="num">${vipPct(z.roi)}<div class="vip-dim" style="font-size:11px;">${vipFmt(z.uds, 1)}u · ${vipN(z.n)}</div></td>
+        <td class="num">${Number(z.cuota_media).toFixed(2)}<div class="vip-dim" style="font-size:11px;">acierto ${vipFmt(z.acierto, 0, false)}%</div></td>
+        <td class="num"><b style="color:var(--amber);">${Number(z.cuota_min_media).toFixed(2)}</b><div class="vip-dim" style="font-size:11px;">${z.sube_pct == null ? "" : "+" + vipFmt(z.sube_pct, 0, false) + "% sobre Footy"}</div></td>
+        <td class="num"><span style="color:${vipCol(pr.uds_footy)};">${vipFmt(pr.uds_footy, 1)}u</span> → <b style="color:${vipCol(pr.uds_min)};">${vipFmt(pr.uds_min, 1)}u</b><div class="vip-dim" style="font-size:11px;">${vipPct(pr.roi_footy)} → ${vipPct(pr.roi_min)} · ${vipN(pr.n)} partidos</div></td></tr>`; }).join("")).join("");
+  if(!filas) return "";
+  return `<div class="vip-verdict" style="margin:0 0 12px;font-size:13px;">
+      <p><b>💰 Cuota mínima de las señales estables que pierden por poco</b></p>
+      <p>Son señales con ${vipN(par.min_n || 100)}+ partidos que pierden menos de ${vipFmt(Math.abs(par.roi_min || 6), 0, false)}% a la cuota de Footy, con acierto estable en el tiempo y una prueba justa que no se hunde. Si tu casa paga <b>más</b> que Footy, la cuota mínima es el precio al que dejan de perder: cuota mínima = ${vipFmt(par.margen || 1.02, 2, false)} ÷ acierto de esa señal con precios parecidos (el acierto baja cuando la cuota sube, por eso cada partido lleva la suya).</p>
+      <div class="vip-scroll vip-corta"><table class="cmp-table"><thead><tr><th>Señal</th><th class="num">A cuota Footy<div class="vip-dim" style="font-size:10px;text-transform:none;">ROI · unidades · partidos</div></th><th class="num">Cuota media<div class="vip-dim" style="font-size:10px;text-transform:none;">y acierto</div></th><th class="num">Cuota mínima<div class="vip-dim" style="font-size:10px;text-transform:none;">a la cuota media</div></th><th class="num">Unidades en la prueba justa<div class="vip-dim" style="font-size:10px;text-transform:none;">cuota Footy → cuota mínima</div></th></tr></thead><tbody>${filas}</tbody></table></div>
+      <p class="vip-dim" style="font-size:12px;margin-top:6px;">«Unidades en la prueba justa»: cada partido (desde el 61 de cada señal) con la cuota mínima calculada solo con los partidos anteriores, 1 unidad por partido. Es el precio de equilibrio con un pequeño margen: la cifra se mueve ±0.1 por azar y <b>Footy no dice cuánto paga tu casa</b>, así que solo sirve si tu casa de verdad paga eso. En la Combinada la cuota es estimada. En las tarjetas de los partidos aparece como «💰 cuota mínima» junto a cada señal. No es garantía ni consejo financiero.</p>
+    </div>`;
+}
 function renderEnRango(data){
   const E = data.en_rango;
   if(!E || E.error || !E.lista) return '<div class="empty">Todavía no hay datos de esta pestaña. Corre el workflow una vez con el backtest.py nuevo.</div>';
@@ -2375,6 +2422,7 @@ function renderEnRango(data){
       </div>
       ${esperadoHtml}
       ${justaResHtml}
+      ${cuotaMinimaHtml(data)}
       ${delDia.length ? `<p class="vip-dim" style="font-size:12px;margin:0 0 6px;">${vipN(delDia.length)} partido${delDia.length === 1 ? "" : "s"} · ${vipN(delDia.filter(f => nOnF(f) > 0).length)} con al menos una señal encendida en su rango. Primero los de más señales encendidas.</p><div class="vip-scroll rango-tabla"><table class="cmp-table">${cab}<tbody>${delDia.map(f => fila(f, false)).join("")}</tbody></table></div>`
                       : '<div class="empty">No hay partidos con señales en su rango para este día y este filtro.</div>'}
     </section>
