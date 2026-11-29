@@ -879,6 +879,7 @@ function cminPick(p, mercadoKey){
   let best = null;
   et.forEach(t => {
     const z = S[t]; if(!z) return;
+    if(z.estado && z.estado.activa === false) return;      // 29 nov 2026: «⏸️ fuera por ahora» (freno del seguimiento)
     const f = ccMinFila(mk, t, cuota);
     if(!f || f.fuera) return;
     const T = z.tabla || [];
@@ -958,8 +959,15 @@ function cminTarjeta(x){
   </div>`;
 }
 function renderVipCmin(data, picks, mks){
-  const M = (data && data.cuota_minima) || {}, par = M.parametros || {};
+  const M = (data && data.cuota_minima) || {}, par = M.parametros || {}, fr = par.freno || {}, vu = par.vuelve || {};
   const sen = cminSenalesDe(mks);
+  const fuera = sen.filter(x => x.z.estado && x.z.estado.activa === false);
+  const semaf = (z) => { const e = z.estado; if(!e) return ""; const u = e.ult60 || {};
+    const txt = u.n ? `últimos ${vipN(fr.dias || 60)} días: acierta ${vipFmt(u.acierto, 0, false)}% y pide ${vipFmt(u.acierto_pide, 0, false)}% (${vipN(u.n)} partidos)` : "sin partidos en los últimos días";
+    return e.semaforo === "fuera" ? `<div style="font-size:11px;margin-top:3px;color:var(--loss);">⏸️ fuera por ahora desde el ${vipFechaCorta(e.fuera_desde)} · ${txt}</div>`
+      : e.semaforo === "vigilar" ? `<div style="font-size:11px;margin-top:3px;color:var(--amber);">🟡 vigilar · ${txt}</div>`
+      : `<div style="font-size:11px;margin-top:3px;color:var(--win);">🟢 ${txt}</div>`; };
+  const nSem = (k) => sen.filter(x => x.z.estado && x.z.estado.semaforo === k).length;
   const nomMks = mks.map(m => ({btts: "Ambos Marcan", o25: "Over 2.5", combo: "Combinada"}[m])).join(" y ");
   const titulo = `<p class="section-title">💰 VIP con cuota mínima · ${vipEsc(nomMks)}</p>`;
   if(!sen.length) return `<section>${titulo}<div class="empty">Ninguna señal de ${vipEsc(nomMks)} cumple hoy la regla.</div></section>`;
@@ -973,7 +981,7 @@ function renderVipCmin(data, picks, mks){
   const diaTxt = DIA_SELECCIONADO === "hoy" ? "hoy" : (DIA_SELECCIONADO === "manana" ? "mañana" : "pasado mañana");
   const filas = sen.sort((a, b) => (b.z.prueba.uds_min - b.z.prueba.uds_footy) - (a.z.prueba.uds_min - a.z.prueba.uds_footy)).map(({m, mk, t, z}) => {
     const pr = z.prueba || {};
-    return `<tr><td style="white-space:normal;" title="${vipEsc(ccNombreCompleto(mk, t))}"><b>${vipEsc(ccNombre(mk, t))}</b><div class="vip-dim" style="font-size:11px;">${vipEsc({btts: "Ambos Marcan", o25: "Over 2.5", combo: "Combinada"}[m])} · ${vipN(z.n)} partidos · acierta ${vipFmt(z.acierto, 0, false)}% (1ª mitad ${vipFmt(z.mitades[0], 0, false)}% · 2ª ${vipFmt(z.mitades[1], 0, false)}%)</div></td>
+    return `<tr><td style="white-space:normal;" title="${vipEsc(ccNombreCompleto(mk, t))}"><b>${vipEsc(ccNombre(mk, t))}</b><div class="vip-dim" style="font-size:11px;">${vipEsc({btts: "Ambos Marcan", o25: "Over 2.5", combo: "Combinada"}[m])} · ${vipN(z.n)} partidos · acierta ${vipFmt(z.acierto, 0, false)}% (1ª mitad ${vipFmt(z.mitades[0], 0, false)}% · 2ª ${vipFmt(z.mitades[1], 0, false)}%)</div>${semaf(z)}</td>
       <td class="num" style="white-space:normal;min-width:110px;"><b style="font-size:15px;color:var(--amber);">${Number(z.cuota_min_media).toFixed(2)}</b><div class="vip-dim" style="font-size:11px;">Footy media ${Number(z.cuota_media).toFixed(2)} · ROI ${vipPct(z.roi)}</div><div style="font-size:11px;margin-top:3px;">sin trampa a la mínima: <b style="color:${vipCol(pr.roi_min)};">${vipPct(pr.roi_min)}</b> <span class="vip-dim">(${vipFmt(pr.uds_min, 1)} u en ${vipN(pr.n)})</span></div></td></tr>`;
   }).join("");
   return `<section>${titulo}
@@ -981,12 +989,14 @@ function renderVipCmin(data, picks, mks){
         <p><b>Señales estables que a la cuota de Footy quedan cerca de cero</b> (entre ${vipPct(par.roi_min != null ? par.roi_min : -6)} y ${vipPct(par.roi_max != null ? par.roi_max : 3)}): aciertan parecido en todo su historial y solo les falta precio. Con ese acierto, <b>desde la cuota mínima son rentables</b>.</p>
         <p><b>La regla: entrarle solo si tu casa paga la cuota mínima o más.</b> Cada partido trae la suya (el acierto baja cuando la cuota sube). Solo salen los que piden como mucho 10% más que Footy. <b>No se envía al Telegram.</b></p>
         <p class="vip-dim" style="font-size:12px;">No es fijo: la cuota mínima está puesta para ganar ~2% si la señal sigue acertando como hasta ahora; el número se mueve ±0.1 por azar. En la combinada la cuota de Footy es estimada.</p>
+        <p class="vip-dim" style="font-size:12px;"><b>Seguimiento:</b> una señal sale sola si deja de ser estable (acierto de sus dos mitades a más de ${vipN(par.dif_acierto || 10)} puntos) o si a su cuota mínima deja de ganar en su historial. Y si en los últimos ${vipN(fr.dias || 60)} días (${vipN(fr.n || 40)}+ partidos) pierde más de ${vipFmt(Math.abs(fr.roi != null ? fr.roi : -10), 0, false)}% aun a su cuota mínima, queda <b>⏸️ fuera por ahora</b>: se sigue midiendo y vuelve sola con ${vipN(vu.n || 30)} partidos y ${vipPct(vu.roi != null ? vu.roi : 3)} o más. 🟡 = en los últimos ${vipN(fr.dias || 60)} días pierde a su cuota mínima: vigilar.</p>
       </div>
+      ${fuera.length ? `<div class="vip-aviso" style="margin:0 0 12px;">⏸️ <b>Fuera por ahora:</b> ${fuera.map(({mk, t, z}) => { const e = z.estado || {}, u = e.ult60 || {}; return `<b>${vipEsc(ccNombre(mk, t))}</b> (desde el ${vipFechaCorta(e.fuera_desde)}: en los últimos ${vipN(fr.dias || 60)} días acierta ${vipFmt(u.acierto, 0, false)}% y su cuota mínima pide ${vipFmt(u.acierto_pide, 0, false)}%)`; }).join(" · ")}. No sale en los partidos de abajo hasta que se recupere.</div>` : ""}
       <div class="tb-tile" style="margin:0 0 12px;"><div class="tb-k">En vivo · desde el ${vipFechaCorta((M.vivo || {}).desde || "2026-11-29")} (la prueba que cuenta)</div><div class="tb-s" style="margin-top:6px;">${rec(V)}</div>
         ${Rf && Rf.n ? `<div class="tb-s vip-dim" style="margin-top:6px;font-size:12px;">Referencia, la misma regla del ${vipFechaCorta((M.referencia || {}).desde)} al ${vipFechaCorta(((M.referencia || {}).hasta) || "")} (optimista: con esos datos se eligieron las señales): ${rec(Rf)}</div>` : ""}</div>
       <p class="section-title obs-sub">💰 Partidos · ${diaTxt}</p>
       ${dia.length ? dia.map(cminTarjeta).join("") : `<div class="vip-pick-vacio">Ningún partido de estas señales ${diaTxt} con la cuota dentro de lo realista.</div>`}
-      <details class="lista-todos" style="margin-top:14px;"><summary>Ver las ${sen.length} señales y su cuota mínima</summary>
+      <details class="lista-todos" style="margin-top:14px;"><summary>Ver las ${sen.length} señales: cuota mínima y seguimiento (🟢 ${nSem("ok")} · 🟡 ${nSem("vigilar")} · ⏸️ ${nSem("fuera")})</summary>
         <table class="cmp-table"><thead><tr><th>Señal</th><th class="num">Cuota mínima<div class="vip-dim" style="font-size:10px;text-transform:none;">a su cuota media</div></th></tr></thead><tbody>${filas}</tbody></table>
         <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:8px 0 0;">Regla de entrada: ${vipN(par.min_n || 50)}+ partidos; ROI a la cuota de Footy entre ${vipPct(par.roi_min != null ? par.roi_min : -6)} y ${vipPct(par.roi_max != null ? par.roi_max : 3)}; acierto de la 1ª y 2ª mitad a ${vipN(par.dif_acierto || 10)} puntos o menos; y, probada sin mirar el futuro (cada partido con la cuota mínima calculada solo con los anteriores), a esa cuota ganó ${vipPct(par.prueba_min != null ? par.prueba_min : 1)} o más.</p>
       </details>
@@ -2722,7 +2732,7 @@ function cambiarSubVip(tab, sub){
 function vipSubBar(tab, txtVip, txtObs){
   const s = VIP_SUB[tab] || "vip";
   // 29 nov 2026: tercera vista «💰 Cuota mínima» (señales estables cerca de cero: entrar si tu casa paga la cuota mínima)
-  const nC = cminSenalesDe(tab === "vip" ? ["btts"] : ["o25", "combo"]).length;
+  const nC = cminSenalesDe(tab === "vip" ? ["btts"] : ["o25", "combo"]).filter(x => !(x.z.estado && x.z.estado.activa === false)).length;
   const btnC = nC ? `
     <button class="vip-subtab cmin ${s === "cmin" ? "activo" : ""}" role="tab" aria-selected="${s === "cmin"}" onclick="cambiarSubVip('${tab}','cmin')">💰 Cuota mínima<small>${nC} ${nC === 1 ? "señal" : "señales"} · ${cminPicksDia(PICKS_DIA, tab === "vip" ? ["btts"] : ["o25", "combo"]).filter(x => x.pend).length} por jugar</small></button>` : "";
   return `<div class="vip-subtabs" role="tablist">
