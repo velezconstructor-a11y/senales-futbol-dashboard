@@ -348,6 +348,8 @@
   .tarj-senal{font-size:12px;color:var(--chalk);margin-top:4px;line-height:1.35;}
   .cmin-linea{font-size:12px;font-weight:600;margin-top:4px;line-height:1.35;color:var(--amber);}
   .cmin-linea.ok{color:var(--win);}
+  .tarj-hist{font-size:11px;color:var(--chalk-dim);margin-top:3px;line-height:1.4;}
+  .tarj-hist b{color:var(--chalk);font-weight:600;}
   details.tarj-det{margin-top:4px;font-size:11px;}
   details.tarj-det > summary{cursor:pointer;color:var(--chalk-dim);list-style:none;font-family:var(--mono);}
   details.tarj-det > summary::-webkit-details-marker{display:none;}
@@ -867,6 +869,37 @@ const CMIN_COLS = {btts: ["motivo_btts", "motivos_btts_todos"], o25: ["motivo_o2
                    o15: ["motivo_o15", "motivos_o15_todos"], combo: ["motivo_combo", "motivos_combo_todos"]};
 const CMIN_TOPE = 1.10;      // solo se muestra si la cuota mínima está como mucho 10% por encima de la de Footy
 const CASA_NOMBRE = {"betplay": "BetPlay", "betsson": "Betsson", "betano": "Betano", "bet365": "bet365", "bwin": "bwin", "stake": "Stake", "codere.es": "Codere"};
+// 29 nov 2026 (pedido: "debería aparecer en todas las pestañas, en cada partido, el % de acierto de dicha señal desde
+// que se creó"): línea «📊» con el historial completo de la señal (o del grupo, en el VIP) y lo que pide la cuota del
+// partido (100 / cuota) para ganar. data.senal_hist = {mercado: {señal: [partidos, acierto %, ROI %, primer partido]}}.
+function histDe(mk, senal){
+  if(!senal) return null;
+  const z = ((((DATA || {}).senal_hist) || {})[mk] || {})[senal];
+  if(z) return {n: z[0], acierto: z[1], roi: z[2], desde: z[3]};
+  if(mk === "HT05"){      // el 1er tiempo no está en senal_hist: su récord del comparativo (sin fecha de inicio)
+    const m = (((((DATA || {}).comparativo) || {}).historico) || {}).motivos_ht05 || {};
+    const r = m[senal];
+    if(r && r.total) return {n: r.total, acierto: r.ganados / r.total * 100, roi: (r.profit_u || 0) / r.total * 100, desde: null};
+  }
+  return null;
+}
+function histSuma(L){      // suma de tramos {n, ganados, uds} sin solaparse (antes / previo / prueba)
+  const T = (L || []).filter(x => x && x.n);
+  const n = T.reduce((a, x) => a + x.n, 0);
+  if(!n) return null;
+  const g = T.reduce((a, x) => a + (x.ganados || 0), 0), u = T.reduce((a, x) => a + (x.uds || 0), 0);
+  return {n, acierto: g / n * 100, roi: u / n * 100, desde: null};
+}
+function histTxt(h, cuota, quien){
+  if(!h || !h.n) return "";
+  const c = Number(cuota), pide = isFinite(c) && c > 1 ? 100 / c : null;
+  const ok = pide != null && h.acierto >= pide - 1e-9;
+  return `<div class="tarj-hist" title="Todos los partidos que tuvo ${quien ? vipEsc(quien) : "esta señal"} en el historial${h.desde ? `, desde el primero (${vipFechaCorta(h.desde)})` : ""}, a la cuota de cada uno. A la cuota de este partido, para ganar hace falta acertar 100 / cuota.">📊 ${quien ? `${vipEsc(quien)} · ` : ""}${h.desde ? `desde el ${vipFechaCorta(h.desde)}` : "en todo su historial"}: acierta <b>${vipFmt(h.acierto, 0, false)}%</b> en ${vipN(h.n)} partidos · ROI <b style="color:${vipCol(h.roi)};">${vipPct(h.roi)}</b>${pide != null ? ` · esta cuota pide <b style="color:${ok ? "var(--win)" : "var(--amber)"};">${vipFmt(pide, 0, false)}%</b>` : ""}</div>`;
+}
+function histGrupo(G, cuota){      // grupo del VIP: su récord completo (total) desde su primer partido
+  const t = G && G.total;
+  return t && t.n ? histTxt({n: t.n, acierto: t.acierto, roi: t.roi, desde: t.desde}, cuota, `grupo «${G.nombre}»`) : "";
+}
 function cminPick(p, mercadoKey){
   const mk = CMIN_MK[mercadoKey];
   const S = mk && ((DATA && DATA.cuota_minima && DATA.cuota_minima.senales) || {})[mk];
@@ -949,6 +982,7 @@ function cminTarjeta(x){
       <div class="conf-teams">${vipEsc(p.local)} vs ${vipEsc(p.visitante)}</div>
       <div class="conf-liga">${vipEsc(p.liga || "")} · ${diaBadge(p)}${notaLigaConfianza(p)}</div>
       <div class="tarj-senal">${vipEsc(mkTxt)} · por <b>${vipEsc(ccNombre(c.mk, c.senal))}</b> <span class="vip-dim">· acierta ${vipFmt(c.acierto, 0, false)}% con cuotas parecidas</span></div>
+      ${histTxt(histDe(c.mk, c.senal), c.cuota)}
       <div class="cmin-linea${ya ? " ok" : ""}">💰 ${ya ? `Footy ya paga ${c.cuota.toFixed(2)}: entrarle (mínima ${c.cmin.toFixed(2)})` : `Entrarle si tu casa paga ${c.cmin.toFixed(2)} o más`}${cminCasaTxt(p, x.m, c.cmin)}</div>
     </div>
     <div class="conf-tier">
@@ -1486,7 +1520,9 @@ function senalPrincipalTxt(p, mercadoKey){
   const m = {btts: [p.motivo_btts, ETIQUETAS_BTTS], o25: [p.motivo_o25, ETIQUETAS_O25], o15: [p.motivo_o15, ETIQUETAS_O15],
              ht05: [p.motivo_ht05, ETIQUETAS_HT05], combo: [p.motivo_combo, ETIQUETAS_COMBO]}[mercadoKey];
   if(!m || !m[0] || /^ninguno|^candado_sin_cuota/.test(String(m[0]))) return "";
-  return `<div class="tarj-senal">Señal: <b>${vipEsc(nombreCortoSenal(m[1], m[0]))}</b></div>`;
+  const mk = {btts: "BTTS", o25: "Over 2.5", o15: "Over 1.5", ht05: "HT05", combo: "Combinada"}[mercadoKey];
+  const cu = mercadoKey === "ht05" ? p.cuota_ht_over05 : ccCuotaMercado(p, mk);
+  return `<div class="tarj-senal">Señal: <b>${vipEsc(nombreCortoSenal(m[1], m[0]))}</b></div>${histTxt(histDe(mk, m[0]), cu)}`;
 }
 function notasTarjeta(p, mercadoKey, jugar, clase, prefijo){
   const linea1 = `${prefijo || ""}${p.liga || ""} · ${diaBadge(p)}${ccChip(p, mercadoKey, jugar)}${mercadoKey === 'btts' ? vipNotaBtts(p) : ''}${confirmacionCuotaBadge(p, mercadoKey)}${notaLigaConfianza(p)}`;
@@ -2403,6 +2439,7 @@ function renderComodin(data, fecha){
           ${i === 0 ? '<span class="chip" style="border:1px solid var(--amber);color:var(--amber);border-radius:12px;padding:2px 8px;font-size:11px;">🟠 ¼ UNIDAD · FUERA DEL VIP</span> ' : ""}
           Tier <b>${vipEsc(c.tier || "—")}</b>${(c.etiquetas_vip || []).length ? ` · etiquetas de grupos VIP: <b>${(c.etiquetas_vip || []).map(t => vipEsc(vipNombreRaw(t))).join(" + ")}</b> (pero su cuota o su fórmula no alcanzan el VIP)` : ""}${c.prob ? ` · modelo ${vipFmt(Number(c.prob) * 100, 0, false)}%` : ""}
         </div>
+        ${histTxt(histDe("BTTS", c.motivo), c.cuota, c.motivo ? `señal «${ccNombre("BTTS", c.motivo)}»` : "")}
       </div>
       <div class="conf-tier"><div class="conf-tier-val">Ambos Marcan</div><div class="vip-dim">cuota ${Number(c.cuota).toFixed(2)}</div></div>
     </div>`;
@@ -3947,6 +3984,7 @@ function renderVipGoles(data, picks){
         <div class="conf-liga">${vipEsc(p.liga || "")} · ${diaBadge(p)}${notaLigaConfianza(p)}</div>
         <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11px;">${fren25 ? '<span class="vip-chip" style="border-color:var(--loss);color:var(--loss);" title="Su grupo está en observación y la cuota de Ambos Marcan de este partido ya subió 2% o más: el sistema no lo anota mientras siga así">✋ NO SE ANOTA · CUOTA SUBIENDO</span>' : (obs25 ? '<span class="vip-chip" style="border-color:var(--amber);color:var(--amber);">🔬 EN OBSERVACIÓN · NO SE ENVÍA</span>' : `${chipNivel(p.vip_o25_nivel)}${p.vip_o25_media_tope && p.vip_o25_nivel === "NIVEL_2" ? '<span class="vip-dim">ya va en Ambos Marcan: ½ unidad para no cargar el partido dos veces</span>' : ""}`)}${enviadoTxt(p, "alerta_o25")}${yaNoEnvia ? '<span class="vip-dim">· su grupo ya no se envía</span>' : ""}</div>
         <div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">${base}${isFinite(cmin) && cmin > 0 ? ` · cuota mínima ${cmin.toFixed(2)}` : ""}</div>
+        ${histGrupo(GO[g], cu)}
         ${vipCasaTxt(p, "o25", cu, cmin)}
       </div>
       <div class="conf-tier">
@@ -3966,7 +4004,7 @@ function renderVipGoles(data, picks){
         <div class="conf-teams">${vipEsc(p.local)} vs ${vipEsc(p.visitante)}</div>
         <div class="conf-liga">${vipEsc(p.liga || "")} · ${diaBadge(p)}${notaLigaConfianza(p)}</div>
         <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11px;"><span class="vip-chip" style="border-color:var(--amber);color:var(--amber);">${(comboEnvia || p.alerta_combo != null) ? "🧪 EN PRUEBA · ½ UNIDAD" : (cObs ? "🔬 EN OBSERVACIÓN · NO SE ENVÍA" : "🧪 EN PRUEBA · NO SE ENVÍA")}</span>${p.alerta_combo != null || comboEnvia ? enviadoTxt(p, "alerta_combo") : ""}</div>
-        <div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">Del VIP de Ambos Marcan${nombreBtts(p) ? ": " + vipEsc(nombreBtts(p)) : ""} · apuesta solo si tu casa paga <b>${cmin.toFixed(2)} o más</b>${bajo ? ' · <span style="color:var(--amber);">la cuota estimada está por debajo: revisa la real</span>' : ""}</div>
+        ${histGrupo(GC[String(p.vip_combo_grupo)], cu)}<div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">Del VIP de Ambos Marcan${nombreBtts(p) ? ": " + vipEsc(nombreBtts(p)) : ""} · apuesta solo si tu casa paga <b>${cmin.toFixed(2)} o más</b>${bajo ? ' · <span style="color:var(--amber);">la cuota estimada está por debajo: revisa la real</span>' : ""}</div>
         ${Number(p.cuota_combo_casa) > 1 ? `<div style="font-size:11px;line-height:1.5;margin-top:5px;">🏦 Según el marcador exacto de tus casas, la combinada tiene <b>${vipFmt(p.combo_prob_casa, 0, false)}%</b> → cuota justa <b>${Number(p.cuota_combo_casa).toFixed(2)}</b> (sin el margen de la casa; la que pagan es algo menor). ${Number(p.cuota_combo_casa) < cmin ? `<span style="color:var(--loss);">Ni la cuota justa llega a ${cmin.toFixed(2)}: no apostar.</span>` : `<span style="color:var(--win);">Puede pasar: mira si tu casa paga ${cmin.toFixed(2)} o más.</span>`}</div>` : ""}
       </div>
       <div class="conf-tier">
@@ -4267,6 +4305,8 @@ function renderVip(data, picks){
         <div class="conf-liga">${vipEsc(p.liga || "")} · ${diaBadge(p)}${confirmacionCuotaBadge(p, "btts")}${notaLigaConfianza(p)}</div>
         <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11px;">${nivelChip(p)}<span class="vip-chip ${info.fuerte ? "fuerte" : ""}">${info.chip}</span>${esCA ? '<span class="vip-chip">📈 CUOTA ALTA</span>' : ""}${ccDentro ? '<span class="vip-chip">🎯 CUOTA DE MAYOR CONFIANZA</span>' : ""}${enviado}</div>
         ${segTxt}
+        ${(() => { const G = ((V.niveles || {}).grupos || {})[String(p.vip_grupo)];      // 29 nov 2026: historial del grupo (o de la señal principal)
+          return G && G.total && G.total.n ? histGrupo(G, precio) : histTxt(histDe("BTTS", p.motivo_btts), precio, p.motivo_btts ? `señal «${ccNombre("BTTS", p.motivo_btts)}»` : ""); })()}
         ${vipCasaTxt(p, "btts", precio, c === "SEGUNDA_LINEA" ? (EPg ? Number(EPg.cuota_min || (EPg.rango || [])[0]) : (vipSenalesSegunda(p).length ? Math.min(...vipSenalesSegunda(p).map(vipPisoSeg)) : Number(pol.segunda_cuota_min || 1.5))) : null)}
         ${movTxt}
         ${aviso}
@@ -4769,6 +4809,7 @@ function candTarjeta(p, c){
         ${p.alerta_btts ? '<span class="vip-chip fuerte">📨 ESTE PARTIDO YA SALIÓ EN EL VIP</span>' : ""}
       </div>
       <div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">Por: <b>${vipEsc(c.base)}</b> + <b>${vipEsc(c.variable)}</b>${enR === null ? "" : enR ? ` · <span style="color:var(--win);">✓ en su mejor rango (${vipEsc(c.rango_txt)})</span>` : ` · fuera de su mejor rango (${vipEsc(c.rango_txt)})`}</div>
+      ${histTxt(histSuma([c.antes_30oct, c.vivo_previo, c.prueba]), cu)}
     </div>
     <div class="conf-tier">
       <div class="conf-tier-val">Candidata</div>
@@ -4799,6 +4840,7 @@ function casiVipEnLista(picks){
         <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11px;">
           <span class="vip-chip" style="border-color:var(--amber);color:var(--amber);">🔎 CASI VIP · NO SE ENVÍA</span></div>
         <div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">Cumple la señal del VIP, pero FootyStats lo da a ${isFinite(cu) ? cu.toFixed(2) : "—"} (piso ${PISO.toFixed(2)}).<br>${precio}</div>
+        ${histTxt(histDe("BTTS", p.motivo_btts), cu, p.motivo_btts ? `señal «${ccNombre("BTTS", p.motivo_btts)}»` : "")}
       </div>
       <div class="conf-tier"><div class="conf-tier-val">Casi VIP</div><div class="conf-cuota">cuota ${isFinite(cu) ? cu.toFixed(2) : "—"}</div></div>
       <div class="conf-prob">${p.prob_btts_calibrada != null ? Math.round(p.prob_btts_calibrada * 100) + "%" : "—"}</div>
@@ -4996,6 +5038,7 @@ function obsSenTarjeta(p, s){
         ${p.enviado ? '<span class="vip-chip fuerte">📨 ESTE PARTIDO YA SALIÓ EN EL VIP</span>' : ""}
       </div>
       <div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">Mercado: <b>${vipEsc(OBS_SEN_MK_LARGO[s.mercado] || s.mercado)}</b> · por: <b>${vipEsc(s.nombre)}</b></div>
+      ${histTxt(histSuma([s.antes_30oct, s.previo, s.prueba]), cu)}
     </div>
     <div class="conf-tier">
       <div class="conf-tier-val">Observación</div>
@@ -5206,6 +5249,7 @@ function noTarjeta(p, reglas){
         ${reglas.map(r => `<span class="vip-chip">${vipEsc(r.nombre)}</span>`).join("")}
       </div>
       <div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">${reglas.map(r => `<b>${vipEsc(r.nombre)}</b>: ${vipEsc(r.txt)}`).join("<br>")}</div>
+      ${reglas.map(r => histTxt(histSuma([r.antes, r.prueba]), cu, reglas.length > 1 ? r.nombre : "")).join("")}
     </div>
     <div class="conf-tier">
       <div class="conf-tier-val">Ambos NO</div>
@@ -5263,6 +5307,7 @@ function valorTarjeta(x, R){
         <span class="vip-chip" style="border-color:var(--amber);color:var(--amber);">🔭 EN OBSERVACIÓN · NO SE ENVÍA</span>
         <span class="vip-chip">${vipEsc(R.nombre)}</span></div>
       <div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">El sistema dice <b>${x.prob != null ? Math.round(x.prob) + "%" : "—"}</b> · la casa paga como ${x.cuota > 1 ? Math.round(100 / x.cuota) + "%" : "—"} · valor <b style="color:var(--win);">${x.valor != null ? "+" + vipFmt(x.valor, 1, false) + "%" : "—"}</b></div>
+      ${histTxt(histSuma([R.antes, R.prueba]), x.cuota)}
     </div>
     <div class="conf-tier"><div class="conf-tier-val">Valor</div><div class="conf-cuota">cuota ${x.cuota > 1 ? Number(x.cuota).toFixed(2) : "—"}</div></div>
     ${resHtml}
