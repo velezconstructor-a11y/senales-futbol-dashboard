@@ -5259,7 +5259,9 @@ function obsItems(data, mks){
   const S = (data && data.obs_senales) || {};
   (S.senales || []).filter(x => mks.includes(x.mercado)).forEach(x => out.push({
     tipo: "señal", mercado: x.mercado, nombre: x.nombre, estado: x.estado, rec: x.nuevos || {}, n: (x.nuevos || {}).n || 0,
-    meta: S.meta || 30, rmin: S.roi_min != null ? S.roi_min : 3, desde: S.desde, porque: vipEsc(x.prueba_elegida || ""), ojo: x.ojo || "", queEs: x.que_es || ""}));
+    meta: S.meta || 30, rmin: S.roi_min != null ? S.roi_min : 3, desde: x.desde || S.desde, porque: vipEsc(x.prueba_elegida || ""), ojo: x.ojo || "", queEs: x.que_es || "",
+    hoy: x.clave === "obs_9de9_casa" ? (() => { const pj = f9PorJugar((data && data.picks_hoy) || []), piso = (x.cuota && x.cuota[0]) || F9_CASA_MIN;
+      return {n: pj.length, si: pj.filter(p => f9Estado(p, piso) === "si").length, sin: pj.filter(p => f9Estado(p, piso) === "sin").length}; })() : null}));
   if(mks.includes("btts")){
     const C = (data && data.candidatas_vip) || {};
     (C.candidatas || []).forEach(c => out.push({
@@ -5282,9 +5284,42 @@ function obsItemCard(it){
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><span class="vip-chip gris">${mk} · ${it.tipo}</span>${est}</div>
     <div class="cand-bar"><span style="width:${Math.min(100, Math.round(it.n / it.meta * 100))}%;"></span></div>
     <p style="margin:8px 0 2px;"><b>Desde el ${vipFechaCorta(it.desde)}:</b> ${linea(it.rec)}</p>
+    ${it.hoy ? `<p style="margin:6px 0 2px;font-size:13px;">🧮 <b>Hoy y próximos días: ${vipN(it.hoy.n)}</b> ${it.hoy.n === 1 ? "partido cumple" : "partidos cumplen"} 9 de 9 · <b>${vipN(it.hoy.si)}</b> con tu casa pagando ${F9_CASA_MIN.toFixed(2)} o más · <b>${vipN(it.hoy.sin)}</b> sin precio de casa todavía. Los partidos van abajo ↓</p>` : ""}
     ${it.queEs ? `<p class="vip-dim" style="margin:6px 0 2px;font-size:12px;"><b>Qué es:</b> ${vipEsc(it.queEs)}</p>` : ""}
     <p class="vip-dim" style="margin:2px 0;font-size:12px;"><b>Por qué está aquí:</b> ${it.porque}</p>
     ${it.ojo ? `<p style="margin:4px 0;font-size:12px;color:var(--amber);">⚠️ ${vipEsc(it.ojo)}</p>` : ""}
+  </div>`;
+}
+// 2 dic 2026 (el usuario: "no veo el cambio aplicado en la pestaña de observación de los que cumplen 9 de 9"): la señal
+// «9 de 9 + casa» solo contaba partidos CON precio de casa, y casi ninguno lo tiene todavía; por eso la lista salía vacía.
+// Ahora se ven TODOS los partidos por jugar que cumplen las 9 condiciones, con lo que paga tu mejor casa o «sin precio».
+const F9_CASA_MIN = 1.52;
+function f9PorJugar(picks){
+  return (picks || []).filter(p => p.resultado_btts == null && formulaConteoDe(p) === 9)
+    .sort((a, b) => String(a.fecha_partido || a.fecha || "").localeCompare(String(b.fecha_partido || b.fecha || "")));
+}
+function f9Estado(p, piso){
+  const mc = Number(p.mejor_cuota_btts);
+  return isFinite(mc) && mc > 1 ? (mc >= piso ? "si" : "no") : "sin";
+}
+function f9Tarjeta(p, s){
+  const piso = (s && s.cuota && s.cuota[0]) || F9_CASA_MIN;
+  const cu = Number(p.cuota_btts_actual || p.cuota_btts), mc = Number(p.mejor_cuota_btts), est = f9Estado(p, piso);
+  const casa = est === "sin"
+    ? `<span class="vip-dim">Tu casa: todavía sin precio (el comparador lo busca; si no aparece, mira tú el precio en tu casa)</span>`
+    : (est === "si" ? `<span style="color:var(--win);">✅ ${vipEsc(p.mejor_casa_btts || "tu mejor casa")} paga <b>${mc.toFixed(2)}</b>: alcanza ${piso.toFixed(2)} · cuenta para la prueba</span>`
+                    : `${vipEsc(p.mejor_casa_btts || "tu mejor casa")} paga ${mc.toFixed(2)} · no alcanza ${piso.toFixed(2)}: no cuenta`);
+  return `<div class="conf-card" style="border-style:dashed;">
+    <div>
+      <div class="conf-teams">${vipEsc(p.local)} vs ${vipEsc(p.visitante)}</div>
+      <div class="conf-liga">${vipEsc(p.liga || "")} · ${diaBadge(p)}</div>
+      <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11px;">
+        <span class="vip-chip" style="border-color:var(--amber);color:var(--amber);">🔭 EN OBSERVACIÓN · NO SE ENVÍA</span>
+        <span class="vip-chip gris">🧮 9 de 9</span>${p.alerta_btts ? '<span class="vip-chip fuerte">📨 YA SALIÓ EN EL VIP</span>' : ""}</div>
+      <div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">Footy da ${isFinite(cu) ? cu.toFixed(2) : "—"} · para no perder la casa tiene que pagar ${piso.toFixed(2)} o más.<br>${casa}</div>
+    </div>
+    <div class="conf-tier"><div class="conf-tier-val">9 de 9</div><div class="conf-cuota">${est === "sin" ? "casa: sin precio" : "casa " + mc.toFixed(2)}</div></div>
+    <div class="conf-prob">⏳</div>
   </div>`;
 }
 // partidos del día de las señales en observación (data.obs_senales), en tarjeta punteada, agrupados por señal
@@ -5296,6 +5331,16 @@ function obsSenalesEnLista(data, picks, mks){
   const resCol = {btts: "resultado_btts", o25: "resultado_o25", combo: "resultado_combo"};
   const envCol = {btts: "alerta_btts", o25: "alerta_o25", combo: "alerta_combo"};
   return L.map(s => {
+    if(s.clave === "obs_9de9_casa"){
+      const pj = f9PorJugar(P), piso = (s.cuota && s.cuota[0]) || F9_CASA_MIN;
+      const nSi = pj.filter(p => f9Estado(p, piso) === "si").length, nSin = pj.filter(p => f9Estado(p, piso) === "sin").length;
+      const jug = conCampo ? P.filter(p => (p.obs_senales || []).includes(s.clave) && p.resultado_btts != null) : [];
+      const jugTxt = jug.length ? `<p class="vip-dim" style="font-size:12px;margin:6px 0;">Ya jugados con precio de casa: ${jug.map(p => `${p.resultado_btts === true ? "✅" : "❌"} ${vipEsc(p.local)} vs ${vipEsc(p.visitante)}`).join(" · ")}</p>` : "";
+      return `<div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:18px 0 8px;padding:6px 10px;border-left:3px solid var(--amber);background:var(--pitch-900);border-radius:6px;">
+        <b style="font-size:14px;">🔬 ${vipEsc(s.nombre)} (señal en observación)</b><span class="vip-dim" style="font-size:12px;">${pj.length} ${pj.length === 1 ? "partido cumple" : "partidos cumplen"} 9 de 9 por jugar · ${nSi} con casa ≥ ${piso.toFixed(2)} · ${nSin} sin precio de casa</span>
+        <span style="font-size:12px;color:var(--amber);">🔭 no se envía al Telegram</span></div>
+        ${pj.length ? pj.map(p => f9Tarjeta(p, s)).join("") : '<p class="vip-dim" style="font-size:12px;margin:0 0 6px;">Ningún partido por jugar cumple las 9 condiciones ahora.</p>'}${jugTxt}`;
+    }
     let lista;
     if(conCampo){
       lista = P.filter(p => (p.obs_senales || []).includes(s.clave)).map(p => ({local: p.local, visitante: p.visitante, liga: p.liga,
