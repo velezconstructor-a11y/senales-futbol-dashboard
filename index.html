@@ -1727,6 +1727,17 @@ function renderMercado(picks, probKey, senalKey, tierKey, cuotaKey, resultadoDes
 // estadísticas"): el VIP contra los partidos con buenas estadísticas que quedaron fuera, desde que el VIP se mide en
 // vivo, cada uno a su cuota (data.fuera_vip, backtest.fuera_vip_datos). Se pone justo antes de «Mayor probabilidad»,
 // que es donde se ven esos partidos.
+// 2 dic 2026: el último día jugado, TODOS los partidos con buenas estadísticas (modelo 60%+ o BTTS% de los dos 60%+),
+// los que ganaron y los que perdieron, dentro y fuera del VIP. Otro canal muestra sus aciertos; aquí se ven los dos lados.
+function escAyerHtml(A){
+  if(!A || !A.resumen || !A.resumen.n) return "";
+  const r = A.resumen, perd = r.n - r.ganados;
+  const item = x => `<div style="padding:3px 0;">${x.gano ? "✅" : "❌"} ${vipEsc(x.local)} vs ${vipEsc(x.visitante)} <span class="vip-dim">· ${vipEsc(x.liga || "")} · cuota ${x.cuota != null ? Number(x.cuota).toFixed(2) : "—"}${x.prob != null ? ` · modelo ${vipFmt(x.prob, 0, false)}%` : ""}${x.btts_l != null && x.btts_v != null ? ` · BTTS% ${vipFmt(x.btts_l, 0, false)} y ${vipFmt(x.btts_v, 0, false)}` : ""}</span>${x.vip ? ' <span style="color:var(--amber);">· 💎 enviado al VIP</span>' : ""}</div>`;
+  return `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;line-height:1.5;">
+      <p style="margin:0;">📅 <b>El ${vipFechaCorta(A.fecha)}</b>, partidos con buenas estadísticas (modelo 60% o más, o BTTS% de los dos 60% o más): <b>${vipN(r.n)}</b> · ✅ <b>${vipN(r.ganados)}</b> ganaron · ❌ <b>${vipN(perd)}</b> perdieron · ROI <b style="color:${vipCol(r.roi)};">${vipPct(r.roi)}</b> a la cuota de Footy.${r.ganados >= 6 ? ` Elegir 6 ganadores después de jugados es fácil; antes del partido eran ${vipN(r.n)} candidatos y ${vipN(perd)} fallaron.` : ""}</p>
+      <details class="lista-todos" style="margin-top:6px;"><summary>Ver los ${vipN(r.n)} partidos (ganados y perdidos)</summary><div style="font-size:12px;">${(A.partidos || []).map(item).join("")}</div></details>
+    </div>`;
+}
 function renderEscapan(data){
   const F = (data && data.fuera_vip) || {};
   const L = (F.filas || []).filter(f => f.total && f.total.n);
@@ -1750,6 +1761,7 @@ function renderEscapan(data){
       <div class="vip-verdict" style="margin:0 0 12px;">
         ${ver}
         <div style="margin-top:6px;">${L.map(fila).join("")}</div>
+        ${escAyerHtml(F.ayer)}
         <p class="vip-dim" style="font-size:12px;margin:8px 0 0;">Cada partido a su cuota: lo enviado, a la de envío; lo de fuera, a la de Footy. «La cuota pedía» es el acierto que hace falta para no perder (100 / cuota, en promedio). Si tu casa paga más que Footy, a todos les va un poco mejor, pero fuera del VIP no alcanza para pasar a ganar.</p>
       </div>
     </section>`;
