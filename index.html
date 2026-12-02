@@ -5175,11 +5175,11 @@ function obsSenTarjeta(p, s){
         ${p.enviado ? '<span class="vip-chip fuerte">📨 ESTE PARTIDO YA SALIÓ EN EL VIP</span>' : ""}
       </div>
       <div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">Mercado: <b>${vipEsc(OBS_SEN_MK_LARGO[s.mercado] || s.mercado)}</b> · por: <b>${vipEsc(s.nombre)}</b></div>
-      ${histTxt(histVivo(s.prueba, (DATA.obs_senales || {}).desde), cu)}
+      ${histTxt(histVivo(s.prueba, s.desde || (DATA.obs_senales || {}).desde), cu)}
     </div>
     <div class="conf-tier">
       <div class="conf-tier-val">Observación</div>
-      <div class="conf-cuota">cuota ${isFinite(cu) && cu > 1 ? cu.toFixed(2) : "—"}${s.mercado === "combo" ? " (estimada)" : ""}</div>
+      <div class="conf-cuota">${s.clave === "obs_9de9_casa" ? "tu casa paga " : "cuota "}${isFinite(cu) && cu > 1 ? cu.toFixed(2) : "—"}${s.mercado === "combo" ? " (estimada)" : ""}</div>
     </div>
     ${res}
   </div>`;
@@ -5204,12 +5204,12 @@ function renderObsSenales(data, mks){
       <h4>${s.mercado === "o25" ? "⚽ Over 2.5 · " : (s.mercado === "combo" ? "🎁 Combinada · " : "Ambos Marcan · ")}${vipEsc(s.nombre)}</h4>
       <div>${est}</div>
       <div class="cand-bar"><span style="width:${Math.min(100, Math.round(nn / meta * 100))}%;"></span></div>
-      <p style="margin:8px 0 2px;"><b>Desde el ${vipFechaCorta(desde)} (la prueba que cuenta):</b><br>${linea(s.nuevos)}</p>
+      <p style="margin:8px 0 2px;"><b>Desde el ${vipFechaCorta(s.desde || desde)} (la prueba que cuenta):</b><br>${linea(s.nuevos)}</p>
       ${(s.prueba && s.nuevos && (s.prueba.n || 0) > (s.nuevos.n || 0)) ? `<p class="vip-dim" style="margin:2px 0;font-size:12px;">Con los que sí salieron en el VIP: ${corto(s.prueba)}</p>` : ""}
       <p class="vip-dim" style="margin:6px 0 2px;font-size:12px;"><b>Qué es:</b> ${vipEsc(s.que_es)}</p>
       <p class="vip-dim" style="margin:2px 0;font-size:12px;"><b>Por qué entra</b> (con estos datos se eligió, no cuenta para la prueba): ${vipEsc(s.prueba_elegida)}</p>
       ${s.ojo ? `<p style="margin:4px 0;font-size:12px;color:var(--amber);">⚠️ ${vipEsc(s.ojo)}</p>` : ""}
-      <p style="margin:8px 0 0;font-size:12px;"><b>${vipN(nProx)}</b> por jugar · <b>${vipN(nJug)}</b> jugados desde el ${vipFechaCorta(desde)} · los partidos van abajo ↓</p>
+      <p style="margin:8px 0 0;font-size:12px;"><b>${vipN(nProx)}</b> por jugar · <b>${vipN(nJug)}</b> jugados desde el ${vipFechaCorta(s.desde || desde)} · los partidos van abajo ↓</p>
     </div>`;
   }).join("");
   const partidos = L.map((s, i) => {
@@ -5217,7 +5217,7 @@ function renderObsSenales(data, mks){
     return `<div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:${i ? "18px" : "14px"} 0 8px;padding:6px 10px;border-left:3px solid var(--amber);background:var(--pitch-900);border-radius:6px;">
         <b style="font-size:14px;">🔬 ${vipEsc(OBS_SEN_MK[s.mercado] || s.mercado)} · ${vipEsc(s.nombre)}</b><span class="vip-dim" style="font-size:12px;">${prox.length} por jugar · ${jug.length} jugados</span></div>
       ${prox.length ? prox.map(p => obsSenTarjeta(p, s)).join("") : '<p class="vip-dim" style="font-size:12px;margin:0 0 6px;">Sin partidos por jugar que la cumplan en los próximos días.</p>'}
-      ${jug.length ? `<details class="vip-det"><summary>Ver los ${jug.length} ya jugados desde el ${vipFechaCorta(desde)}</summary><div style="margin-top:8px;font-family:var(--sans);font-size:13px;color:var(--chalk);">${jug.map(p => obsSenTarjeta(p, s)).join("")}</div></details>` : ""}`;
+      ${jug.length ? `<details class="vip-det"><summary>Ver los ${jug.length} ya jugados desde el ${vipFechaCorta(s.desde || desde)}</summary><div style="margin-top:8px;font-family:var(--sans);font-size:13px;color:var(--chalk);">${jug.map(p => obsSenTarjeta(p, s)).join("")}</div></details>` : ""}`;
   }).join("");
   const icono = {ya: "💎", no_llega: "⛔"};
   const revisadas = R.length ? `<details class="vip-det" style="margin-top:12px;"><summary>Revisadas el 29 nov que no entran o ya estaban (${vipN(R.length)})</summary>
