@@ -1537,7 +1537,7 @@ function notasTarjeta(p, mercadoKey, jugar, clase, prefijo){
   const linea1 = `${prefijo || ""}${p.liga || ""} · ${diaBadge(p)}${ccChip(p, mercadoKey, jugar)}${mercadoKey === 'btts' ? vipNotaBtts(p) : ''}${confirmacionCuotaBadge(p, mercadoKey)}${notaLigaConfianza(p)}`;
   const det = (`${respaldoBadge(p)}${mercadoKey === 'ht05' ? notaOver15Ht(p) : ''}${mercadoKey === 'btts' ? notaRescateBtts(p) : ''}${mercadoKey === 'o25' ? notaRescateO25(p) : ''}${mercadoKey === 'o15' ? notaRescateO15(p) : ''}${mercadoKey === 'ht05' ? notaRescateHt05(p) : ''}${mercadoKey === 'btts' ? notaBttsMinAlto(p) : ''}`).replace(/^\s*·\s*/, "");
   const extra = badgesExtra(p);
-  return `<div class="${clase || "conf-liga"}">${linea1}</div>${senalPrincipalTxt(p, mercadoKey)}${cminLinea(p, mercadoKey)}${(det || extra) ? `<details class="tarj-det"><summary>ver detalle</summary><div class="${clase || "conf-liga"}">${det}</div>${extra}</details>` : ""}`;
+  return `<div class="${clase || "conf-liga"}">${linea1}</div>${senalPrincipalTxt(p, mercadoKey)}${copaLigaTxt(p)}${cminLinea(p, mercadoKey)}${(det || extra) ? `<details class="tarj-det"><summary>ver detalle</summary><div class="${clase || "conf-liga"}">${det}</div>${extra}</details>` : ""}`;
 }
 
 function renderMercado(picks, probKey, senalKey, tierKey, cuotaKey, resultadoDeseado, resultKey, mercadoKey, motivoKey){
@@ -1736,6 +1736,24 @@ function escAyerHtml(A){
   return `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;line-height:1.5;">
       <p style="margin:0;">📅 <b>El ${vipFechaCorta(A.fecha)}</b>, partidos con buenas estadísticas (modelo 60% o más, o BTTS% de los dos 60% o más): <b>${vipN(r.n)}</b> · ✅ <b>${vipN(r.ganados)}</b> ganaron · ❌ <b>${vipN(perd)}</b> perdieron · ROI <b style="color:${vipCol(r.roi)};">${vipPct(r.roi)}</b> a la cuota de Footy.${r.ganados >= 6 ? ` Elegir 6 ganadores después de jugados es fácil; antes del partido eran ${vipN(r.n)} candidatos y ${vipN(perd)} fallaron.` : ""}</p>
       <details class="lista-todos" style="margin-top:6px;"><summary>Ver los ${vipN(r.n)} partidos (ganados y perdidos)</summary><div style="font-size:12px;">${(A.partidos || []).map(item).join("")}</div></details>
+    </div>`;
+}
+// 2 dic 2026 (aprobado por el usuario): 🏆 COPAS CON DATOS DE SU LIGA en observación (data.copas_liga). Antes el
+// sistema evaluaba a ciegas el 40% de los partidos de copa (BTTS% 0 y 0); ahora usa las estadísticas de liga de cada
+// equipo, pero esos partidos no se envían hasta juntar 30 picks del VIP con +3% y tu aprobación.
+function renderCopasLiga(data){
+  const C = data && data.copas_liga;
+  if(!C || !C.desde) return "";
+  const v = C.vip || {}, t = C.todos || {}, meta = C.meta || 30;
+  const rec = (r) => r && r.n ? `${vipN(r.n)} partidos · ${vipN(r.ganados)} ganados (${vipFmt(r.acierto, 1, false)}%) · ROI <b style="color:${vipCol(r.roi)};">${vipPct(r.roi)}</b>` : '<span class="vip-dim">todavía sin partidos jugados</span>';
+  const prox = (C.proximos || []).map(x => `<div style="padding:2px 0;">⏳ ${vipEsc(x.local)} vs ${vipEsc(x.visitante)} <span class="vip-dim">· ${vipEsc(x.liga || "")} · ${vipFechaCorta(x.fecha)} · cuota ${x.cuota != null ? Number(x.cuota).toFixed(2) : "—"}</span></div>`).join("");
+  return `<div class="cand-card" style="margin-top:12px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><span class="vip-chip gris">Ambos Marcan · copas</span><b>🏆 Copas con datos de su liga</b></div>
+      <div class="cand-bar"><span style="width:${Math.min(100, Math.round((v.n || 0) / meta * 100))}%;"></span></div>
+      <p style="margin:8px 0 2px;"><b>Habrían salido en el VIP, desde el ${vipFechaCorta(C.desde)}:</b> ${rec(v)} <span class="vip-dim">· meta ${vipN(meta)} con ${vipPct(C.roi_min != null ? C.roi_min : 3)} o más</span></p>
+      <p class="vip-dim" style="margin:2px 0;font-size:12px;">Todos los partidos de copa evaluados así: ${rec(t)}, a la cuota de Footy.</p>
+      <p class="vip-dim" style="margin:6px 0 2px;font-size:12px;"><b>Por qué está aquí:</b> en las copas cada equipo lleva 1 o 2 partidos, y el sistema los evaluaba sin estadísticas (196 de 492 partidos de copa, con BTTS% 0 y 0). Ahora usa las de liga de cada equipo. Como es nuevo, no se envía al Telegram ni mueve las señales: pasa con ${vipN(meta)} picks y +3%, y solo si tú lo apruebas.</p>
+      ${prox ? `<div style="font-size:12px;margin-top:6px;"><b>Próximos que habrían salido:</b>${prox}</div>` : ""}
     </div>`;
 }
 function renderEscapan(data){
@@ -2787,8 +2805,12 @@ function vipEstadoGrupo(g){
   return vipGrupoEnObservacion(g) ? "obs" : "no";
 }
 // pick del VIP que aún NO salió y no saldrá: su grupo está en observación / no llega al nivel
-function vipObservacion(p){ return !!p && !p.alerta_btts && !!vipClase(p) && vipEstadoGrupo(p.vip_grupo) === "obs"; }
-function vipNoLlega(p){ return !!p && !p.alerta_btts && !!vipClase(p) && vipEstadoGrupo(p.vip_grupo) === "no"; }
+// 2 dic 2026: un partido de COPA evaluado con los datos de la liga del país (p.copa_liga) no sale al Telegram: va en
+// observación aparte (data.copas_liga) aunque su grupo sea de los que se envían
+function vipEstadoPick(p){ return (p && p.copa_liga && !p.alerta_btts) ? (vipEstadoGrupo(p.vip_grupo) === "no" ? "no" : "obs") : vipEstadoGrupo(p && p.vip_grupo); }
+function vipObservacion(p){ return !!p && !p.alerta_btts && !!vipClase(p) && vipEstadoPick(p) === "obs"; }
+function vipNoLlega(p){ return !!p && !p.alerta_btts && !!vipClase(p) && vipEstadoPick(p) === "no"; }
+function copaLigaTxt(p){ return p && p.copa_liga ? `<div class="tarj-hist" style="color:var(--amber);">🏆 Copa evaluada con los datos de liga de cada equipo · en observación, no se envía al Telegram</div>` : ""; }
 function vipNoSeEnvia(p){ return vipObservacion(p) || vipNoLlega(p); }
 // el mismo estado para un grupo del VIP de Over 2.5 (data.vip_goles.politica.o25_grupos_telegram / o25_grupos_observacion)
 function vipEstadoO25(g){
@@ -4003,7 +4025,7 @@ function renderVipGoles(data, picks){
   // 28 nov 2026 (pedido del usuario): en cada VIP, lo que de verdad funciona; lo que rinde igual y aún no tiene prueba, en la vista
   // «Observación». En Over 2.5: se envía ⭐ Favorito claro (3); en observación 👑 Corona (1), 🔄 Rescate «GF + BTTS» (2) y 🧪 Nuevas (5).
   const conVistas = Array.isArray(pol.o25_grupos_telegram);      // json nuevo (con grupos que se envían y grupos en observación)
-  const estP = (p) => vipEstadoO25(p.vip_o25_grupo);
+  const estP = (p) => (p.copa_liga && !p.alerta_o25 && vipEstadoO25(p.vip_o25_grupo) === "tg") ? "obs" : vipEstadoO25(p.vip_o25_grupo);
   const fechaObs = vipFechaCorta(pol.o25_observacion_desde || vipObsDesde());
   const OBSG25 = {};
   ((((data || {}).observacion_vip) || {}).grupos || []).filter(x => x.mercado === "o25").forEach(x => { OBSG25[String(x.grupo)] = x; });
@@ -4038,6 +4060,7 @@ function renderVipGoles(data, picks){
         <div class="conf-liga">${vipEsc(p.liga || "")} · ${diaBadge(p)}${notaLigaConfianza(p)}</div>
         <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11px;">${fren25 ? '<span class="vip-chip" style="border-color:var(--loss);color:var(--loss);" title="Su grupo está en observación y la cuota de Ambos Marcan de este partido ya subió 2% o más: el sistema no lo anota mientras siga así">✋ NO SE ANOTA · CUOTA SUBIENDO</span>' : (obs25 ? '<span class="vip-chip" style="border-color:var(--amber);color:var(--amber);">🔬 EN OBSERVACIÓN · NO SE ENVÍA</span>' : `${chipNivel(p.vip_o25_nivel)}${p.vip_o25_media_tope && p.vip_o25_nivel === "NIVEL_2" ? '<span class="vip-dim">ya va en Ambos Marcan: ½ unidad para no cargar el partido dos veces</span>' : ""}`)}${enviadoTxt(p, "alerta_o25")}${yaNoEnvia ? '<span class="vip-dim">· su grupo ya no se envía</span>' : ""}</div>
         <div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">${base}${isFinite(cmin) && cmin > 0 ? ` · cuota mínima ${cmin.toFixed(2)}` : ""}</div>
+        ${copaLigaTxt(p)}
         ${histGrupo(GO[g], cu, "o25", g)}
         ${vipCasaTxt(p, "o25", cu, cmin)}
       </div>
@@ -4242,7 +4265,7 @@ function renderVip(data, picks){
   //   · vista VIP = grupos que se envían, más lo que ya salió al Telegram antes del cambio (lo enviado manda);
   //   · vista Observación = grupos que rinden como el VIP pero sin prueba hacia adelante: se anotan, no se envían;
   //   · el resto (no llega al nivel) solo aparece en el desplegable «JUGAR que NO entran» y en Estadísticas.
-  const estP = (p) => vipEstadoGrupo(p.vip_grupo);
+  const estP = (p) => vipEstadoPick(p);
   const selTg = selDia.filter(p => estP(p) === "tg");
   const selEnvAntes = selDia.filter(p => estP(p) !== "tg" && enviadaVip(p));
   const selObs = selDia.filter(p => estP(p) === "obs" && !enviadaVip(p));
@@ -4359,6 +4382,7 @@ function renderVip(data, picks){
         <div class="conf-liga">${vipEsc(p.liga || "")} · ${diaBadge(p)}${confirmacionCuotaBadge(p, "btts")}${notaLigaConfianza(p)}</div>
         <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11px;">${nivelChip(p)}<span class="vip-chip ${info.fuerte ? "fuerte" : ""}">${info.chip}</span>${esCA ? '<span class="vip-chip">📈 CUOTA ALTA</span>' : ""}${ccDentro ? '<span class="vip-chip">🎯 CUOTA DE MAYOR CONFIANZA</span>' : ""}${enviado}</div>
         ${segTxt}
+        ${copaLigaTxt(p)}
         ${(() => { const G = ((V.niveles || {}).grupos || {})[String(p.vip_grupo)];      // 29 nov 2026: historial del grupo (o de la señal principal)
           return G ? histGrupo(G, precio, "btts", p.vip_grupo) : histTxt(histDe("BTTS", p.motivo_btts), precio, p.motivo_btts ? `señal «${ccNombre("BTTS", p.motivo_btts)}»` : ""); })()}
         ${vipCasaTxt(p, "btts", precio, c === "SEGUNDA_LINEA" ? (EPg ? Number(EPg.cuota_min || (EPg.rango || [])[0]) : (vipSenalesSegunda(p).length ? Math.min(...vipSenalesSegunda(p).map(vipPisoSeg)) : Number(pol.segunda_cuota_min || 1.5))) : null)}
@@ -4623,7 +4647,7 @@ function renderVip(data, picks){
   }
   if(conVistas && VIP_SUB.vip === "obs"){
     return vipSubBar("vip", `va al Telegram · ${selVipVista.length} ${diaTxt}`, `${obsItems(data, ["btts"]).length} en observación · ${selObs.length} ${diaTxt}`)
-      + renderObsUnificada(data, ["btts"], hoyObsInner, picks);
+      + renderObsUnificada(data, ["btts"], hoyObsInner, picks, renderCopasLiga(data));
   }
   return (conVistas ? vipSubBar("vip", `va al Telegram · ${selVipVista.length} ${diaTxt}`, `${obsItems(data, ["btts"]).length} en observación · ${selObs.length} ${diaTxt}`) : "") + renderTableroVip(data) + `
     <section>${titulo}${hoyHtml}</section>
