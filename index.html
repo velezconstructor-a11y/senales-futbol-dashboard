@@ -350,6 +350,12 @@
   .cmin-linea.ok{color:var(--win);}
   .tarj-hist{font-size:11px;color:var(--chalk-dim);margin-top:3px;line-height:1.4;}
   .tarj-hist b{color:var(--chalk);font-weight:600;}
+  .tarj-formula{font-size:11px;color:var(--chalk-dim);margin-top:3px;line-height:1.4;}
+  .tarj-formula b{color:var(--chalk);font-weight:600;}
+  .esc-tab{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px;}
+  .esc-tab th,.esc-tab td{padding:4px 3px;text-align:right;border-top:1px solid var(--line);}
+  .esc-tab th:first-child,.esc-tab td:first-child{text-align:left;}
+  .esc-tab tr.sel td{color:var(--amber);font-weight:600;}
   .esc-fila{padding:8px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.5;}
   .esc-fila:first-of-type{border-top:none;}
   .esc-fila.vip .esc-nom{color:var(--amber);}
@@ -1533,11 +1539,36 @@ function senalPrincipalTxt(p, mercadoKey){
   const cu = mercadoKey === "ht05" ? p.cuota_ht_over05 : ccCuotaMercado(p, mk);
   return `<div class="tarj-senal">Señal: <b>${vipEsc(nombreCortoSenal(m[1], m[0]))}</b></div>${histTxt(histDe(mk, m[0]), cu)}`;
 }
+// 2 dic 2026 (pedido del usuario: "en el VIP se muestra con cuantas caracteristicas se cumple de las 9; para los que no entran
+// al VIP no seria bueno ver tambien eso?"). Una linea por partido de Ambos Marcan: cuantas de las 9 condiciones de la formula
+// VIP+ cumple (con la cuota de ese momento), cuales le fallan y como le fue en el historial a los que cumplen esa cantidad.
+function formulaConteoDe(p){
+  const c = p && p.chk;
+  if(!c || !Array.isArray(c.i) || c.i.length !== 9) return null;      // Pilares trae 7 condiciones: no se compara con las 9
+  return c.i.filter(x => x[3] === true).length;
+}
+function formulaFallas(p){
+  const c = p && p.chk;
+  if(!c || !Array.isArray(c.i)) return "";
+  const f = c.i.filter(x => x[3] === false).map(([k, v, thr]) => `${VIP_CHK_CORTO[k] || k} ${vipFmtChk(k, v)} (pide ${vipRangoChk(k, thr)})`);
+  const s = c.i.filter(x => x[3] == null).map(x => (VIP_CHK_CORTO[x[0]] || x[0]).toLowerCase());
+  return f.concat(s.length ? ["sin dato: " + s.join(", ")] : []).join(" · ");
+}
+function formulaConteoTxt(p){
+  const n = formulaConteoDe(p);
+  if(n == null) return "";
+  const CT = ((DATA && DATA.fuera_vip) || {}).conteo || {};
+  const fila = (CT.filas || []).find(x => x.ok === n);
+  const fallas = n < 9 ? formulaFallas(p) : "";
+  const rec = fila && fila.n >= 30 && n >= 7
+    ? ` · los de ${n} de 9 en el historial (${vipN(fila.n)}): aciertan <b>${vipFmt(fila.acierto, 0, false)}%</b>, la cuota pedía ${vipFmt(fila.pide, 0, false)}% · ROI <b style="color:${vipCol(fila.roi)};">${vipPct(fila.roi)}</b>` : "";
+  return `<div class="tarj-formula">🧮 Fórmula VIP+: cumple <b>${n} de 9</b>${fallas ? ` · le falla: ${vipEsc(fallas)}` : ""}${rec}</div>`;
+}
 function notasTarjeta(p, mercadoKey, jugar, clase, prefijo){
   const linea1 = `${prefijo || ""}${p.liga || ""} · ${diaBadge(p)}${ccChip(p, mercadoKey, jugar)}${mercadoKey === 'btts' ? vipNotaBtts(p) : ''}${confirmacionCuotaBadge(p, mercadoKey)}${notaLigaConfianza(p)}`;
   const det = (`${respaldoBadge(p)}${mercadoKey === 'ht05' ? notaOver15Ht(p) : ''}${mercadoKey === 'btts' ? notaRescateBtts(p) : ''}${mercadoKey === 'o25' ? notaRescateO25(p) : ''}${mercadoKey === 'o15' ? notaRescateO15(p) : ''}${mercadoKey === 'ht05' ? notaRescateHt05(p) : ''}${mercadoKey === 'btts' ? notaBttsMinAlto(p) : ''}`).replace(/^\s*·\s*/, "");
   const extra = badgesExtra(p);
-  return `<div class="${clase || "conf-liga"}">${linea1}</div>${senalPrincipalTxt(p, mercadoKey)}${copaLigaTxt(p)}${cminLinea(p, mercadoKey)}${(det || extra) ? `<details class="tarj-det"><summary>ver detalle</summary><div class="${clase || "conf-liga"}">${det}</div>${extra}</details>` : ""}`;
+  return `<div class="${clase || "conf-liga"}">${linea1}</div>${senalPrincipalTxt(p, mercadoKey)}${mercadoKey === 'btts' ? formulaConteoTxt(p) : ''}${copaLigaTxt(p)}${cminLinea(p, mercadoKey)}${(det || extra) ? `<details class="tarj-det"><summary>ver detalle</summary><div class="${clase || "conf-liga"}">${det}</div>${extra}</details>` : ""}`;
 }
 
 function renderMercado(picks, probKey, senalKey, tierKey, cuotaKey, resultadoDeseado, resultKey, mercadoKey, motivoKey){
@@ -1756,6 +1787,33 @@ function renderCopasLiga(data){
       ${prox ? `<div style="font-size:12px;margin-top:6px;"><b>Próximos que habrían salido:</b>${prox}</div>` : ""}
     </div>`;
 }
+// 2 dic 2026: tabla «¿cuántas de las 9 cumple?» + los partidos de hoy que cumplen 7 o más y no son VIP.
+function escConteoHtml(C, data){
+  if(!C || !Array.isArray(C.filas) || !C.filas.some(x => x.n)) return "";
+  const V = C.vivo || [];
+  const fila = (x) => {
+    if(!x.n) return "";
+    const v = V.find(y => y.ok === x.ok) || {};
+    return `<tr${x.ok >= 7 ? ' class="sel"' : ""}><td>${x.ok} de 9</td><td>${vipN(x.n)}</td><td>${vipFmt(x.acierto, 1, false)}%</td><td>${vipFmt(x.pide, 1, false)}%</td><td style="color:${vipCol(x.roi)};">${vipPct(x.roi)}</td><td>${v.n ? `<span style="color:${vipCol(v.roi)};">${vipPct(v.roi)}</span> <span class="vip-dim">(${vipN(v.n)})</span>` : "—"}</td></tr>`;
+  };
+  const f9 = C.filas.find(x => x.ok === 9) || {}, o9 = (C.fuera || []).find(x => x.ok === 9) || {};
+  const f7 = C.filas.filter(x => x.ok >= 7 && x.n);
+  const n7 = f7.reduce((a, x) => a + x.n, 0), g7 = f7.reduce((a, x) => a + (x.ganados || 0), 0);
+  const picks = ((data && data.picks_hoy) || []).filter(p => p.resultado_btts == null && !p.alerta_btts && !p.vip_btts && (formulaConteoDe(p) || 0) >= 7)
+    .sort((a, b) => formulaConteoDe(b) - formulaConteoDe(a) || String(a.fecha_partido || "").localeCompare(String(b.fecha_partido || "")));
+  const lista = picks.length ? `<details class="lista-todos" style="margin-top:8px;" open><summary>Hoy y próximos días: ${vipN(picks.length)} ${picks.length === 1 ? "partido cumple" : "partidos cumplen"} 7 o más de 9 y no ${picks.length === 1 ? "es" : "son"} VIP</summary><div style="font-size:12px;line-height:1.5;">${picks.slice(0, 20).map(p => {
+      const n = formulaConteoDe(p), cu = Number(p.cuota_btts_actual || p.cuota_btts), fa = formulaFallas(p);
+      return `<div style="padding:3px 0;">🧮 <b>${n} de 9</b> · ${vipEsc(p.local)} vs ${vipEsc(p.visitante)} <span class="vip-dim">· ${vipEsc(p.liga || "")} · ${vipFechaCorta(String(p.fecha_partido || p.fecha).slice(0, 10))} · cuota ${isFinite(cu) ? cu.toFixed(2) : "—"}${fa ? ` · le falla: ${vipEsc(fa)}` : ""}</span></div>`;
+    }).join("")}</div></details>` : `<p class="vip-dim" style="font-size:12px;margin:8px 0 0;">Ahora no hay partidos por jugar que cumplan 7 o más de 9 y no sean VIP.</p>`;
+  return `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;line-height:1.5;">
+      <p style="margin:0;">🧮 <b>¿Cuántas de las 9 condiciones de la fórmula VIP+ cumple cada partido?</b> Los que cumplen 9 de 9 son <b>${vipN(f9.n || 0)}</b> en todo el historial: aciertan <b>${vipFmt(f9.acierto, 1, false)}%</b> y la cuota pedía ${vipFmt(f9.pide, 1, false)}% (ROI <b style="color:${vipCol(f9.roi)};">${vipPct(f9.roi)}</b>). Los que cumplen 7 o más: ${vipN(n7)} partidos, ganan <b>${n7 ? vipFmt(g7 / n7 * 100, 0, false) : "—"}%</b>.</p>
+      <p class="vip-dim" style="font-size:12px;margin:4px 0 0;">Cumplir más condiciones sí sube el acierto, pero la cuota sube igual: el ROI casi no se mueve. Ojo: la fórmula se armó con estos mismos partidos, así que el 9 de 9 se ve mejor de lo que será.</p>
+      <div style="overflow-x:auto;"><table class="esc-tab"><thead><tr><th>Cumple</th><th>Partidos</th><th>Acierta</th><th>Pedía</th><th>ROI</th><th>En vivo*</th></tr></thead><tbody>${[...C.filas].reverse().map(fila).join("")}</tbody></table></div>
+      <p class="vip-dim" style="font-size:11px;margin:4px 0 0;">*En vivo: desde el ${vipFechaCorta(C.vivo_desde)}, ROI (partidos). «Pedía» es el acierto que exigía la cuota. Cada partido a su cuota (lo enviado, a la de envío; lo demás, a la de Footy). «Cumple» cuenta las 9 de la fórmula, incluida la cuota en su ventana. Fuera de lo enviado al Telegram, 9 de 9: ${vipN(o9.n || 0)} partidos, ${vipFmt(o9.acierto, 1, false)}%, ROI ${vipPct(o9.roi)}.</p>
+      ${lista}
+    </div>`;
+}
+
 function renderEscapan(data){
   const F = (data && data.fuera_vip) || {};
   const L = (F.filas || []).filter(f => f.total && f.total.n);
@@ -1780,6 +1838,7 @@ function renderEscapan(data){
         ${ver}
         <div style="margin-top:6px;">${L.map(fila).join("")}</div>
         ${escAyerHtml(F.ayer)}
+        ${escConteoHtml(F.conteo, data)}
         <p class="vip-dim" style="font-size:12px;margin:8px 0 0;">Cada partido a su cuota: lo enviado, a la de envío; lo de fuera, a la de Footy. «La cuota pedía» es el acierto que hace falta para no perder (100 / cuota, en promedio). Si tu casa paga más que Footy, a todos les va un poco mejor, pero fuera del VIP no alcanza para pasar a ganar.</p>
       </div>
     </section>`;
