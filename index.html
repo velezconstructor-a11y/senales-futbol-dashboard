@@ -350,6 +350,10 @@
   .cmin-linea.ok{color:var(--win);}
   .tarj-hist{font-size:11px;color:var(--chalk-dim);margin-top:3px;line-height:1.4;}
   .tarj-hist b{color:var(--chalk);font-weight:600;}
+  .esc-fila{padding:8px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.5;}
+  .esc-fila:first-of-type{border-top:none;}
+  .esc-fila.vip .esc-nom{color:var(--amber);}
+  .esc-nom{font-weight:600;}
   details.tarj-det{margin-top:4px;font-size:11px;}
   details.tarj-det > summary{cursor:pointer;color:var(--chalk-dim);list-style:none;font-family:var(--mono);}
   details.tarj-det > summary::-webkit-details-marker{display:none;}
@@ -1708,6 +1712,7 @@ function renderMercado(picks, probKey, senalKey, tierKey, cuotaKey, resultadoDes
     ${renderCminLista(picks, mercadoKey)}
     <!-- 18 oct 2026: la seccion "En seguimiento" se quito de la vista: solo se
          muestra como JUGAR lo que esta activo y estable (ver esValidadaReal). -->
+    ${mercadoKey === "btts" ? renderEscapan(DATA) : ""}
     <section>
       <p class="section-title">🔝 Mayor probabilidad</p>
       ${topProbHtml}
@@ -1715,6 +1720,38 @@ function renderMercado(picks, probKey, senalKey, tierKey, cuotaKey, resultadoDes
     <section>
       <p class="section-title">Todos los partidos analizados — ${resultadoDeseado}</p>
       <details class="lista-todos"><summary>Ver los ${picksOrdenados.length} partidos analizados (de mayor a menor probabilidad)</summary>${todosHtml}</details>
+    </section>`;
+}
+
+// 2 dic 2026 (pedido: "veo mucho partido que se me está escapando y quedando por fuera a pesar que tienen buenas
+// estadísticas"): el VIP contra los partidos con buenas estadísticas que quedaron fuera, desde que el VIP se mide en
+// vivo, cada uno a su cuota (data.fuera_vip, backtest.fuera_vip_datos). Se pone justo antes de «Mayor probabilidad»,
+// que es donde se ven esos partidos.
+function renderEscapan(data){
+  const F = (data && data.fuera_vip) || {};
+  const L = (F.filas || []).filter(f => f.total && f.total.n);
+  if(!L.length) return "";
+  const por = k => L.find(f => f.clave === k);
+  const m60 = por("modelo60"), vh = por("vip_hoy");
+  const gana = L.filter(f => !f.vip && f.total.n >= 100 && f.total.roi >= 3);
+  let ver = "";
+  if(gana.length){
+    ver = `<p style="color:var(--amber);">⚠️ Ojo: ${gana.map(f => `«${vipEsc(f.nombre)}» va en ${vipPct(f.total.roi)} (${vipN(f.total.n)} partidos)`).join(" y ")}. Vale la pena revisarlo.</p>`;
+  } else if(m60 && m60.total.roi != null){
+    ver = `<p>Los partidos con buenas estadísticas que quedan fuera del VIP <b>sí ganan más seguido</b> (los de modelo 60% o más aciertan <b>${vipFmt(m60.total.acierto, 1, false)}%</b>), pero la cuota ya lo cobra: pedía <b>${vipFmt(m60.total.pide, 1, false)}%</b>. Por eso dan <b style="color:${vipCol(m60.total.roi)};">${vipPct(m60.total.roi)}</b>: verlos ganar no quiere decir que dejen plata.${vh && vh.total.roi != null ? ` El VIP de hoy, en cambio, acierta <b>${vipFmt(vh.total.acierto, 1, false)}%</b> con cuotas que piden ${vipFmt(vh.total.pide, 1, false)}%: <b style="color:${vipCol(vh.total.roi)};">${vipPct(vh.total.roi)}</b>.` : ""}</p>`;
+  }
+  const fila = f => {
+    const t = f.total, u = f.ult14 || {};
+    return `<div class="esc-fila${f.vip ? " vip" : ""}"><div class="esc-nom">${vipEsc(f.nombre)}</div>
+      <div>${vipN(t.n)} partidos · acierta <b>${vipFmt(t.acierto, 1, false)}%</b> · la cuota pedía ${vipFmt(t.pide, 1, false)}% · ROI <b style="color:${vipCol(t.roi)};">${vipPct(t.roi)}</b>${u.n ? ` <span class="vip-dim">· últimos 14 días ${vipPct(u.roi)} (${vipN(u.n)})</span>` : ""}</div></div>`;
+  };
+  return `<section>
+      <p class="section-title">🧐 ¿Se escapan partidos buenos? · desde el ${vipFechaCorta(F.desde)}</p>
+      <div class="vip-verdict" style="margin:0 0 12px;">
+        ${ver}
+        <div style="margin-top:6px;">${L.map(fila).join("")}</div>
+        <p class="vip-dim" style="font-size:12px;margin:8px 0 0;">Cada partido a su cuota: lo enviado, a la de envío; lo de fuera, a la de Footy. «La cuota pedía» es el acierto que hace falta para no perder (100 / cuota, en promedio). Si tu casa paga más que Footy, a todos les va un poco mejor, pero fuera del VIP no alcanza para pasar a ganar.</p>
+      </div>
     </section>`;
 }
 
