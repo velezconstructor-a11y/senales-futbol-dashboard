@@ -991,6 +991,11 @@ function cminSenalesDe(mks){
   (mks || []).forEach(m => { const mk = CMIN_MK[m]; Object.entries(S[mk] || {}).forEach(([t, z]) => out.push({m, mk, t, z})); });
   return out;
 }
+function cmProbPick(p, m){      // probabilidad del partido en ese mercado (sin dato = al final)
+  const v = {btts: p.prob_btts_calibrada != null ? p.prob_btts_calibrada : p.prob_btts, o25: p.prob_o25_calibrada != null ? p.prob_o25_calibrada : p.prob_o25,
+             combo: p.prob_combo_calibrada != null ? p.prob_combo_calibrada : p.prob_combo_v2, o15: p.prob_o15_calibrada}[m];
+  return v == null || !isFinite(Number(v)) ? -1 : Number(v);
+}
 function cminPicksDia(picks, mks){
   const rk = {btts: "resultado_btts", o25: "resultado_o25", o15: "resultado_o15", combo: "resultado_combo"};
   const out = [];
@@ -998,7 +1003,8 @@ function cminPicksDia(picks, mks){
     const c = cminPick(p, m);
     if(c) out.push({p, m, c, res: p[rk[m]] === true ? true : (p[rk[m]] === false ? false : null), pend: !(p[rk[m]] === true || p[rk[m]] === false)});
   }));
-  return out.sort((a, b) => (a.pend === b.pend ? 0 : (a.pend ? -1 : 1)) || (a.c.cmin / a.c.cuota) - (b.c.cmin / b.c.cuota));
+  // 4 dic 2026 (pedido): los partidos de la vista «Cuota mínima» van de mayor a menor probabilidad
+  return out.sort((a, b) => (a.pend === b.pend ? 0 : (a.pend ? -1 : 1)) || (cmProbPick(b.p, b.m) - cmProbPick(a.p, a.m)));
 }
 function cminCasaTxt(p, m, cmin){
   const casa = m === "btts" ? [p.mejor_casa_btts, p.mejor_cuota_btts] : (m === "o25" ? [p.mejor_casa_o25, p.mejor_cuota_o25] : [null, null]);
@@ -1603,6 +1609,26 @@ function estadisticasCuotaMinimaHtml(data){
 function estadisticasObservacionHtml(data){
   const partes = [renderNoBtts(data), renderValorObs(data, [], "o15", true), renderValorObs(data, [], "ht05", true)].filter(Boolean);
   return partes.length ? `<details class="lista-todos" style="margin:14px 0;"><summary>🔬 Señales en observación · cómo va su prueba (${partes.length})</summary>${partes.join("")}</details>` : "";
+}
+function cmPorJugar(tab){      // partidos de hoy por jugar de las señales que se envían (para el botón)
+  const mk = tab === "vip" ? "btts" : "o25";
+  return (PICKS_DIA || []).filter(p => {
+    const g = mk === "btts" ? p.vip_grupo : p.vip_o25_grupo, r = mk === "btts" ? p.resultado_btts : p.resultado_o25;
+    const r0 = cmFila(mk, g);
+    return r == null && r0 && r0.estado === "tg" && (mk === "btts" ? vipEstadoPick(p) === "tg" : vipEstadoO25(g) === "tg");
+  }).length;
+}
+function vipCminVista(data, picks, mks, listaTg, mercadoTg, precioDe, diaTxt){
+  const casa = cmCasa(), nom = casa ? casa.nombre : "tu casa";
+  const pb = (p) => cmProbPick(p, mercadoTg);
+  const L = [...(listaTg || [])].sort((a, b) => pb(b) - pb(a));
+  const tabla = cmHoyHtml(mercadoTg, L, precioDe, diaTxt);
+  const otros = cminPicksDia(picks, mks);
+  return `<section><p class="section-title">💰 Cuota mínima · partidos de ${vipEsc(diaTxt)}</p>
+    <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:0 0 12px;">Entra solo si <b>${vipEsc(nom)}</b> paga la cuota mínima del partido o más. Van de mayor a menor probabilidad. Cómo se calcula cada cuota y las cifras de cada señal: <a href="#" onclick="switchTab('stats');return false;" style="color:var(--chalk);text-decoration:underline;">Estadísticas</a>.</p>
+    ${tabla || `<div class="vip-pick-vacio">Ningún partido de las señales que se envían ${vipEsc(diaTxt)} con cuota mínima calculada.</div>`}
+    ${otros.length ? `<p class="section-title obs-sub" style="margin-top:16px;">Otras señales estables · partidos de ${vipEsc(diaTxt)}</p>${otros.map(cminTarjeta).join("")}` : ""}
+  </section>`;
 }
 function comparadorHtml(){
   const C = (typeof DATA !== "undefined" && DATA && DATA.comparador_cuotas) || null;
@@ -3218,10 +3244,15 @@ function cambiarSubVip(tab, sub){
 }
 function vipSubBar(tab, txtVip, txtObs){
   const s = VIP_SUB[tab] || "vip";
+  // 4 dic 2026: la vista «💰 Cuota mínima» vuelve (los partidos del día contra su mínima; las cifras van en Estadísticas)
+  const mksC = tab === "vip" ? ["btts"] : ["o25", "combo"];
+  const nC = cminSenalesDe(mksC).filter(x => !(x.z.estado && x.z.estado.activa === false)).length + (cmData() ? cmData().senales.filter(r => r.estado === "tg" && r.mercado === (tab === "vip" ? "btts" : "o25")).length : 0);
+  const btnC = nC ? `
+    <button class="vip-subtab cmin ${s === "cmin" ? "activo" : ""}" role="tab" aria-selected="${s === "cmin"}" onclick="cambiarSubVip('${tab}','cmin')">💰 Cuota mínima<small>${cmPorJugar(tab) + cminPicksDia(PICKS_DIA, mksC).filter(x => x.pend).length} por jugar</small></button>` : "";
   // 29 nov 2026: tercera vista «💰 Cuota mínima» (señales estables cerca de cero: entrar si tu casa paga la cuota mínima)
   return `<div class="vip-subtabs" role="tablist">
     <button class="vip-subtab ${s === "vip" ? "activo" : ""}" role="tab" aria-selected="${s === "vip"}" onclick="cambiarSubVip('${tab}','vip')">💎 VIP<small>${txtVip}</small></button>
-    <button class="vip-subtab obs ${s === "obs" ? "activo" : ""}" role="tab" aria-selected="${s === "obs"}" onclick="cambiarSubVip('${tab}','obs')">🔬 Observación<small>${txtObs}</small></button>
+    <button class="vip-subtab obs ${s === "obs" ? "activo" : ""}" role="tab" aria-selected="${s === "obs"}" onclick="cambiarSubVip('${tab}','obs')">🔬 Observación<small>${txtObs}</small></button>${btnC}
   </div>`;
 }
 function vipObsDesde(){ return vipPol().observacion_desde || "2026-11-28"; }
@@ -4577,6 +4608,9 @@ function renderVipGoles(data, picks){
       </div>
       ${selC.length ? listaC : '<div class="vip-pick-vacio">Ningún partido de la combinada para este día. Se anota cuando aparezca.</div>'}
     </section>` : "";
+  if(conVistas && VIP_SUB.vipgol === "cmin"){
+    return subBar + vipCminVista(data, picks, ["o25", "combo"], sel25Tg, "o25", (p) => Number(p.cuota_o25_vip), diaTxt);
+  }
   if(conVistas && VIP_SUB.vipgol === "obs"){
     // 29 nov 2026: Observación en un solo bloque (ver renderObsUnificada)
     const partidosGoles = `<p class="section-title obs-sub" style="margin-top:4px;">⚽ Over 2.5 · grupos en observación</p>
@@ -5001,6 +5035,10 @@ function renderVip(data, picks){
       ${hetTxt ? `<p class="vip-dim" style="font-size:13px;">${hetTxt}</p>` : ""}
     </div>`;
 
+  if(conVistas && VIP_SUB.vip === "cmin"){
+    return vipSubBar("vip", `va al Telegram · ${selVipVista.length} ${diaTxt}`, `${obsItems(data, ["btts"]).length} en observación · ${selObs.length} ${diaTxt}`)
+      + vipCminVista(data, picks, ["btts"], selTg, "btts", (p) => { const e = Number(p.cuota_btts_alerta); return (enviadaVip(p) && e > 1) ? e : Number(p.cuota_btts); }, diaTxt);
+  }
   if(conVistas && VIP_SUB.vip === "obs"){
     return vipSubBar("vip", `va al Telegram · ${selVipVista.length} ${diaTxt}`, `${obsItems(data, ["btts"]).length} en observación · ${selObs.length} ${diaTxt}`)
       + renderObsUnificada(data, ["btts"], hoyObsInner, picks, renderCopasLiga(data));
