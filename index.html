@@ -1336,10 +1336,25 @@ function cmFila(mercado, grupo){      // fila de una señal del VIP (por mercado
   if(!C || grupo == null || grupo === "x") return null;
   return C.senales.find(r => r.mercado === mercado && r.grupo != null && String(r.grupo) === String(grupo)) || null;
 }
+function cmGrupoDe(r){      // el grupo del VIP de esa fila (para sus fechas)
+  const D = (typeof DATA !== "undefined" && DATA) || {};
+  if(!r) return null;
+  return r.mercado === "btts" ? ((((D.vip_btts || {}).niveles || {}).grupos || {})[String(r.grupo)] || null)
+                              : ((((D.vip_goles || {})[r.mercado] || {}).grupos || {})[String(r.grupo)] || null);
+}
 function cmUmbrales(r){
+  // 4 dic 2026 (pedido): el % de acierto es el de la señal DESDE QUE FUNCIONA EN EL SISTEMA (cada partido se etiqueta al
+  // detectarlo; las señales que se calcularon hacia atrás cuentan desde su fecha en vivo). Es r.hist, con su fecha de inicio.
+  // Lo enviado al Telegram desde que el grupo se envía (r.vivo) es una segunda cifra, más honesta pero con menos picks.
   const h = r && r.hist;
   if(!h || !(Number(h.minima) > 1) || !(Number(h.equilibrio) > 1)) return null;
-  return {eq: Number(h.equilibrio), min: Number(h.minima), seg: Number(h.prudente) > 1 ? Number(h.prudente) : null};
+  const G = cmGrupoDe(r), desde = G && G.total && G.total.desde;
+  return {eq: Number(h.equilibrio), min: Number(h.minima), seg: Number(h.prudente) > 1 ? Number(h.prudente) : null,
+          n: h.n, ganados: h.ganados, acierto: h.acierto, desde};
+}
+function cmBaseTxt(u){      // de dónde sale el % de acierto de esa cuota mínima
+  if(!u) return "";
+  return `acierto ${vipFmt(u.acierto, 0, false)}% desde ${u.desde ? "el " + vipFechaCorta(u.desde) : "que funciona"} · ${vipN(u.n)} picks`;
 }
 function cmVeredicto(r, precio){      // un precio frente a los umbrales de la señal
   const u = cmUmbrales(r), c = Number(precio);
@@ -1350,10 +1365,10 @@ function cmVeredicto(r, precio){      // un precio frente a los umbrales de la s
   return {k: "no", c: "var(--loss)", t: "❌ no entra", ico: "❌"};
 }
 function cmGlobo(r){
-  const h = r && r.hist, u = cmUmbrales(r);
-  if(!h || !u) return "";
+  const u = cmUmbrales(r);
+  if(!u) return "";
   const m = vipFmt(cmMargen(), 0, false);
-  return `«${r.nombre}» acierta ${vipFmt(h.acierto, 1, false)}% en su histórico (${vipN(h.ganados)} de ${vipN(h.n)}). Con ese acierto: a cuota ${u.eq.toFixed(2)} el ROI es 0; a ${u.min.toFixed(2)} (la mínima) gana ~${m}%`
+  return `«${r.nombre}» acierta ${vipFmt(u.acierto, 1, false)}% desde que funciona en el sistema${u.desde ? " (" + vipFechaCorta(u.desde) + ")" : ""}: ${vipN(u.ganados)} de ${vipN(u.n)}. Con ese acierto: a cuota ${u.eq.toFixed(2)} el ROI es 0; a ${u.min.toFixed(2)} (la mínima) gana ~${m}%`
     + (u.seg ? `; a ${u.seg.toFixed(2)} (más segura) sigue ganando ~${m}% aunque acierte un error estándar menos.` : ".")
     + ` Por debajo de ${u.eq.toFixed(2)} pierde en promedio.`;
 }
@@ -1385,30 +1400,30 @@ function cmLineaPick(p, mercado, grupo, precio){
       ? ` · ${vipEsc(casa.nombre)} <b>${cb.toFixed(2)}</b> <b style="color:${vB.c};">${vB.t}</b>${cuando ? ` <span class="vip-dim">(${vipEsc(cuando)})</span>` : ""}${(hv != null && hv > CM_PRECIO_VIEJO_H) ? ` <span style="color:var(--amber);">⚠️ precio ${cmEdadTxt(hv)}: confírmalo en ${vipEsc(casa.nombre)} antes de apostar</span>` : ""}`
       : ` · ${vipEsc(casa.nombre)}: <span class="vip-dim">sin precio todavía · entra si paga ${u.min.toFixed(2)} o más</span>`;
   }
-  return `<div class="cm-linea" title="${vipEsc(cmGlobo(r))}">💵 Cuota mínima <b>${u.min.toFixed(2)}</b> · Footy ${cf > 1 ? cf.toFixed(2) : "—"}${vF ? " " + vF.ico : ""}${txtCasa}</div>`;
+  return `<div class="cm-linea" title="${vipEsc(cmGlobo(r))}">💵 Cuota mínima <b>${u.min.toFixed(2)}</b> <span class="vip-dim">(${cmBaseTxt(u)})</span> · Footy ${cf > 1 ? cf.toFixed(2) : "—"}${vF ? " " + vF.ico : ""}${txtCasa}</div>`;
 }
 function cmChip(mercado, g){      // en la cabecera de cada grupo de la lista
   const r = cmFila(mercado, g), u = cmUmbrales(r);
   if(!r || !u) return "";
   return `<span class="vip-chip gris" title="${vipEsc(cmGlobo(r))}">💵 mínima ${u.min.toFixed(2)}</span>`;
 }
-function cmVivoLinea(r){      // lo jugado de verdad: solo cuenta con CM_MIN_VIVO picks o más
-  const v = r.vivo, desde = r.desde ? ` desde el ${vipFechaCorta(r.desde)}` : "";
-  if(!v || !v.n) return `En vivo${desde}: todavía sin picks jugados.`;
-  if(v.n < CM_MIN_VIVO) return `En vivo${desde}: ${vipN(v.n)} ${v.n === 1 ? "pick jugado" : "picks jugados"}, muy pocos para medir (se mide desde ${CM_MIN_VIVO}).`;
+function cmVivoLinea(r){      // lo enviado al Telegram desde que el grupo se envía: segunda cifra, la más honesta
+  const v = r.vivo, G = cmGrupoDe(r), d0 = G && G.en_vivo && G.en_vivo.desde, desde = d0 ? ` desde el ${vipFechaCorta(d0)}` : "";
+  if(!v || !v.n) return `Enviado al Telegram${desde}: todavía sin picks jugados.`;
+  if(v.n < CM_MIN_VIVO) return `Enviado al Telegram${desde}: ${vipN(v.n)} ${v.n === 1 ? "pick jugado" : "picks jugados"}, muy pocos para medir (se mide desde ${CM_MIN_VIVO}).`;
   const mn = Number(v.minima) > 1 ? Number(v.minima) : null, u = cmUmbrales(r);
   const peor = (mn != null && u) ? mn > u.min + 0.005 : false;
-  return `En vivo${desde}: acierta <b>${vipFmt(v.acierto, 0, false)}%</b> (${vipN(v.ganados)} de ${vipN(v.n)})`
-    + (mn != null ? ` → con ese acierto la mínima sería <b style="color:${peor ? "var(--amber)" : "var(--win)"};">${mn.toFixed(2)}</b>${peor ? " (más alta que la del histórico)" : " (igual o menor que la del histórico)"}` : "") + ".";
+  return `Enviado al Telegram${desde}: acierta <b>${vipFmt(v.acierto, 0, false)}%</b> (${vipN(v.ganados)} de ${vipN(v.n)})`
+    + (mn != null ? ` → con ese acierto la mínima sería <b style="color:${peor ? "var(--amber)" : "var(--win)"};">${mn.toFixed(2)}</b>${peor ? " (más alta: ojo)" : " (igual o menor)"}` : "") + ".";
 }
 function cmTarjeta(r){      // una señal: acierto histórico → equilibrio → mínima → más segura → lo jugado de verdad
   const h = r.hist, u = cmUmbrales(r);
   if(!u) return "";
   return `<div class="cm-card" title="${vipEsc(cmGlobo(r))}">
     <h4>${vipEsc(r.nombre)}</h4>
-    <div class="cm-sub">${vipN(h.n)} picks históricos · cuota media ${Number(h.cuota_media).toFixed(2)}</div>
+    <div class="cm-sub">desde ${u.desde ? "el " + vipFechaCorta(u.desde) : "que funciona"} · ${vipN(u.n)} picks · cuota media ${Number(h.cuota_media).toFixed(2)}</div>
     <div class="cm-nums">
-      <div><div class="k">Acierto</div><div class="v">${vipFmt(h.acierto, 1, false)}%</div><div class="s">${vipN(h.ganados)} de ${vipN(h.n)}</div></div>
+      <div><div class="k">Acierto</div><div class="v">${vipFmt(u.acierto, 1, false)}%</div><div class="s">${vipN(u.ganados)} de ${vipN(u.n)}</div></div>
       <div class="min"><div class="k">Cuota mínima</div><div class="v">${u.min.toFixed(2)}</div><div class="s">equilibrio ${u.eq.toFixed(2)}</div></div>
       <div><div class="k">Más segura</div><div class="v">${u.seg ? u.seg.toFixed(2) : "—"}</div><div class="s">con colchón</div></div>
     </div>
@@ -1430,7 +1445,7 @@ function cmHoyHtml(mercado, lista, precioDe, diaTxt){
     const dec = vB || (casa ? {t: "❔ sin precio de " + casa.nombre, c: "var(--chalk-dim)"} : vF);
     const hv = (casa && cb > 1) ? cmEdadH(p) : null, viejo = hv != null && hv > CM_PRECIO_VIEJO_H;
     if(viejo) hayViejo = true;
-    return `<tr><td class="vip-nom" style="white-space:normal;"><b>${vipEsc(p.local)} vs ${vipEsc(p.visitante)}</b><div class="vip-dim" style="font-size:11px;">${vipEsc(r.nombre)}</div></td>
+    return `<tr><td class="vip-nom" style="white-space:normal;"><b>${vipEsc(p.local)} vs ${vipEsc(p.visitante)}</b><div class="vip-dim" style="font-size:11px;">${vipEsc(r.nombre)} · ${cmBaseTxt(u)}</div></td>
       <td class="num"><b style="color:var(--amber);">${u.min.toFixed(2)}</b></td>
       <td class="num">${cf > 1 ? cf.toFixed(2) : "—"}${vF ? " " + vF.ico : ""}</td>
       ${casa ? `<td class="num">${cb > 1 ? `<b>${cb.toFixed(2)}</b>${viejo ? ` <span title="${vipEsc("Precio buscado " + cmEdadTxt(hv) + ": confírmalo en " + casa.nombre + " antes de apostar")}">⚠️</span>` : ""}` : '<span class="vip-dim">—</span>'}</td>` : ""}
@@ -1462,7 +1477,7 @@ function cuotasMinimasHtml(mercado, opt){
   if(!sent.length && !hayObs) return "";
   const m = vipFmt(cmMargen(), 0, false);
   const ej = sent.find(r => r.vivo && r.vivo.n >= CM_MIN_VIVO && r.vivo.acierto != null);
-  const ejTxt = ej ? ` Ejemplo: ${vipEsc(ej.nombre)} acierta ${vipFmt(ej.hist.acierto, 0, false)}% en su histórico y ${vipFmt(ej.vivo.acierto, 0, false)}% en lo jugado de verdad.` : "";
+  const ejTxt = ej ? ` Ejemplo: ${vipEsc(ej.nombre)} acierta ${vipFmt(ej.hist.acierto, 0, false)}% desde que funciona y ${vipFmt(ej.vivo.acierto, 0, false)}% en lo enviado al Telegram.` : "";
   const tabla = sent.length
     ? `<div class="cm-grid">${sent.map(cmTarjeta).join("")}</div>`
     : `<div class="vip-pick-vacio">Ninguna señal de ${vipEsc(nomMk)} se envía ahora mismo.</div>`;
@@ -1470,14 +1485,14 @@ function cuotasMinimasHtml(mercado, opt){
     <p class="section-title">💰 Cuota mínima de cada señal para ROI positivo · ${vipEsc(nomMk)}</p>
     ${opt.sinRegla ? "" : `    <div class="vip-verdict" style="margin:0 0 12px;border-left-color:var(--win);">
       <p><b>La regla: entra solo si ${vipEsc(nomCasa)} paga la cuota mínima de la señal o más.</b> Con menos, esa señal pierde plata en promedio aunque siga acertando como siempre.</p>
-      <p class="vip-dim" style="font-size:12px;">La mínima sale del acierto histórico de cada señal: 1 ÷ acierto, más ${m}% para que haya ganancia. La «más segura» deja un colchón porque el histórico es optimista: los grupos se armaron mirando esos mismos partidos.</p>
+      <p class="vip-dim" style="font-size:12px;">La mínima sale del acierto de cada señal desde que funciona en el sistema (la fecha está en cada tarjeta): 1 ÷ acierto, más ${m}% para que haya ganancia. Aparte se muestra lo enviado al Telegram desde que el grupo se envía: tiene menos picks, pero es la prueba más limpia.</p>
     </div>`}
     ${tabla}
     ${opt.sinRegla ? "" : `    <details class="vip-det"><summary>¿Cómo se calcula cada cuota?</summary>
       <p style="font-family:var(--sans);line-height:1.55;margin:6px 0 0;"><b>Equilibrio = 1 ÷ acierto.</b> Es la cuota a la que la señal queda en ROI 0: si acierta 75%, 1 ÷ 0.75 = 1.33. Por debajo se pierde.<br>
       <b>Cuota mínima = equilibrio + ${m}%.</b> Es el equilibrio con un colchón de ${m}% para que haya ganancia y no solo «quedar tablas».<br>
-      <b>Más segura</b> = lo mismo, pero suponiendo que la señal acierta un error estándar menos que su histórico. Los grupos se armaron mirando esos mismos partidos, así que en vivo suelen acertar menos.${ejTxt}<br>
-      <b>En vivo</b> = lo jugado de verdad; solo se usa para calcular con ${CM_MIN_VIVO} picks o más (con menos, la muestra todavía no dice nada).<br>
+      <b>Más segura</b> = lo mismo, pero suponiendo que la señal acierta un error estándar menos de lo que lleva.${ejTxt}<br>
+      <b>De dónde sale el % de acierto:</b> de lo que lleva la señal desde que funciona en el sistema (cada partido se etiqueta al detectarlo). <b>Enviado</b> = lo que salió al Telegram desde que el grupo se envía: con menos de ${CM_MIN_VIVO} picks todavía no dice nada.<br>
       Todas las cuotas se redondean hacia arriba al centavo.${casa ? ` La que cuenta es la de ${vipEsc(casa.nombre)}, la casa donde apuestas.` : ""}</p>
     </details>`}
     ${cmHoyHtml(mercado, opt.lista, opt.precioDe || (() => NaN), opt.diaTxt || "hoy")}
@@ -1518,7 +1533,10 @@ function confGrupo(mercado, g){      // grupo del VIP: lo enviado en vivo; si no
   g = String(g);
   const G = mercado === "btts" ? (((D.vip_btts || {}).niveles || {}).grupos || {})[g] : (((D.vip_goles || {})[mercado] || {}).grupos || {})[g];
   if(!G) return {n: 0, roi: null, cons: -999, tier: 4};
-  const e = G.en_vivo || {};
+  // grupos que se envían: lo que lleva la señal desde que funciona en el sistema (G.total). Grupos que NO se envían (observación):
+  // solo lo jugado desde que están en observación, porque su historial se armó mirando el pasado y sale inflado
+  const envia = mercado === "btts" ? !!G.al_telegram : (mercado === "o25" && typeof vipEstadoO25 === "function" && vipEstadoO25(g) === "tg");
+  const e = (envia && G.total && G.total.n) ? G.total : (G.en_vivo || {});
   if(e.n) return confCalc(e.n, e.roi, e.acierto, e.cuota_media, e.se);
   const o = ((D.observacion_vip || {}).grupos || []).find(x => x.mercado === mercado && String(x.grupo) === g), pr = o && o.prueba;
   return pr && pr.n ? confCalc(pr.n, pr.roi, pr.acierto, pr.cuota_media) : confCalc(0);
@@ -1557,7 +1575,8 @@ function confFilas(){
     const c = confGrupo(mercado, g);
     if(!c || !c.n) return;
     const r = cmFila(mercado, g), u = cmUmbrales(r);
-    out.push({mk, nombre: G.nombre || ("Grupo " + g), c, est: estTxt[est] || "", min: u ? u.min : null, grupo: true});
+    out.push({mk, nombre: G.nombre || ("Grupo " + g), c, est: estTxt[est] || "", min: u ? u.min : null, grupo: true,
+              desde: G.total && G.total.desde, env: G.en_vivo && G.en_vivo.n ? G.en_vivo : null});
   };
   const GB = ((D.vip_btts || {}).niveles || {}).grupos || {};
   Object.keys(GB).forEach(g => addG("btts", "Ambos Marcan", g, GB[g], GB[g].al_telegram ? "tg" : (vipEstadoGrupo(g) === "no" ? "no" : "obs")));
@@ -1580,7 +1599,7 @@ function confTablaHtml(filas, conNum){
   const fila = (f, i) => {
     const c = f.c, t = CONF_TIERS[c.tier];
     return `<tr><td class="vip-nom" style="white-space:normal;"><b>${conNum ? (i + 1) + ". " : ""}${vipEsc(f.nombre)}</b>
-        <div class="vip-dim" style="font-size:11px;">${vipEsc(f.mk)}${f.est ? " · " + f.est : ""}<br>acierto ${vipFmt(c.acierto, 0, false)}%${f.min ? ` · cuota mínima <b>${f.min.toFixed(2)}</b>` : ""}</div>
+        <div class="vip-dim" style="font-size:11px;">${vipEsc(f.mk)}${f.est ? " · " + f.est : ""}<br>acierto ${vipFmt(c.acierto, 0, false)}%${f.desde ? " desde el " + vipFechaCorta(f.desde) : ""}${f.min ? ` · cuota mínima <b>${f.min.toFixed(2)}</b>` : ""}${f.env ? `<br>enviado al Telegram: ${vipFmt(f.env.acierto, 0, false)}% · <span style="color:${vipCol(f.env.roi)};">${vipPct(f.env.roi)}</span> (${vipN(f.env.n)})` : ""}</div>
         <div style="font-size:11px;font-weight:700;">${t.ico} ${t.txt}</div></td>
       <td class="num">${vipN(c.n)}</td>
       <td class="num"><b style="color:${vipCol(c.roi)};">${vipPct(c.roi)}</b></td>
@@ -1595,7 +1614,7 @@ function estadisticasRankingHtml(data){
     <p class="section-title">🏅 Ranking de señales · ROI real y confiable</p>
     <div class="vip-verdict" style="margin:0 0 12px;border-left-color:var(--win);">
       <p><b>Así se ordenan todas las pestañas:</b> arriba los partidos de la señal con mejor ROI real y confiable.</p>
-      <p class="vip-dim" style="font-size:12px;line-height:1.55;">«ROI real» es lo jugado de verdad (lo enviado, o lo anotado en observación), no el histórico calculado hacia atrás, que sale optimista. «ROI conservador» = ROI real menos un error estándar: lo que quedaría si la suerte hubiera sido un poco mala. Una señal solo es <b>✅ probada</b> con ${CONF_MIN_N} picks o más y ROI conservador positivo; con menos de ${CONF_MIN_N} queda <b>⏳ muestra corta</b>. «Cuota mínima» = 1 ÷ acierto + ${vipFmt(cmMargen(), 0, false)}%, para que el ROI sea positivo${casa ? ` en ${vipEsc(casa.nombre)}` : ""}.</p>
+      <p class="vip-dim" style="font-size:12px;line-height:1.55;">«ROI real» es lo que lleva la señal desde que funciona en el sistema (cada partido se etiqueta al detectarlo; la fecha de inicio está en cada fila). Debajo va, aparte, lo enviado al Telegram desde que el grupo se envía: tiene menos picks, pero es la prueba más limpia porque los grupos se armaron el 20 nov mirando el pasado. Los grupos que todavía no se envían cuentan solo desde que están en observación: su historial hacia atrás sale inflado. «ROI conservador» = ROI real menos un error estándar: lo que quedaría si la suerte hubiera sido un poco mala. Una señal solo es <b>✅ probada</b> con ${CONF_MIN_N} picks o más y ROI conservador positivo; con menos de ${CONF_MIN_N} queda <b>⏳ muestra corta</b>. «Cuota mínima» = 1 ÷ acierto + ${vipFmt(cmMargen(), 0, false)}%, para que el ROI sea positivo${casa ? ` en ${vipEsc(casa.nombre)}` : ""}.</p>
     </div>
     ${confTablaHtml(G, true)}
     ${S.length ? `<details class="lista-todos" style="margin-top:12px;"><summary>Señales sueltas de cada mercado con ${CONF_MIN_N} picks o más (${S.length})</summary>${confTablaHtml(S.slice(0, 60), false)}</details>` : ""}
