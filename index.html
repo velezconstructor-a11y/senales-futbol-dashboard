@@ -1590,7 +1590,7 @@ function confSenalesSueltas(){
   const H = ((typeof DATA !== "undefined" && DATA) || {}).senal_hist || {}, out = [];
   Object.keys(H).forEach(mk => Object.keys(H[mk]).forEach(t => {
     const c = confSenal(mk, t);
-    if(c && c.n >= CONF_MIN_N) out.push({mk, nombre: ccNombre(mk, t), c, est: "", min: c.acierto > 0 ? Math.ceil(10200 / c.acierto) / 100 : null});
+    if(c && c.n >= 1) out.push({mk, nombre: ccNombre(mk, t), c, est: "", min: c.acierto > 0 ? Math.ceil(10200 / c.acierto) / 100 : null, desde: H[mk][t][3]});
   }));
   return out.sort((a, b) => confCmp(a.c, b.c));
 }
@@ -1617,7 +1617,7 @@ function estadisticasRankingHtml(data){
       <p class="vip-dim" style="font-size:12px;line-height:1.55;">«ROI real» es lo que lleva la señal desde que funciona en el sistema (cada partido se etiqueta al detectarlo; la fecha de inicio está en cada fila). Debajo va, aparte, lo enviado al Telegram desde que el grupo se envía: tiene menos picks, pero es la prueba más limpia porque los grupos se armaron el 20 nov mirando el pasado. Los grupos que todavía no se envían cuentan solo desde que están en observación: su historial hacia atrás sale inflado. «ROI conservador» = ROI real menos un error estándar: lo que quedaría si la suerte hubiera sido un poco mala. Una señal solo es <b>✅ probada</b> con ${CONF_MIN_N} picks o más y ROI conservador positivo; con menos de ${CONF_MIN_N} queda <b>⏳ muestra corta</b>. «Cuota mínima» = 1 ÷ acierto + ${vipFmt(cmMargen(), 0, false)}%, para que el ROI sea positivo${casa ? ` en ${vipEsc(casa.nombre)}` : ""}.</p>
     </div>
     ${confTablaHtml(G, true)}
-    ${S.length ? `<details class="lista-todos" style="margin-top:12px;"><summary>Señales sueltas de cada mercado con ${CONF_MIN_N} picks o más (${S.length})</summary>${confTablaHtml(S.slice(0, 60), false)}</details>` : ""}
+    ${S.length ? `<details class="lista-todos" style="margin-top:12px;"><summary>Todas las señales del sistema, una por una (${S.length}) · % de acierto desde que cada una empezó a detectar</summary>${["BTTS", "Over 2.5", "Over 1.5", "Combinada", "HT05"].map(m => { const f = S.filter(x => x.mk === m); return f.length ? `<p class="bar-label" style="margin:12px 0 6px;">${m} · ${f.length} señales</p>${confTablaHtml(f, false)}` : ""; }).join("")}</details>` : ""}
   </section>`;
 }
 function estadisticasCuotaMinimaHtml(data){
