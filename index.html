@@ -3120,7 +3120,14 @@ function renderEnRango(data){
   // data.en_rango.justa = {mercado: {señal: {atras, dia, reciente}}} (cuota_confianza.justa_por_senal)
   const JU = (E.justa && !E.justa.error) ? E.justa : null;
   const jNum = (b) => (b && b.n) ? `${vipFmt(b.acierto, 0, false)}% · ${vipPct(b.roi)} (${vipN(b.n)})` : "sin partidos";
+  // 5 dic 2026: RANGOS FIJOS (data.en_rango.fijos). Si la señal tiene rango fijo, su línea muestra solo lo medido desde que se fijó.
+  const FJ = (E.fijos && !E.fijos.error) ? E.fijos : null;
+  const fjEst = {candidata: '<b style="color:var(--win);">✅ candidata VIP</b>', estable: '<b style="color:var(--amber);">🟡 estable</b>',
+                 midiendo: '<span class="vip-dim">⏳ midiendo</span>', irregular: '<span style="color:var(--amber);">🟠 irregular</span>', no: '<span style="color:var(--loss);">❌ pierde</span>'};
+  const fjLinea = (f) => f.n ? `${vipFmt(f.acierto, 0, false)}% · <b style="color:${vipCol(f.roi)};">${vipPct(f.roi)}</b> · ${f.uds >= 0 ? "+" : ""}${vipFmt(f.uds, 1, false)}u (${vipN(f.n)})` : "sin partidos todavía";
   const senUna = (mk, z) => {
+    const fj = FJ && FJ[mk] ? FJ[mk][z[0]] : null;
+    if(fj) return `<div style="line-height:1.45;" title="${vipEsc(ccNombreCompleto(mk, z[0]))}">${on(z[0]) ? "🟢" : "⚪"} ${vipEsc(ccNombre(mk, z[0]))} <span class="vip-dim">📌 ${Number(fj.rango[0]).toFixed(2)}–${Number(fj.rango[1]).toFixed(2)}</span></div><div style="font-size:11px;line-height:1.45;padding-left:18px;margin-bottom:3px;">desde el ${vipFechaCorta(fj.desde)}: ${fjLinea(fj)} · ${fjEst[fj.estado] || ""}</div>`;
     const j = JU && JU[mk] ? JU[mk][z[0]] : null;
     const at = j && j.atras, di = j && j.dia, re = j && j.reciente;
     const ic = (di && di.n >= 30) ? (di.roi > 0 ? "✅" : "❌") : "⏳";
@@ -3212,7 +3219,35 @@ function renderEnRango(data){
       </tbody></table></div>
       <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:8px 0 0;">ROI arriba; debajo acierto · partidos · unidades. Cada partido cuenta una vez por mercado, a la cuota de la señal. «Solo encendidas» usa la lista de encendidas de hoy, así que sale algo optimista. Entrarían si ganan después con 100+ partidos, ROI de más de +2% y sin bajar el ROI de las encendidas. Se recalcula cada hora. No es garantía ni consejo financiero.</p>
     </section>` : "";
-  return `
+  const fijosHtml = (() => {
+    if(!FJ) return "";
+    const ordE = {candidata: 0, estable: 1, irregular: 2, no: 3, midiendo: 4};
+    const mks = RANGO_MERCADOS.filter(mk => FJ[mk] && (RANGO_MK === "todos" || RANGO_MK === mk));
+    const L = [];
+    for(const mk of mks) for(const [t, f] of Object.entries(FJ[mk])) L.push({mk, t, f});
+    if(!L.length) return "";
+    L.sort((a, b) => (ordE[a.f.estado] - ordE[b.f.estado]) || ((b.f.cons ?? -999) - (a.f.cons ?? -999)) || (b.f.n - a.f.n));
+    const cnt = (e) => L.filter(x => x.f.estado === e).length;
+    const filaF = (x) => { const f = x.f;
+      return `<tr><td style="min-width:190px;white-space:normal;" title="${vipEsc(ccNombreCompleto(x.mk, x.t))}">${on(x.t) ? "🟢" : "⚪"} ${vipEsc(ccNombre(x.mk, x.t))}<div class="vip-dim" style="font-size:11px;">${vipEsc(RANGO_MK_TXT[x.mk] || x.mk)}</div></td>
+        <td class="num">${Number(f.rango[0]).toFixed(2)}–${Number(f.rango[1]).toFixed(2)}<div class="vip-dim" style="font-size:11px;">desde el ${vipFechaCorta(f.desde)}${f.origen === "coincide" ? " · ya coincidía" : ""}</div></td>
+        <td class="num">${fjLinea(f)}${f.cons != null ? `<div class="vip-dim" style="font-size:11px;">conservador ${vipPct(f.cons)}</div>` : ""}</td>
+        <td class="num">${f.n ? `<span style="color:${vipCol(f.mitad1)};">${vipPct(f.mitad1)}</span> → <span style="color:${vipCol(f.mitad2)};">${vipPct(f.mitad2)}</span>` : "—"}${f.r30 && f.r30.n ? `<div class="vip-dim" style="font-size:11px;">30 días ${vipPct(f.r30.roi)} (${vipN(f.r30.n)})</div>` : ""}</td>
+        <td>${fjEst[f.estado] || ""}</td></tr>`; };
+    const top = L.filter(x => x.f.estado !== "midiendo"), med = L.filter(x => x.f.estado === "midiendo");
+    const cabF = '<thead><tr><th>Señal</th><th class="num">Rango fijo</th><th class="num">Desde que se fijó<div class="vip-dim" style="font-size:10px;text-transform:none;">acierto · ROI · unidades (partidos)</div></th><th class="num">1ª mitad → 2ª mitad</th><th>Estado</th></tr></thead>';
+    const RS = FJ._resumen || {};
+    const resTxt = mks.filter(mk => RS[mk]).map(mk => `${vipEsc(RANGO_MK_TXT[mk] || mk)} ${st(RS[mk])}`).join(" · ");
+    return `<section><p class="section-title">📌 Rangos fijos · medidos solo hacia adelante</p>
+      <p class="vip-dim" style="font-size:13px;line-height:1.55;margin:0 0 8px;">Cada señal tiene un rango de cuota que <b>ya no se mueve</b>, y sus números cuentan solo los partidos desde que se fijó. Si el mejor rango que tenía el 1 oct, 15 oct o 1 nov coincide con el de hoy, se usa aquel y se mide desde esa fecha. Si no, se fijó el de hoy y empieza a medir el 6 dic. La lista de partidos de abajo usa estos rangos.</p>
+      <p style="font-size:13px;margin:0 0 8px;">${vipN(cnt("candidata"))} ✅ candidata${cnt("candidata") === 1 ? "" : "s"} VIP · ${vipN(cnt("estable"))} 🟡 estable${cnt("estable") === 1 ? "" : "s"} · ${vipN(cnt("irregular"))} 🟠 irregular${cnt("irregular") === 1 ? "" : "es"} · ${vipN(cnt("no"))} ❌ pierden · ${vipN(cnt("midiendo"))} ⏳ midiendo (menos de 30 partidos)</p>
+      ${resTxt ? `<p class="vip-dim" style="font-size:12px;margin:0 0 8px;">Todos los partidos en rango fijo, cada uno una vez: ${resTxt}</p>` : ""}
+      ${top.length ? `<div class="vip-scroll vip-corta"><table class="cmp-table">${cabF}<tbody>${top.map(filaF).join("")}</tbody></table></div>` : ""}
+      ${med.length ? `<details class="lista-todos" style="margin-top:10px;"><summary>Ver las ${vipN(med.length)} que todavía están midiendo</summary><div class="vip-scroll vip-corta"><table class="cmp-table">${cabF}<tbody>${med.map(filaF).join("")}</tbody></table></div></details>` : ""}
+      <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:8px 0 0;">✅ candidata VIP: 60+ partidos, ROI de +3% o más, ROI conservador (ROI menos su margen de error) positivo y las dos mitades en positivo. 🟡 estable: 30+ partidos, ROI positivo y las dos mitades en positivo. 🟠 irregular: gana en total pero una de las dos mitades perdió. Pasar al VIP sigue necesitando tu aprobación. No es garantía ni consejo financiero.</p>
+    </section>`;
+  })();
+  return `${fijosHtml}
     <section><p class="section-title">🎯 Partidos con señales en su rango de cuota · ${vipFechaCorta(fechaSel)}</p>
       <p class="vip-dim" style="font-size:13px;line-height:1.55;margin:0 0 10px;">Todos los partidos ${diaTxt} en los que alguna señal, <b>encendida o apagada</b>, tiene la cuota dentro de su <b>rango de mayor ganancia</b>, en los 4 mercados. Es la misma frase «✓ cuota de hoy en el rango» de las tarjetas, reunida en un solo lugar. El día se cambia arriba (Hoy / Mañana / Pasado mañana). <b>No es una selección para apostar</b>: el VIP sigue siendo lo que se envía.</p>
       <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;">
