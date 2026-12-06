@@ -845,9 +845,17 @@ function ccCuotaMercado(p, mk){
   if(mk === "BTTS") return n(p.cuota_btts);
   if(mk === "Over 2.5") return n(p.cuota_o25);
   if(mk === "Over 1.5") return n(p.cuota_o15);
-  const cb = n(p.cuota_btts), c25 = n(p.cuota_o25), d = Number((DATA && DATA.descuento_combo_supuesto) || 0);
-  return (cb && c25) ? 1 + (cb * c25 - 1) * (1 - d) : null;
+  const cb = n(p.cuota_btts), c25 = n(p.cuota_o25);
+  return (cb && c25) ? comboEst(cb, c25) : null;      // 5 dic 2026: modelo nuevo
 }
+// 5 dic 2026: COMBINADA = probabilidad por cuotas (logit p = a + b·ln(cuota BTTS × cuota O2.5), historial) y cuota estimada =
+// margen medido de la casa / p (data.combo_modelo, reglas_activas.COMBO_PROB_A). Igual que el backend.
+function comboModelo(){ const M = (DATA && DATA.combo_modelo) || {}; return {a: M.a != null ? Number(M.a) : 1.0275, b: M.b != null ? Number(M.b) : -1.18903, margen: M.margen != null ? Number(M.margen) : 0.93, n: M.n_precios || 0}; }
+function comboProbProd(prod){ if(!(prod > 1)) return null; const M = comboModelo(); return 1 / (1 + Math.exp(-(M.a + M.b * Math.log(prod)))); }
+function comboProb(cb, co){ cb = Number(cb); co = Number(co); return (cb > 1 && co > 1) ? comboProbProd(cb * co) : null; }
+function comboEst(cb, co){ const p = comboProb(cb, co); return p ? Math.max(comboModelo().margen / p, 1.01) : null; }
+// cuota minima de una señal de combinada en este partido: margen de equilibrio de su historial (data.combo_factor_equilibrio) / p
+function comboMinima(senal, cb, co){ const f = DATA && DATA.combo_factor_equilibrio ? DATA.combo_factor_equilibrio[senal] : null, p = comboProb(cb, co); return (f != null && p) ? f / p : null; }
 // 23 nov 2026 (pedido: "Y estos partidos como los ves?"): las tarjetas mostraban el ROI MIRANDO HACIA ATRAS (el rango
 // se elige con esos mismos partidos: siempre sale positivo). Ahora muestran la PRUEBA JUSTA (cada dia con el rango
 // que la señal tenia antes; data.en_rango.justa) y, si el partido NO es VIP en ese mercado, lo que la señal hace
@@ -2215,13 +2223,13 @@ function rpGuardarTodo(){ try { localStorage.setItem(RP_KEY, JSON.stringify(rpLe
 function rpClave(p){ return [String(p.fecha_partido || p.fecha || "").slice(0, 10), p.local, p.visitante].join("|"); }
 function rpProducto(p){ const a = Number(p.cuota_btts), b = Number(p.cuota_o25); return (a > 1 && b > 1) ? a * b : null; }
 function rpMinimo(p){      // cuota minima (ROI 0) de la combinada segun el historial de su señal; null si no hay
-  const f = DATA && DATA.combo_factor_equilibrio ? DATA.combo_factor_equilibrio[p.motivo_combo] : null, pr = rpProducto(p);
-  return (f != null && pr) ? 1 + (pr - 1) * f : null;
+  return comboMinima(p.motivo_combo, p.cuota_btts, p.cuota_o25);
 }
 function rpDescuento(prod, real){ return (prod > 1 && real > 1) ? 1 - (real - 1) / (prod - 1) : null; }
+function rpRetorno(prod, real){ const p = comboProbProd(prod); return (p && real > 1) ? real * p : null; }      // precio real / cuota justa
 function rpVeredicto(prod, real, cmin){
-  const d = rpDescuento(prod, real), sup = (DATA && DATA.descuento_combo_supuesto != null) ? DATA.descuento_combo_supuesto : 0.48;
-  const dTxt = d != null ? ` · descuento real ${(d * 100).toFixed(0)}% <span class="vip-dim">(el sistema supone ${(sup * 100).toFixed(0)}%)</span>` : "";
+  const r = rpRetorno(prod, real), M = comboModelo(), est = comboProbProd(prod) ? M.margen / comboProbProd(prod) : null;
+  const dTxt = r != null ? ` · paga el ${(r * 100).toFixed(0)}% de la cuota justa <span class="vip-dim">(el sistema estimaba ${est ? est.toFixed(2) : "—"} con ${(M.margen * 100).toFixed(0)}%)</span>` : "";
   if(cmin == null) return `sin cuota mínima para esta señal${dTxt}`;
   if(real >= cmin * 1.02) return `<b style="color:var(--win,#4ade80);">✅ paga ${real.toFixed(2)} ≥ mínima ${cmin.toFixed(2)}: se puede jugar</b>${dTxt}`;
   if(real >= cmin) return `<b style="color:var(--amber);">🟡 ${real.toFixed(2)} está en el equilibrio (mínima ${cmin.toFixed(2)}): sin ganancia esperada</b>${dTxt}`;
@@ -2246,29 +2254,28 @@ function rpGuardar(el){
   D[k] = {k, fecha: el.dataset.f, local: el.dataset.l, visitante: el.dataset.v, liga: el.dataset.liga, cb, c25, prod: Math.round(prod * 100) / 100,
           mot: el.dataset.mot, real, ts: new Date().toISOString().slice(0, 16)};
   rpGuardarTodo();
-  const f = DATA && DATA.combo_factor_equilibrio ? DATA.combo_factor_equilibrio[el.dataset.mot] : null;
-  if(span) span.innerHTML = rpVeredicto(prod, real, f != null ? 1 + (prod - 1) * f : null);
+  if(span) span.innerHTML = rpVeredicto(prod, real, comboMinima(el.dataset.mot, cb, c25));
   rpRefrescarPanel();
 }
 function rpPanelHtml(){
   const L = Object.values(rpLeer()).filter(e => e && e.real > 1 && e.prod > 1);
-  const sup = (DATA && DATA.descuento_combo_supuesto != null) ? DATA.descuento_combo_supuesto : 0.48;
-  const ds = L.map(e => rpDescuento(e.prod, e.real)).filter(x => x != null);
+  const M = comboModelo();
+  const ds = L.map(e => rpRetorno(e.prod, e.real)).filter(x => x != null);
   const med = ds.length ? ds.reduce((a, b) => a + b, 0) / ds.length : null;
-  const banda = (lo, hi) => { const x = L.filter(e => e.prod >= lo && e.prod < hi).map(e => rpDescuento(e.prod, e.real)); return x.length ? `${(100 * x.reduce((a, b) => a + b, 0) / x.length).toFixed(0)}% (${x.length})` : "—"; };
+  const banda = (lo, hi) => { const x = L.filter(e => e.prod >= lo && e.prod < hi).map(e => rpRetorno(e.prod, e.real)).filter(v => v != null); return x.length ? `${(100 * x.reduce((a, b) => a + b, 0) / x.length).toFixed(0)}% (${x.length})` : "—"; };
   const cuerpo = L.length
-    ? `<p style="font-size:12px;margin:8px 0;">Descuento real medio de Betano: <b>${(med * 100).toFixed(0)}%</b> en ${L.length} precio${L.length === 1 ? "" : "s"} (el sistema supone ${(sup * 100).toFixed(0)}%). Por producto de cuotas BTTS×O2.5: menos de 2.2 → ${banda(0, 2.2)} · 2.2 a 3.0 → ${banda(2.2, 3.0)} · 3.0 o más → ${banda(3.0, 99)}.</p>
+    ? `<p style="font-size:12px;margin:8px 0;">Betano paga de media el <b>${(med * 100).toFixed(0)}%</b> de la cuota justa en ${L.length} precio${L.length === 1 ? "" : "s"} (el sistema usa ${(M.margen * 100).toFixed(0)}%). Por producto de cuotas BTTS×O2.5: menos de 2.2 → ${banda(0, 2.2)} · 2.2 a 3.0 → ${banda(2.2, 3.0)} · 3.0 o más → ${banda(3.0, 99)}.</p>
        <button onclick="rpDescargar()" style="margin-right:8px;">⬇️ Descargar CSV</button><button onclick="rpBorrar()">🗑️ Borrar todo</button>`
     : `<p style="font-size:12px;margin:8px 0;" class="vip-dim">Todavía no has anotado ningún precio. Abre «Ambos marcan + Más de 2.5» en Betano, escribe lo que paga debajo de cada partido y aquí sale el descuento real.</p>`;
-  return `<details class="lista-todos" style="margin:8px 0 12px;"><summary>💵 Precios reales de Betano anotados (${L.length})${med != null ? ` · descuento medio ${(med * 100).toFixed(0)}%` : ""}</summary>
-    <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:8px 0 0;">La cuota de la combinada que muestra el sistema es una <b>estimación</b>: se calculó con solo 3 precios reales (todos con producto 3.8–4.0). Con estos precios se corrige para los partidos de cuota baja. Se guardan solo en este navegador; con «Descargar CSV» me los pasas y se agregan al sistema.</p>${cuerpo}</details>`;
+  return `<details class="lista-todos" style="margin:8px 0 12px;"><summary>💵 Precios reales de Betano anotados (${L.length})${med != null ? ` · paga ${(med * 100).toFixed(0)}% de la justa` : ""}</summary>
+    <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:8px 0 0;">La cuota de la combinada es una <b>estimación</b>: probabilidad de que salgan ambos marcan y más de 2.5 según las cuotas (calibrada con todo el historial) y el margen que cobra la casa, medido con ${M.n || "los"} precios reales (paga el ${(M.margen * 100).toFixed(0)}% de la cuota justa). Estos precios se guardan solo en este navegador; con «Descargar CSV» me los pasas y se agregan al sistema para afinar ese margen.</p>${cuerpo}</details>`;
 }
 function rpRefrescarPanel(){ const el = document.getElementById("rp-panel"); if(el) el.innerHTML = rpPanelHtml(); }
 function rpDescargar(){
   const L = Object.values(rpLeer()).filter(e => e && e.real > 1);
   const q = (s) => '"' + String(s == null ? "" : s).replace(/"/g, '""') + '"';
-  const filas = [["fecha_partido", "local", "visitante", "liga", "cuota_btts_footy", "cuota_o25_footy", "producto", "precio_real_betano", "descuento", "senal_combo", "anotado"].join(",")]
-    .concat(L.map(e => [q(e.fecha), q(e.local), q(e.visitante), q(e.liga), e.cb, e.c25, e.prod, e.real, (rpDescuento(e.prod, e.real) || 0).toFixed(3), q(e.mot), q(e.ts)].join(",")));
+  const filas = [["fecha_partido", "local", "visitante", "liga", "cuota_btts_footy", "cuota_o25_footy", "producto", "precio_real_betano", "descuento", "real_sobre_justa", "senal_combo", "anotado"].join(",")]
+    .concat(L.map(e => [q(e.fecha), q(e.local), q(e.visitante), q(e.liga), e.cb, e.c25, e.prod, e.real, (rpDescuento(e.prod, e.real) || 0).toFixed(3), (rpRetorno(e.prod, e.real) || 0).toFixed(3), q(e.mot), q(e.ts)].join(",")));
   try {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([filas.join("\n")], {type: "text/csv;charset=utf-8"}));
@@ -2297,14 +2304,14 @@ function renderCombo(picks){
                        : (p.prob_combo_v2 != null ? p.prob_combo_v2 : null);
   const fila = (p) => {
     const cuotaProducto = (p.cuota_btts && p.cuota_o25) ? (p.cuota_btts * p.cuota_o25) : null;
-    const cuotaCombo = cuotaProducto ? (1 + (cuotaProducto - 1) * (1 - DESCUENTO_CORRELACION)).toFixed(2) : "—";
+    const _ce = cuotaProducto ? comboEst(p.cuota_btts, p.cuota_o25) : null, cuotaCombo = _ce ? _ce.toFixed(2) : "—";      // 5 dic 2026
     // 29 oct 2026: cuota MINIMA de la combinada. La cuota de arriba es una
     // ESTIMACION (la casa no la publica en FootyStats). Con el historial de esta
     // señal se calcula cuanto tendria que pagar la casa para que su ROI sea 0:
     // si tu casa paga menos que esto, esta señal pierde dinero.
     const fBE = (DATA && DATA.combo_factor_equilibrio) ? DATA.combo_factor_equilibrio[p.motivo_combo] : null;
-    const cuotaMin = (cuotaProducto && fBE != null) ? (1 + (cuotaProducto - 1) * fBE) : null;
-    const minTxt = cuotaMin ? ` <span title="Cuota mínima de la combinada para que esta señal no pierda dinero según su propio historial. La cuota ${cuotaCombo} es una ESTIMACIÓN (producto de las dos cuotas con un descuento de ${(DESCUENTO_CORRELACION*100).toFixed(0)}% sobre la ganancia${NUM_PRECIOS_REALES ? `, medido con ${NUM_PRECIOS_REALES} precios reales de tu casa` : ''}), no la de tu casa: si tu casa paga menos que ${cuotaMin.toFixed(2)}, no la juegues." style="color:var(--amber);">(mín. ${cuotaMin.toFixed(2)})</span>` : "";
+    const cuotaMin = (cuotaProducto && fBE != null) ? comboMinima(p.motivo_combo, p.cuota_btts, p.cuota_o25) : null;
+    const minTxt = cuotaMin ? ` <span title="Cuota mínima de la combinada para que esta señal no pierda dinero según su propio historial. La cuota ${cuotaCombo} es una ESTIMACIÓN (probabilidad por cuotas y margen de la casa de ${(comboModelo().margen*100).toFixed(0)}%, medido con ${comboModelo().n || ""} precios reales), no la de tu casa: si tu casa paga menos que ${cuotaMin.toFixed(2)}, no la juegues." style="color:var(--amber);">(mín. ${cuotaMin.toFixed(2)})</span>` : "";
     const resultado = p.resultado_combo;
     let badgeClass, badgeTxt;
     if(resultado === true){ badgeClass = "ganada"; badgeTxt = "✓ Ganada"; }
@@ -4611,15 +4618,19 @@ function renderVipGoles(data, picks){
   };
   const comboObs = vipComboObs();      // 28 nov 2026 (entrega 35): la combinada se anota en observación
   const tarjetaC = (p) => {
-    const cu = Number(p.cuota_combo_est), cmin = Number(pol.combo_cuota_min || 1.75);
+    const cu = Number(p.cuota_combo_est);
+    // 5 dic 2026: 🦊 Foxtrot (grupo con ventaja medida) lleva cuota minima POR PARTIDO: 1 / (p por cuotas + ventaja conservadora)
+    const vC = (pol.combo_ventaja_cons || {})[String(p.vip_combo_grupo)], pC = comboProb(p.cuota_btts, p.cuota_o25);
+    const cmin = (vC != null && pC) ? 1 / Math.min(pC + Number(vC), 0.99) : Number(pol.combo_cuota_min || 1.75);
     const bajo = isFinite(cu) && cu > 1 && cu < cmin - 1e-9;
-    const cObs = comboObs && p.alerta_combo == null;
+    const gTg = (pol.combo_grupos_telegram || []).includes(Number(p.vip_combo_grupo));
+    const cObs = comboObs && p.alerta_combo == null && !gTg;
     return `<div class="conf-card"${cObs ? ' style="border-style:dashed;"' : ""}>
       <div>
         <div class="conf-teams">${vipEsc(p.local)} vs ${vipEsc(p.visitante)}</div>
         <div class="conf-liga">${vipEsc(p.liga || "")} · ${diaBadge(p)}${notaLigaConfianza(p)}</div>
-        <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11px;"><span class="vip-chip" style="border-color:var(--amber);color:var(--amber);">${(comboEnvia || p.alerta_combo != null) ? "🧪 EN PRUEBA · ½ UNIDAD" : (cObs ? "🔬 EN OBSERVACIÓN · NO SE ENVÍA" : "🧪 EN PRUEBA · NO SE ENVÍA")}</span>${p.alerta_combo != null || comboEnvia ? enviadoTxt(p, "alerta_combo") : ""}</div>
-        <div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">Del VIP de Ambos Marcan${nombreBtts(p) ? ": " + vipEsc(nombreBtts(p)) : ""} · apuesta solo si tu casa paga <b>${cmin.toFixed(2)} o más</b>${bajo ? ' · <span style="color:var(--amber);">la cuota estimada está por debajo: revisa la real</span>' : ""}</div>
+        <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11px;"><span class="vip-chip" style="border-color:var(--amber);color:var(--amber);">${((comboEnvia && gTg) || p.alerta_combo != null) ? "🧪 EN PRUEBA · ½ UNIDAD" : (cObs ? "🔬 EN OBSERVACIÓN · NO SE ENVÍA" : "🧪 EN PRUEBA · NO SE ENVÍA")}</span>${p.alerta_combo != null || (comboEnvia && gTg) ? enviadoTxt(p, "alerta_combo") : ""}</div>
+        <div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">${vipEsc(((pol.grupos_combo || {})[String(p.vip_combo_grupo)]) || "")}${p.vip_combo_grupo === 1 && nombreBtts(p) ? " · del VIP de Ambos Marcan: " + vipEsc(nombreBtts(p)) : ""} · apuesta solo si tu casa paga <b>${cmin.toFixed(2)} o más</b>${bajo ? ' · <span style="color:var(--amber);">la cuota estimada está por debajo: revisa la real</span>' : ""}</div>
         ${Number(p.cuota_combo_casa) > 1 ? `<div style="font-size:11px;line-height:1.5;margin-top:5px;">🏦 Según el marcador exacto de tus casas, la combinada tiene <b>${vipFmt(p.combo_prob_casa, 0, false)}%</b> → cuota justa <b>${Number(p.cuota_combo_casa).toFixed(2)}</b> (sin el margen de la casa; la que pagan es algo menor). ${Number(p.cuota_combo_casa) < cmin ? `<span style="color:var(--loss);">Ni la cuota justa llega a ${cmin.toFixed(2)}: no apostar.</span>` : `<span style="color:var(--win);">Puede pasar: mira si tu casa paga ${cmin.toFixed(2)} o más.</span>`}</div>` : ""}
       </div>
       <div class="conf-tier">
@@ -4718,7 +4729,7 @@ function renderVipGoles(data, picks){
     <p><b>Over 2.5${conVistas ? " (todos los grupos juntos)" : ""}.</b> Histórico: ${vipN(todo.n)} picks, ${vipFmt(todo.acierto, 1, false)}% de acierto, ROI <b style="color:${vipCol(todo.roi)};">${vipPct(todo.roi)}</b>${cn.n ? ` (con niveles ${vipPct(cn.roi)})` : ""}. El mercado entero pierde ${vipPct(mk.roi)}. Lo justo para saber qué esperar es la referencia sin elegir grupos: <b style="color:${vipCol(ref.roi)};">${vipPct(ref.roi)}</b> en ${vipN(ref.n)} picks. Rescate «fallo bajo» no entra: en Over 2.5 da ${vipPct(fb.roi)} (${vipN(fb.n)}).</p>
     ${pol.tope_partido ? `<p><b>Tope por partido (23 nov).</b> Over 2.5 y Ambos Marcan en el mismo partido casi son la misma apuesta: en los partidos del VIP, cuando el BTTS gana el Over 2.5 gana el 80%, y cuando pierde solo el 38%. El fin de semana 21–22 nov, 15 partidos iban en las tres pestañas (hasta 2.5 u cada uno) y dejaron −12.6 u de −17.8 u. Por eso, si el partido ya va en Ambos Marcan, el Over 2.5 va a <b>½ unidad</b>; Favorito claro, que es señal propia de Over 2.5, va a 1 unidad salvo en esos partidos. Con las reglas de hoy desde el 1 sep (las 3 pestañas juntas) eso da algo menos de ganancia (+72 u contra +79 u) pero con ROI +12% en vez de +9% y una caída máxima de −4 u en vez de −15 u (mismos datos con que se eligieron los grupos: optimista, pero la comparación entre formas de apostar es justa).</p>` : ""}
     ${GO["6"] && (GO["6"].total || {}).n ? `<p><b>📊 Estadísticas muy altas vs cuota (nueva, 28 nov).</b> Promedia 8 estadísticas de goles de los dos equipos (goles, xG, goles esperados, goles de la 2ª parte, Over 2.5 + BTTS %, BTTS %, tiros al arco) y le suma cuánto paga la casa: entra el 3% de partidos donde las estadísticas dicen «muchos goles» y la cuota paga más de lo que parece valer. Con la regla congelada hacia atrás: ${vipN(GO["6"].total.n)} picks, ${vipFmt(GO["6"].total.acierto, 1, false)}% de acierto, ROI <b style="color:${vipCol(GO["6"].total.roi)};">${vipPct(GO["6"].total.roi)}</b> (mes a mes: ${mesesTxt(GO["6"])}). Es optimista: la regla se armó mirando esos partidos y en la prueba de azar, eligiendo entre muchas variantes, queda en p≈0.07: puede ser suerte. Por eso <b>solo está en «Observación»</b>: cuenta desde el ${fechaObs}.</p>` : ""}
-    <p><b>Combinada.</b> El mercado entero pierde ${vipPct(cmk.roi)} y todo el VIP llevado a la combinada queda en ${vipPct(cref.roi)}. Solo ${vipEsc(((pol.combo_grupos_btts || []).length > 2) ? "Corona, 🏆 Apuesta TOP + GC bajo (sumado el 28 nov) y Rescate «GF + BTTS»" : "Corona y Rescate «GF + BTTS»")} se ven bien (${vipN(ct.n)} picks, ${vipFmt(ct.acierto, 1, false)}% de acierto, ${vipPct(ct.roi)}${((ct.mitades || [])[1] != null) ? `; 1ª / 2ª mitad ${vipPct(ct.mitades[0])} / ${vipPct(ct.mitades[1])}` : ""}), por eso va <b>en prueba a ½ unidad</b>${comboEnvia ? "" : " y, <b>desde el 23 nov, no se envía</b>: pierde siempre que pierde el BTTS, así que suma riesgo sobre los mismos partidos sin sumar ganancia (con ella y sin ella la ganancia desde septiembre es casi igual)"}. Su cuota la <b>estima</b> el sistema (descuento ${Math.round(Number(pol.descuento_combo || 0) * 100)}% sobre el producto BTTS × Over 2.5): apuesta solo si tu casa paga <b>${Number(pol.combo_cuota_min || 1.75).toFixed(2)} o más</b>.</p>
+    <p><b>Combinada.</b> El mercado entero pierde ${vipPct(cmk.roi)} y todo el VIP llevado a la combinada queda en ${vipPct(cref.roi)}. Solo ${vipEsc(((pol.combo_grupos_btts || []).length > 2) ? "Corona, 🏆 Apuesta TOP + GC bajo (sumado el 28 nov) y Rescate «GF + BTTS»" : "Corona y Rescate «GF + BTTS»")} se ven bien (${vipN(ct.n)} picks, ${vipFmt(ct.acierto, 1, false)}% de acierto, ${vipPct(ct.roi)}${((ct.mitades || [])[1] != null) ? `; 1ª / 2ª mitad ${vipPct(ct.mitades[0])} / ${vipPct(ct.mitades[1])}` : ""}), por eso va <b>en prueba a ½ unidad</b>${comboEnvia ? "" : " y, <b>desde el 23 nov, no se envía</b>: pierde siempre que pierde el BTTS, así que suma riesgo sobre los mismos partidos sin sumar ganancia (con ella y sin ella la ganancia desde septiembre es casi igual)"}. Su cuota la <b>estima</b> el sistema (probabilidad por cuotas y margen de la casa de ${Math.round(Number(pol.combo_margen || 0.93) * 100)}%): apuesta solo si tu casa paga <b>${Number(pol.combo_cuota_min || 1.75).toFixed(2)} o más</b>.</p>
     <p class="vip-dim" style="font-size:12px;">Mes a mes · Over 2.5: ${mesesTxt(O.todo)}<br>Mes a mes · combinada en prueba: ${mesesTxt(GC["1"])}</p>
     <p class="vip-dim" style="font-size:12px;">No es garantía ni consejo financiero.</p>
   </div>`;
@@ -4736,7 +4747,7 @@ function renderVipGoles(data, picks){
       <div class="market-hero"><p class="big">${selC.length}</p><div class="sub">${selC.length === 1 ? "pick" : "picks"} de la combinada · ${diaTxt}</div></div>
       <div class="vip-verdict" style="margin:0 0 12px;border-left-color:var(--amber);">
         <p>La combinada (Ambos Marcan + Más de 2.5) <b>no se envía desde el 23 nov</b>${evCoO.n ? `: lo que salió dio ${vipN(evCoO.n)} picks, ${vipFmt(evCoO.acierto, 1, false)}% de acierto, ROI <b style="color:${vipCol(evCoO.roi)};">${vipPct(evCoO.roi)}</b>` : ""}. Desde el ${fechaObs} se anota lo que <b>habría salido</b>: los partidos de ${vipEsc(((pol.combo_grupos_btts || []).length > 2) ? "👑 Corona, 🏆 Apuesta TOP + GC bajo y 🔄 Rescate «GF + BTTS»" : "👑 Corona y 🔄 Rescate «GF + BTTS»")} del VIP de Ambos Marcan, con la cuota estimada del momento.</p>
-        <p><b>Ojo con la cuota:</b> la estima el sistema (descuento ${Math.round(Number(pol.descuento_combo || 0) * 100)}% sobre BTTS × Over 2.5), no es un precio real. Apuesta solo si tu casa paga <b>${Number(pol.combo_cuota_min || 1.75).toFixed(2)} o más</b>: con menos, el histórico deja de ganar. Lo que gana esta combinada es la frecuencia de acierto; el precio real es lo que hay que confirmar.</p>
+        <p><b>Ojo con la cuota:</b> la estima el sistema (probabilidad por cuotas y margen de la casa de ${Math.round(Number(pol.combo_margen || 0.93) * 100)}%), no es un precio real. Apuesta solo si tu casa paga <b>${Number(pol.combo_cuota_min || 1.75).toFixed(2)} o más</b>: con menos, el histórico deja de ganar. Lo que gana esta combinada es la frecuencia de acierto; el precio real es lo que hay que confirmar.</p>
       </div>
       ${selC.length ? listaC : '<div class="vip-pick-vacio">Ningún partido de la combinada para este día. Se anota cuando aparezca.</div>'}
     </section>` : "";
