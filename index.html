@@ -1584,6 +1584,11 @@ function grpCifras(mercado, g){
   if(G && G.total && G.total.n) partes.push(f(G.total, "📊 histórico:"));
   return partes.join('<span class="vip-dim"> · </span>');
 }
+// cifras de un record {n, acierto, roi} con su etiqueta, para cabeceras (5 dic 2026)
+function cifrasTxt(st, et, vacio){
+  return (st && st.n) ? `<span style="font-size:12px;">${et} <b>${vipFmt(st.acierto, 1, false)}%</b> de acierto · ROI <b style="color:${vipCol(st.roi)};">${vipPct(st.roi)}</b> <span class="vip-dim">(${vipN(st.n)})</span></span>`
+    : (vacio ? `<span class="vip-dim" style="font-size:12px;">${vacio}</span>` : "");
+}
 function confChip(c){      // etiqueta corta de un grupo/señal en la cabecera de su lista (el detalle numérico está en Estadísticas)
   const t = CONF_TIERS[c ? c.tier : 4] || CONF_TIERS[4];
   const col = c && c.tier === 0 ? "var(--win)" : (c && c.tier === 3 ? "var(--loss)" : (c && c.tier === 1 ? "var(--amber)" : "var(--chalk-dim)"));
@@ -5544,7 +5549,7 @@ function casiVipEnLista(picks){
     </div>`;
   }).join("");
   return `<div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:18px 0 8px;padding:6px 10px;border-left:3px solid var(--amber);background:var(--pitch-900);border-radius:6px;">
-      <b style="font-size:14px;">🔎 Casi VIP · la cuota quedó bajo el piso</b><span class="vip-dim" style="font-size:12px;">${L.length} ${L.length === 1 ? "partido" : "partidos"}</span>
+      <b style="font-size:14px;">🔎 Casi VIP · la cuota quedó bajo el piso</b><span class="vip-dim" style="font-size:12px;">${L.length} ${L.length === 1 ? "partido" : "partidos"}</span>${cifrasTxt((DATA && DATA.casi_vip_record) || null, `📊 histórico (cuota de Footy 1.30–1.50${DATA && DATA.casi_vip_record && DATA.casi_vip_record.desde ? ", desde el " + vipFechaCorta(DATA.casi_vip_record.desde) : ""}):`)}
       <span style="font-size:12px;color:var(--amber);">🔭 no se envía al Telegram</span></div>${tarj}`;
 }
 
@@ -5558,7 +5563,7 @@ function candidatasEnLista(picks, pos0){
     if(!lista.length) continue;
     const pr = c.prueba || {};
     html += `<div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:18px 0 8px;padding:6px 10px;border-left:3px solid var(--amber);background:var(--pitch-900);border-radius:6px;">
-      <b style="font-size:14px;">${pos}. 🧪 ${vipEsc(c.nombre)} (candidata, en observación)</b><span class="vip-dim" style="font-size:12px;">${lista.length} ${lista.length === 1 ? "partido" : "partidos"}</span>
+      <b style="font-size:14px;">${pos}. 🧪 ${vipEsc(c.nombre)} (candidata, en observación)</b><span class="vip-dim" style="font-size:12px;">${lista.length} ${lista.length === 1 ? "partido" : "partidos"}</span>${cifrasTxt(c.prueba, `🔬 desde el ${vipFechaCorta(C.desde)}:`, "todavía sin picks jugados")}
       <span style="font-size:12px;color:var(--amber);">🔭 no se envía al Telegram</span></div>`;
     pos += 1;
     html += lista.map(p => candTarjeta(p, c)).join("");
@@ -5679,7 +5684,7 @@ function renderCandidatasVip(data){
     const pr = c.prueba || {};
     return `<div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:${i ? "18px" : "14px"} 0 8px;padding:6px 10px;border-left:3px solid var(--amber);background:var(--pitch-900);border-radius:6px;">
         <b style="font-size:14px;">🧪 ${vipEsc(c.nombre)}</b><span class="vip-dim" style="font-size:12px;">${prox.length} por jugar · ${jug.length} jugados</span>
-        <span class="vip-dim" style="font-size:12px;">desde el ${vipFechaCorta(C.desde)}: ${pr.n ? `${vipN(pr.n)} picks · ROI <b style="color:${vipCol(pr.roi)};">${vipPct(pr.roi)}</b>` : "todavía sin picks jugados"}</span></div>
+        ${cifrasTxt(pr, `🔬 desde el ${vipFechaCorta(C.desde)}:`, "todavía sin picks jugados")}</div>
       ${prox.length ? prox.map(p => candTarjeta(p, c)).join("") : '<p class="vip-dim" style="font-size:12px;margin:0 0 6px;">Sin partidos por jugar que la cumplan en los próximos días.</p>'}
       ${jug.length ? `<details class="vip-det"><summary>Ver los ${jug.length} ya jugados desde el ${vipFechaCorta(C.desde)}</summary><div style="margin-top:8px;font-family:var(--sans);font-size:13px;color:var(--chalk);">${jug.map(p => candTarjeta(p, c)).join("")}</div></details>` : ""}`;
   }).join("");
@@ -5775,7 +5780,7 @@ function renderObsSenales(data, mks){
   const partidos = L.map((s, i) => {
     const prox = (s.proximos || []).map(obsSenNorm), jug = (s.jugados || []).map(obsSenNorm);
     return `<div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:${i ? "18px" : "14px"} 0 8px;padding:6px 10px;border-left:3px solid var(--amber);background:var(--pitch-900);border-radius:6px;">
-        <b style="font-size:14px;">🔬 ${vipEsc(OBS_SEN_MK[s.mercado] || s.mercado)} · ${vipEsc(s.nombre)}</b><span class="vip-dim" style="font-size:12px;">${prox.length} por jugar · ${jug.length} jugados</span></div>
+        <b style="font-size:14px;">🔬 ${vipEsc(OBS_SEN_MK[s.mercado] || s.mercado)} · ${vipEsc(s.nombre)}</b><span class="vip-dim" style="font-size:12px;">${prox.length} por jugar · ${jug.length} jugados</span>${cifrasTxt(s.prueba, `🔬 desde el ${vipFechaCorta(s.desde || desde)}:`, "todavía sin picks jugados")}</div>
       ${prox.length ? prox.map(p => obsSenTarjeta(p, s)).join("") : '<p class="vip-dim" style="font-size:12px;margin:0 0 6px;">Sin partidos por jugar que la cumplan en los próximos días.</p>'}
       ${jug.length ? `<details class="vip-det"><summary>Ver los ${jug.length} ya jugados desde el ${vipFechaCorta(s.desde || desde)}</summary><div style="margin-top:8px;font-family:var(--sans);font-size:13px;color:var(--chalk);">${jug.map(p => obsSenTarjeta(p, s)).join("")}</div></details>` : ""}`;
   }).join("");
@@ -5897,7 +5902,7 @@ function obsSenalesEnLista(data, picks, mks){
       const jug = conCampo ? P.filter(p => (p.obs_senales || []).includes(s.clave) && p.resultado_btts != null) : [];
       const jugTxt = jug.length ? `<p class="vip-dim" style="font-size:12px;margin:6px 0;">Ya jugados con precio de casa: ${jug.map(p => `${p.resultado_btts === true ? "✅" : "❌"} ${vipEsc(p.local)} vs ${vipEsc(p.visitante)}`).join(" · ")}</p>` : "";
       return `<div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:18px 0 8px;padding:6px 10px;border-left:3px solid var(--amber);background:var(--pitch-900);border-radius:6px;">
-        <b style="font-size:14px;">🔬 ${vipEsc(s.nombre)} (señal en observación)</b><span class="vip-dim" style="font-size:12px;">${pj.length} ${pj.length === 1 ? "partido cumple" : "partidos cumplen"} 9 de 9 por jugar · ${nSi} con casa ≥ ${piso.toFixed(2)} · ${nSin} sin precio de casa</span>
+        <b style="font-size:14px;">🔬 ${vipEsc(s.nombre)} (señal en observación)</b><span class="vip-dim" style="font-size:12px;">${pj.length} ${pj.length === 1 ? "partido cumple" : "partidos cumplen"} 9 de 9 por jugar · ${nSi} con casa ≥ ${piso.toFixed(2)} · ${nSin} sin precio de casa</span>${cifrasTxt(s.prueba, `🔬 desde el ${vipFechaCorta(s.desde)}:`, "todavía sin picks jugados")}
         <span style="font-size:12px;color:var(--amber);">🔭 no se envía al Telegram</span></div>
         ${pj.length ? pj.map(p => f9Tarjeta(p, s)).join("") : '<p class="vip-dim" style="font-size:12px;margin:0 0 6px;">Ningún partido por jugar cumple las 9 condiciones ahora.</p>'}${jugTxt}`;
     }
@@ -5911,7 +5916,7 @@ function obsSenalesEnLista(data, picks, mks){
     }
     if(!lista.length) return "";
     return `<div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:18px 0 8px;padding:6px 10px;border-left:3px solid var(--amber);background:var(--pitch-900);border-radius:6px;">
-        <b style="font-size:14px;">🔬 ${vipEsc(s.nombre)} (señal en observación)</b><span class="vip-dim" style="font-size:12px;">${lista.length} ${lista.length === 1 ? "partido" : "partidos"}</span>
+        <b style="font-size:14px;">🔬 ${vipEsc(s.nombre)} (señal en observación)</b><span class="vip-dim" style="font-size:12px;">${lista.length} ${lista.length === 1 ? "partido" : "partidos"}</span>${cifrasTxt(s.prueba, `🔬 desde el ${vipFechaCorta(s.desde)}:`, "todavía sin picks jugados")}
         <span style="font-size:12px;color:var(--amber);">🔭 no se envía al Telegram</span></div>${lista.map(p => obsSenTarjeta(p, s)).join("")}`;
   }).join("");
 }
