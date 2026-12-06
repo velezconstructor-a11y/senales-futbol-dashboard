@@ -1,14 +1,14 @@
 {
-  "actualizado": "2026-12-06T03:48:20.613653-05:00",
+  "actualizado": "2026-12-06T04:17:23.924109-05:00",
   "hoy_referencia": "2026-12-06",
   "manana_referencia": "2026-12-07",
   "pasado_manana_referencia": "2026-12-08",
   "umbral_movimiento_pp": 4.0,
   "umbral_alza_cuota_pct": 2.0,
   "combo_factor_equilibrio": {
-    "combo_producto_alto_sot_xg": 0.9474,
-    "combo_producto_alto_sot": 0.916,
-    "combo_banda_alta": 0.9705,
+    "combo_producto_alto_sot_xg": 0.9488,
+    "combo_producto_alto_sot": 0.9175,
+    "combo_banda_alta": 0.9729,
     "combo_producto_alto": 0.9983,
     "combo_ppg_gf_xga": 1.0079,
     "combo_gf_total_max": 1.0093,
@@ -142,10 +142,10 @@
           "total_detectado": 5
         },
         "Fuerte": {
-          "total": 0,
+          "total": 1,
           "ganados": 0,
-          "acierto_pct": null,
-          "profit_u": 0.0,
+          "acierto_pct": 0.0,
+          "profit_u": -1.0,
           "total_detectado": 19
         },
         "ORO_FUERTE": {
@@ -227,11 +227,11 @@
           "roi_mitad2": null
         },
         "idx_btts_top20": {
-          "total": 1,
+          "total": 2,
           "ganados": 0,
           "acierto_pct": 0.0,
-          "profit_u": -1.0,
-          "n_reciente": 1,
+          "profit_u": -2.0,
+          "n_reciente": 2,
           "roi_reciente": -100.0,
           "total_detectado": 77,
           "activa": false,
@@ -295,20 +295,38 @@
           "roi_mitad2": null
         },
         "franja1.8-1.9_plata": {
-          "total": 0,
-          "ganados": 0,
-          "acierto_pct": null,
-          "profit_u": 0.0,
+          "total": 1,
+          "ganados": 1,
+          "acierto_pct": 100.0,
+          "profit_u": 0.8300000000000001,
+          "n_reciente": 1,
+          "roi_reciente": 83.0,
           "total_detectado": 2,
-          "activa": null
+          "activa": false,
+          "penalizacion_inestabilidad": 0.0,
+          "bloques_n": null,
+          "bloques_pos": null,
+          "bloque_ultimo_roi": null,
+          "frac_roi_pos": null,
+          "roi_mitad1": null,
+          "roi_mitad2": null
         },
         "camino_normal_VIP_Fuerte_edge_ok": {
-          "total": 0,
+          "total": 1,
           "ganados": 0,
-          "acierto_pct": null,
-          "profit_u": 0.0,
+          "acierto_pct": 0.0,
+          "profit_u": -1.0,
+          "n_reciente": 1,
+          "roi_reciente": -100.0,
           "total_detectado": 14,
-          "activa": null
+          "activa": false,
+          "penalizacion_inestabilidad": 0.0,
+          "bloques_n": null,
+          "bloques_pos": null,
+          "bloque_ultimo_roi": null,
+          "frac_roi_pos": null,
+          "roi_mitad1": null,
+          "roi_mitad2": null
         },
         "estable_btts_fallo": {
           "total": 0,
@@ -1195,12 +1213,21 @@
       },
       "motivos_o25": {
         "o25_ppg_gf_o25btts": {
-          "total": 0,
+          "total": 1,
           "ganados": 0,
-          "acierto_pct": null,
-          "profit_u": 0.0,
+          "acierto_pct": 0.0,
+          "profit_u": -1.0,
+          "n_reciente": 1,
+          "roi_reciente": -100.0,
           "total_detectado": 53,
-          "activa": null
+          "activa": false,
+          "penalizacion_inestabilidad": 0.0,
+          "bloques_n": null,
+          "bloques_pos": null,
+          "bloque_ultimo_roi": null,
+          "frac_roi_pos": null,
+          "roi_mitad1": null,
+          "roi_mitad2": null
         },
         "camino_normal_o25": {
           "total": 0,
@@ -1373,12 +1400,12 @@
       },
       "motivos_ht05": {
         "camino_normal_ht05": {
-          "total": 2,
-          "ganados": 1,
-          "acierto_pct": 50.0,
-          "profit_u": -0.7,
-          "n_reciente": 2,
-          "roi_reciente": -35.0,
+          "total": 3,
+          "ganados": 2,
+          "acierto_pct": 66.66666666666666,
+          "profit_u": -0.3999999999999999,
+          "n_reciente": 3,
+          "roi_reciente": -13.33333333333333,
           "total_detectado": 193,
           "activa": false,
           "penalizacion_inestabilidad": 0.0,
@@ -1390,12 +1417,12 @@
           "roi_mitad2": null
         },
         "ninguno_evitar_ht05": {
-          "total": 4,
+          "total": 5,
           "ganados": 2,
-          "acierto_pct": 50.0,
-          "profit_u": -1.47,
-          "n_reciente": 4,
-          "roi_reciente": -36.75,
+          "acierto_pct": 40.0,
+          "profit_u": -2.4699999999999998,
+          "n_reciente": 5,
+          "roi_reciente": -49.39999999999999,
           "total_detectado": 84,
           "activa": false,
           "penalizacion_inestabilidad": 0.0,
@@ -1460,28 +1487,55 @@
           "roi_mitad2": null
         },
         "combo_banda_alta": {
-          "total": 0,
+          "total": 1,
           "ganados": 0,
-          "acierto_pct": null,
-          "profit_u": 0.0,
+          "acierto_pct": 0.0,
+          "profit_u": -1.0,
+          "n_reciente": 1,
+          "roi_reciente": -100.0,
           "total_detectado": 7,
-          "activa": null
+          "activa": false,
+          "penalizacion_inestabilidad": 0.0,
+          "bloques_n": null,
+          "bloques_pos": null,
+          "bloque_ultimo_roi": null,
+          "frac_roi_pos": null,
+          "roi_mitad1": null,
+          "roi_mitad2": null
         },
         "combo_producto_alto_sot_xg": {
-          "total": 0,
+          "total": 1,
           "ganados": 0,
-          "acierto_pct": null,
-          "profit_u": 0.0,
+          "acierto_pct": 0.0,
+          "profit_u": -1.0,
+          "n_reciente": 1,
+          "roi_reciente": -100.0,
           "total_detectado": 10,
-          "activa": null
+          "activa": false,
+          "penalizacion_inestabilidad": 0.0,
+          "bloques_n": null,
+          "bloques_pos": null,
+          "bloque_ultimo_roi": null,
+          "frac_roi_pos": null,
+          "roi_mitad1": null,
+          "roi_mitad2": null
         },
         "combo_producto_alto_sot": {
-          "total": 0,
+          "total": 1,
           "ganados": 0,
-          "acierto_pct": null,
-          "profit_u": 0.0,
+          "acierto_pct": 0.0,
+          "profit_u": -1.0,
+          "n_reciente": 1,
+          "roi_reciente": -100.0,
           "total_detectado": 11,
-          "activa": null
+          "activa": false,
+          "penalizacion_inestabilidad": 0.0,
+          "bloques_n": null,
+          "bloques_pos": null,
+          "bloque_ultimo_roi": null,
+          "frac_roi_pos": null,
+          "roi_mitad1": null,
+          "roi_mitad2": null
         },
         "combo_banda_media": {
           "total": 0,
@@ -1800,49 +1854,49 @@
         }
       },
       "marcador_exacto": {
-        "total": 6,
+        "total": 8,
         "aciertos": 1,
-        "acierto_pct": 16.666666666666664
+        "acierto_pct": 12.5
       },
       "calibracion": {
         "BTTS": [
           {
             "rango": "50-60%",
-            "total": 4,
-            "aciertos": 3,
-            "acierto_pct": 75.0,
-            "prob_dicha_prom": 54.0076337434481,
-            "diferencia": 20.992366256551897
+            "total": 6,
+            "aciertos": 4,
+            "acierto_pct": 66.66666666666666,
+            "prob_dicha_prom": 54.215499282484146,
+            "diferencia": 12.451167384182511
           }
         ],
         "Over 1.5": [
           {
             "rango": "70-80%",
-            "total": 6,
-            "aciertos": 4,
-            "acierto_pct": 66.66666666666666,
-            "prob_dicha_prom": 74.25362512428175,
-            "diferencia": -7.586958457615097
+            "total": 8,
+            "aciertos": 5,
+            "acierto_pct": 62.5,
+            "prob_dicha_prom": 74.90922767055508,
+            "diferencia": -12.409227670555083
           }
         ],
         "Over 2.5": [
           {
             "rango": "50-60%",
-            "total": 2,
+            "total": 4,
             "aciertos": 1,
-            "acierto_pct": 50.0,
-            "prob_dicha_prom": 53.9877321596314,
-            "diferencia": -3.987732159631399
+            "acierto_pct": 25.0,
+            "prob_dicha_prom": 53.65138137775236,
+            "diferencia": -28.651381377752358
           }
         ],
         "Over 0.5 1er tiempo": [
           {
             "rango": "60-70%",
-            "total": 5,
-            "aciertos": 2,
-            "acierto_pct": 40.0,
-            "prob_dicha_prom": 68.4255079843744,
-            "diferencia": -28.425507984374406
+            "total": 7,
+            "aciertos": 3,
+            "acierto_pct": 42.857142857142854,
+            "prob_dicha_prom": 68.67181474758291,
+            "diferencia": -25.81467189044006
           },
           {
             "rango": "70-80%",
@@ -1873,7 +1927,7 @@
           "acierto_pct": null
         }
       },
-      "total_partidos_evaluados": 6
+      "total_partidos_evaluados": 8
     },
     "recientes": {
       "mercados": {
@@ -1941,10 +1995,10 @@
           "total_detectado": 14
         },
         "Fuerte": {
-          "total": 55,
+          "total": 56,
           "ganados": 33,
-          "acierto_pct": 60.0,
-          "profit_u": -3.7799999999999985,
+          "acierto_pct": 58.92857142857143,
+          "profit_u": -4.7799999999999985,
           "total_detectado": 77
         },
         "ORO_FUERTE": {
@@ -2128,20 +2182,20 @@
           "roi_mitad2": 22.454545454545453
         },
         "idx_btts_top20": {
-          "total": 185,
+          "total": 186,
           "ganados": 108,
-          "acierto_pct": 58.37837837837838,
-          "profit_u": -21.83,
-          "n_reciente": 185,
-          "roi_reciente": -11.799999999999999,
+          "acierto_pct": 58.06451612903226,
+          "profit_u": -22.83,
+          "n_reciente": 186,
+          "roi_reciente": -12.274193548387096,
           "total_detectado": 264,
           "activa": true,
-          "penalizacion_inestabilidad": 16.07549088359046,
+          "penalizacion_inestabilidad": 15.92741935483871,
           "bloques_n": 9,
           "bloques_pos": 2,
-          "bloque_ultimo_roi": 9.04761904761905,
+          "bloque_ultimo_roi": 5.952380952380952,
           "frac_roi_pos": 0.0,
-          "roi_mitad1": -8.195652173913045,
+          "roi_mitad1": -9.182795698924732,
           "roi_mitad2": -15.365591397849462
         },
         "rescate_ataque_balanceado_alta": {
@@ -2757,21 +2811,21 @@
           "roi_mitad2": 17.11111111111111
         },
         "camino_normal_VIP_Fuerte_edge_ok": {
-          "total": 41,
+          "total": 42,
           "ganados": 23,
-          "acierto_pct": 56.09756097560976,
-          "profit_u": -4.929999999999999,
-          "n_reciente": 41,
-          "roi_reciente": -12.024390243902436,
+          "acierto_pct": 54.761904761904766,
+          "profit_u": -5.929999999999999,
+          "n_reciente": 42,
+          "roi_reciente": -14.119047619047617,
           "total_detectado": 57,
           "activa": false,
-          "penalizacion_inestabilidad": 20.645,
+          "penalizacion_inestabilidad": 18.42142857142857,
           "bloques_n": 4,
           "bloques_pos": 1,
-          "bloque_ultimo_roi": -22.499999999999996,
+          "bloque_ultimo_roi": -36.099999999999994,
           "frac_roi_pos": 0.0,
-          "roi_mitad1": -31.3,
-          "roi_mitad2": 6.333333333333338
+          "roi_mitad1": -25.523809523809522,
+          "roi_mitad2": -2.7142857142857157
         },
         "bastion_elite": {
           "total": 19,
@@ -3709,12 +3763,12 @@
           "roi_mitad2": null
         },
         "franja1.8-1.9_plata": {
-          "total": 6,
-          "ganados": 3,
-          "acierto_pct": 50.0,
-          "profit_u": -0.5999999999999999,
-          "n_reciente": 6,
-          "roi_reciente": -9.999999999999998,
+          "total": 7,
+          "ganados": 4,
+          "acierto_pct": 57.14285714285714,
+          "profit_u": 0.2300000000000002,
+          "n_reciente": 7,
+          "roi_reciente": 3.2857142857142883,
           "total_detectado": 8,
           "activa": false,
           "penalizacion_inestabilidad": 0.0,
@@ -4179,21 +4233,21 @@
       },
       "motivos_o25": {
         "o25_ppg_gf_o25btts": {
-          "total": 130,
+          "total": 131,
           "ganados": 75,
-          "acierto_pct": 57.692307692307686,
-          "profit_u": -18.1,
-          "n_reciente": 130,
-          "roi_reciente": -13.923076923076923,
+          "acierto_pct": 57.25190839694656,
+          "profit_u": -19.1,
+          "n_reciente": 131,
+          "roi_reciente": -14.580152671755725,
           "total_detectado": 187,
           "activa": true,
-          "penalizacion_inestabilidad": 19.006153846153847,
+          "penalizacion_inestabilidad": 19.171433566433567,
           "bloques_n": 6,
           "bloques_pos": 1,
-          "bloque_ultimo_roi": -26.90909090909091,
-          "frac_roi_pos": 0.2833333333333333,
+          "bloque_ultimo_roi": -29.045454545454547,
+          "frac_roi_pos": 0.2809917355371901,
           "roi_mitad1": -0.5692307692307711,
-          "roi_mitad2": -27.276923076923076
+          "roi_mitad2": -28.378787878787886
         },
         "idx_o25_top20": {
           "total": 146,
@@ -4555,38 +4609,38 @@
       },
       "motivos_ht05": {
         "camino_normal_ht05": {
-          "total": 455,
-          "ganados": 347,
-          "acierto_pct": 76.26373626373626,
-          "profit_u": -23.180000000000007,
-          "n_reciente": 455,
-          "roi_reciente": -5.094505494505496,
+          "total": 456,
+          "ganados": 348,
+          "acierto_pct": 76.31578947368422,
+          "profit_u": -22.880000000000006,
+          "n_reciente": 456,
+          "roi_reciente": -5.017543859649124,
           "total_detectado": 666,
           "activa": false,
-          "penalizacion_inestabilidad": 15.16555761650823,
+          "penalizacion_inestabilidad": 15.152631578947368,
           "bloques_n": 22,
-          "bloques_pos": 6,
-          "bloque_ultimo_roi": -11.095238095238095,
-          "frac_roi_pos": 0.038202247191011236,
-          "roi_mitad1": -5.647577092511014,
-          "roi_mitad2": -4.543859649122808
+          "bloques_pos": 8,
+          "bloque_ultimo_roi": -10.857142857142858,
+          "frac_roi_pos": 0.03811659192825112,
+          "roi_mitad1": -5.526315789473685,
+          "roi_mitad2": -4.508771929824562
         },
         "ninguno_evitar_ht05": {
-          "total": 209,
+          "total": 210,
           "ganados": 150,
-          "acierto_pct": 71.77033492822966,
-          "profit_u": -14.41,
-          "n_reciente": 209,
-          "roi_reciente": -6.894736842105263,
+          "acierto_pct": 71.42857142857143,
+          "profit_u": -15.41,
+          "n_reciente": 210,
+          "roi_reciente": -7.338095238095238,
           "total_detectado": 295,
           "activa": false,
-          "penalizacion_inestabilidad": 17.001153846153848,
+          "penalizacion_inestabilidad": 17.23857142857143,
           "bloques_n": 10,
           "bloques_pos": 4,
-          "bloque_ultimo_roi": -8.761904761904763,
-          "frac_roi_pos": 0.3015075376884422,
-          "roi_mitad1": -0.19230769230769118,
-          "roi_mitad2": -13.533333333333333
+          "bloque_ultimo_roi": -8.761904761904761,
+          "frac_roi_pos": 0.3,
+          "roi_mitad1": 0.12380952380952497,
+          "roi_mitad2": -14.800000000000002
         }
       },
       "motivos_combo": {
@@ -4710,20 +4764,20 @@
           "roi_mitad2": -18.32183908045977
         },
         "combo_banda_alta": {
-          "total": 21,
+          "total": 22,
           "ganados": 8,
-          "acierto_pct": 38.095238095238095,
-          "profit_u": -2.8400000000000003,
-          "n_reciente": 21,
-          "roi_reciente": -13.523809523809524,
+          "acierto_pct": 36.36363636363637,
+          "profit_u": -3.8400000000000003,
+          "n_reciente": 22,
+          "roi_reciente": -17.454545454545457,
           "total_detectado": 28,
           "activa": false,
-          "penalizacion_inestabilidad": 16.095,
+          "penalizacion_inestabilidad": 15.136363636363637,
           "bloques_n": null,
           "bloques_pos": null,
           "bloque_ultimo_roi": null,
           "frac_roi_pos": 0.0,
-          "roi_mitad1": -9.700000000000001,
+          "roi_mitad1": -17.90909090909091,
           "roi_mitad2": -17.0
         },
         "idx_combo_top10": {
@@ -4812,37 +4866,37 @@
           "roi_mitad2": null
         },
         "combo_producto_alto_sot": {
-          "total": 26,
+          "total": 27,
           "ganados": 8,
-          "acierto_pct": 30.76923076923077,
-          "profit_u": -5.0,
-          "n_reciente": 26,
-          "roi_reciente": -19.230769230769234,
+          "acierto_pct": 29.629629629629626,
+          "profit_u": -6.0,
+          "n_reciente": 27,
+          "roi_reciente": -22.22222222222222,
           "total_detectado": 39,
           "activa": false,
-          "penalizacion_inestabilidad": 21.553846153846155,
+          "penalizacion_inestabilidad": 20.454395604395607,
           "bloques_n": null,
           "bloques_pos": null,
           "bloque_ultimo_roi": null,
           "frac_roi_pos": 0.0,
           "roi_mitad1": -41.07692307692308,
-          "roi_mitad2": 2.6153846153846176
+          "roi_mitad2": -4.714285714285712
         },
         "combo_producto_alto_sot_xg": {
-          "total": 25,
+          "total": 26,
           "ganados": 7,
-          "acierto_pct": 28.000000000000004,
-          "profit_u": -6.43,
-          "n_reciente": 25,
-          "roi_reciente": -25.72,
+          "acierto_pct": 26.923076923076923,
+          "profit_u": -7.43,
+          "n_reciente": 26,
+          "roi_reciente": -28.576923076923077,
           "total_detectado": 37,
           "activa": false,
-          "penalizacion_inestabilidad": 23.85480769230769,
+          "penalizacion_inestabilidad": 24.357692307692307,
           "bloques_n": null,
           "bloques_pos": null,
           "bloque_ultimo_roi": null,
           "frac_roi_pos": 0.0,
-          "roi_mitad1": -56.41666666666666,
+          "roi_mitad1": -59.76923076923077,
           "roi_mitad2": 2.6153846153846176
         },
         "perfil_goleador_combo": {
@@ -5144,19 +5198,19 @@
         }
       },
       "marcador_exacto": {
-        "total": 681,
+        "total": 683,
         "aciertos": 81,
-        "acierto_pct": 11.894273127753303
+        "acierto_pct": 11.859443631039532
       },
       "calibracion": {
         "BTTS": [
           {
             "rango": "50-60%",
-            "total": 488,
-            "aciertos": 283,
-            "acierto_pct": 57.99180327868852,
-            "prob_dicha_prom": 54.6000796401706,
-            "diferencia": 3.3917236385179237
+            "total": 490,
+            "aciertos": 284,
+            "acierto_pct": 57.95918367346938,
+            "prob_dicha_prom": 54.60020678596808,
+            "diferencia": 3.3589768875012993
           },
           {
             "rango": "60-70%",
@@ -5194,11 +5248,11 @@
           },
           {
             "rango": "70-80%",
-            "total": 427,
-            "aciertos": 325,
-            "acierto_pct": 76.11241217798595,
-            "prob_dicha_prom": 75.42764487416275,
-            "diferencia": 0.6847673038231932
+            "total": 429,
+            "aciertos": 326,
+            "acierto_pct": 75.990675990676,
+            "prob_dicha_prom": 75.43439727712412,
+            "diferencia": 0.5562787135518761
           },
           {
             "rango": "80-90%",
@@ -5220,11 +5274,11 @@
         "Over 2.5": [
           {
             "rango": "50-60%",
-            "total": 328,
+            "total": 330,
             "aciertos": 170,
-            "acierto_pct": 51.829268292682926,
-            "prob_dicha_prom": 54.35304334604362,
-            "diferencia": -2.523775053360694
+            "acierto_pct": 51.515151515151516,
+            "prob_dicha_prom": 54.34675235967895,
+            "diferencia": -2.8316008445274363
           },
           {
             "rango": "60-70%",
@@ -5262,11 +5316,11 @@
         "Over 0.5 1er tiempo": [
           {
             "rango": "60-70%",
-            "total": 431,
-            "aciertos": 307,
-            "acierto_pct": 71.22969837587007,
-            "prob_dicha_prom": 68.73689249935086,
-            "diferencia": 2.4928058765192134
+            "total": 433,
+            "aciertos": 308,
+            "acierto_pct": 71.13163972286374,
+            "prob_dicha_prom": 68.739436098225,
+            "diferencia": 2.3922036246387393
           },
           {
             "rango": "70-80%",
@@ -5368,7 +5422,7 @@
           "acierto_pct": 58.82352941176471
         }
       },
-      "total_partidos_evaluados": 681
+      "total_partidos_evaluados": 683
     },
     "historico": {
       "mercados": {
@@ -5436,10 +5490,10 @@
           "total_detectado": 263
         },
         "Fuerte": {
-          "total": 980,
+          "total": 981,
           "ganados": 590,
-          "acierto_pct": 60.204081632653065,
-          "profit_u": -59.179999999999986,
+          "acierto_pct": 60.142711518858306,
+          "profit_u": -60.179999999999986,
           "total_detectado": 1073
         },
         "ORO_FUERTE": {
@@ -5487,21 +5541,21 @@
       },
       "motivos": {
         "franja1.8-1.9_plata": {
-          "total": 88,
-          "ganados": 44,
-          "acierto_pct": 50.0,
-          "profit_u": -7.4899999999999975,
-          "n_reciente": 47,
-          "roi_reciente": -14.382978723404255,
+          "total": 89,
+          "ganados": 45,
+          "acierto_pct": 50.56179775280899,
+          "profit_u": -6.659999999999997,
+          "n_reciente": 48,
+          "roi_reciente": -12.354166666666663,
           "total_detectado": 90,
           "activa": true,
-          "penalizacion_inestabilidad": 16.27159090909091,
+          "penalizacion_inestabilidad": 15.952424242424243,
           "bloques_n": 4,
           "bloques_pos": 1,
-          "bloque_ultimo_roi": -17.136363636363637,
-          "frac_roi_pos": 0.3076923076923077,
-          "roi_mitad1": -4.272727272727272,
-          "roi_mitad2": -12.749999999999998
+          "bloque_ultimo_roi": -17.318181818181817,
+          "frac_roi_pos": 0.379746835443038,
+          "roi_mitad1": -4.272727272727271,
+          "roi_mitad2": -10.62222222222222
         },
         "rescate_cuota_alta_btts_parejo": {
           "total": 263,
@@ -5572,21 +5626,21 @@
           "roi_mitad2": 7.788990825688069
         },
         "camino_normal_VIP_Fuerte_edge_ok": {
-          "total": 768,
+          "total": 769,
           "ganados": 443,
-          "acierto_pct": 57.682291666666664,
-          "profit_u": -66.19,
-          "n_reciente": 434,
-          "roi_reciente": -6.578341013824884,
+          "acierto_pct": 57.607282184655396,
+          "profit_u": -67.19,
+          "n_reciente": 435,
+          "roi_reciente": -6.793103448275861,
           "total_detectado": 799,
           "activa": true,
           "penalizacion_inestabilidad": 0.0,
           "bloques_n": 38,
-          "bloques_pos": 13,
-          "bloque_ultimo_roi": -5.699999999999999,
+          "bloques_pos": 14,
+          "bloque_ultimo_roi": -5.699999999999996,
           "frac_roi_pos": 0.0,
           "roi_mitad1": -9.083333333333332,
-          "roi_mitad2": -8.153645833333332
+          "roi_mitad2": -8.39220779220779
         },
         "zafiro": {
           "total": 157,
@@ -7357,21 +7411,21 @@
           "roi_mitad2": -15.786666666666664
         },
         "idx_btts_top20": {
-          "total": 1180,
+          "total": 1181,
           "ganados": 718,
-          "acierto_pct": 60.84745762711864,
-          "profit_u": -83.18,
-          "n_reciente": 1180,
-          "roi_reciente": -7.049152542372881,
+          "acierto_pct": 60.79593564775614,
+          "profit_u": -84.18,
+          "n_reciente": 1181,
+          "roi_reciente": -7.127857747671465,
           "total_detectado": 1259,
           "activa": true,
-          "penalizacion_inestabilidad": 16.078474576271187,
+          "penalizacion_inestabilidad": 16.017326421749978,
           "bloques_n": 59,
           "bloques_pos": 19,
-          "bloque_ultimo_roi": 14.499999999999996,
-          "frac_roi_pos": 0.0547008547008547,
-          "roi_mitad1": -3.4542372881355927,
-          "roi_mitad2": -10.64406779661017
+          "bloque_ultimo_roi": 5.150000000000001,
+          "frac_roi_pos": 0.05465414175918019,
+          "roi_mitad1": -3.733898305084745,
+          "roi_mitad2": -10.516074450084604
         },
         "idx_btts_top10": {
           "total": 618,
@@ -7824,8 +7878,8 @@
           "ganados": 1026,
           "acierto_pct": 63.09963099630996,
           "profit_u": -114.61999999999998,
-          "n_reciente": 1114,
-          "roi_reciente": -7.165170556552962,
+          "n_reciente": 1113,
+          "roi_reciente": -7.2165318957771785,
           "total_detectado": 1724,
           "activa": true,
           "penalizacion_inestabilidad": 15.307749077490776,
@@ -7837,21 +7891,21 @@
           "roi_mitad2": -6.0233702337023365
         },
         "o25_ppg_gf_o25btts": {
-          "total": 1871,
+          "total": 1872,
           "ganados": 1169,
-          "acierto_pct": 62.47995724211651,
-          "profit_u": -136.2,
+          "acierto_pct": 62.4465811965812,
+          "profit_u": -137.2,
           "n_reciente": 1310,
-          "roi_reciente": -7.532061068702291,
+          "roi_reciente": -7.532061068702289,
           "total_detectado": 1997,
           "activa": true,
-          "penalizacion_inestabilidad": 15.547292437954203,
+          "penalizacion_inestabilidad": 15.50897435897436,
           "bloques_n": 93,
           "bloques_pos": 33,
-          "bloque_ultimo_roi": -3.7499999999999964,
-          "frac_roi_pos": 0.0026867275658248252,
-          "roi_mitad1": -9.1048128342246,
-          "roi_mitad2": -5.456196581196581
+          "bloque_ultimo_roi": -11.5,
+          "frac_roi_pos": 0.0026852846401718583,
+          "roi_mitad1": -9.025641025641026,
+          "roi_mitad2": -5.632478632478632
         },
         "regla_estable_o25": {
           "total": 82,
@@ -7909,8 +7963,8 @@
           "ganados": 157,
           "acierto_pct": 67.09401709401709,
           "profit_u": -3.0499999999999985,
-          "n_reciente": 148,
-          "roi_reciente": 3.864864864864866,
+          "n_reciente": 147,
+          "roi_reciente": 3.6666666666666674,
           "total_detectado": 252,
           "activa": true,
           "penalizacion_inestabilidad": 18.23974358974359,
@@ -7926,8 +7980,8 @@
           "ganados": 321,
           "acierto_pct": 69.78260869565217,
           "profit_u": -9.89,
-          "n_reciente": 317,
-          "roi_reciente": -1.4479495268138802,
+          "n_reciente": 316,
+          "roi_reciente": -1.610759493670886,
           "total_detectado": 492,
           "activa": true,
           "penalizacion_inestabilidad": 15.699782608695651,
@@ -7943,8 +7997,8 @@
           "ganados": 101,
           "acierto_pct": 61.212121212121204,
           "profit_u": -2.889999999999997,
-          "n_reciente": 108,
-          "roi_reciente": -8.018518518518515,
+          "n_reciente": 107,
+          "roi_reciente": -7.158878504672894,
           "total_detectado": 169,
           "activa": true,
           "penalizacion_inestabilidad": 17.860556861592713,
@@ -7960,8 +8014,8 @@
           "ganados": 146,
           "acierto_pct": 76.04166666666666,
           "profit_u": 13.36,
-          "n_reciente": 88,
-          "roi_reciente": 1.4090909090909103,
+          "n_reciente": 87,
+          "roi_reciente": 1.0459770114942548,
           "total_detectado": 194,
           "activa": true,
           "penalizacion_inestabilidad": 1.8031249999999994,
@@ -7994,8 +8048,8 @@
           "ganados": 594,
           "acierto_pct": 66.81664791901012,
           "profit_u": -45.88,
-          "n_reciente": 793,
-          "roi_reciente": -3.345523329129886,
+          "n_reciente": 790,
+          "roi_reciente": -3.3506329113924047,
           "total_detectado": 965,
           "activa": true,
           "penalizacion_inestabilidad": 16.451462192529608,
@@ -8011,8 +8065,8 @@
           "ganados": 174,
           "acierto_pct": 58.78378378378378,
           "profit_u": -39.370000000000005,
-          "n_reciente": 262,
-          "roi_reciente": -10.946564885496182,
+          "n_reciente": 260,
+          "roi_reciente": -11.35,
           "total_detectado": 305,
           "activa": true,
           "penalizacion_inestabilidad": 15.568581081081081,
@@ -8179,91 +8233,91 @@
       },
       "motivos_ht05": {
         "camino_normal_ht05": {
-          "total": 8090,
-          "ganados": 6059,
-          "acierto_pct": 74.89493201483313,
-          "profit_u": -476.5300000000001,
-          "n_reciente": 4512,
-          "roi_reciente": -6.544326241134753,
+          "total": 8091,
+          "ganados": 6060,
+          "acierto_pct": 74.89803485354098,
+          "profit_u": -476.23,
+          "n_reciente": 4513,
+          "roi_reciente": -6.536228672723245,
           "total_detectado": 8942,
           "activa": true,
-          "penalizacion_inestabilidad": 15.290543881334981,
+          "penalizacion_inestabilidad": 15.289177389562674,
           "bloques_n": 404,
-          "bloques_pos": 132,
+          "bloques_pos": 133,
           "bloque_ultimo_roi": -19.35,
           "frac_roi_pos": 0.0,
           "roi_mitad1": -4.921878862793573,
-          "roi_mitad2": -6.85883807169345
+          "roi_mitad2": -6.849728126544736
         },
         "ninguno_evitar_ht05": {
-          "total": 5642,
+          "total": 5643,
           "ganados": 3999,
-          "acierto_pct": 70.87912087912088,
-          "profit_u": -377.31,
-          "n_reciente": 2274,
-          "roi_reciente": -7.107739665787159,
+          "acierto_pct": 70.86656034024456,
+          "profit_u": -378.31,
+          "n_reciente": 2275,
+          "roi_reciente": -7.148571428571428,
           "total_detectado": 6370,
           "activa": false,
-          "penalizacion_inestabilidad": 15.130432470755052,
+          "penalizacion_inestabilidad": 15.12544944881597,
           "bloques_n": 282,
-          "bloques_pos": 88,
-          "bloque_ultimo_roi": -3.9999999999999996,
+          "bloques_pos": 89,
+          "bloque_ultimo_roi": -9.849999999999998,
           "frac_roi_pos": 0.0,
           "roi_mitad1": -7.122297057780928,
-          "roi_mitad2": -6.252747252747253
+          "roi_mitad2": -6.285967399007795
         }
       },
       "motivos_combo": {
         "combo_producto_alto_sot_xg": {
-          "total": 661,
+          "total": 662,
           "ganados": 250,
-          "acierto_pct": 37.821482602118,
-          "profit_u": -10.729999999999999,
-          "n_reciente": 333,
-          "roi_reciente": -9.135135135135135,
+          "acierto_pct": 37.764350453172206,
+          "profit_u": -11.73,
+          "n_reciente": 334,
+          "roi_reciente": -9.407185628742514,
           "total_detectado": 673,
           "activa": false,
-          "penalizacion_inestabilidad": 17.31530486130184,
+          "penalizacion_inestabilidad": 17.267220543806648,
           "bloques_n": 33,
-          "bloques_pos": 15,
+          "bloques_pos": 14,
           "bloque_ultimo_roi": -7.149999999999998,
-          "frac_roi_pos": 0.7357910906298003,
-          "roi_mitad1": 6.106060606060606,
-          "roi_mitad2": -9.32930513595166
+          "frac_roi_pos": 0.7361963190184049,
+          "roi_mitad1": 5.785498489425984,
+          "roi_mitad2": -9.329305135951662
         },
         "combo_producto_alto_sot": {
-          "total": 614,
+          "total": 615,
           "ganados": 240,
-          "acierto_pct": 39.08794788273616,
-          "profit_u": 10.719999999999999,
-          "n_reciente": 340,
-          "roi_reciente": -8.755882352941176,
+          "acierto_pct": 39.02439024390244,
+          "profit_u": 9.719999999999992,
+          "n_reciente": 341,
+          "roi_reciente": -9.023460410557185,
           "total_detectado": 627,
           "activa": false,
-          "penalizacion_inestabilidad": 18.122149837133552,
+          "penalizacion_inestabilidad": 18.16663300054994,
           "bloques_n": 30,
-          "bloques_pos": 13,
-          "bloque_ultimo_roi": -20.35,
+          "bloques_pos": 14,
+          "bloque_ultimo_roi": -11.57142857142857,
           "frac_roi_pos": 1.0,
           "roi_mitad1": 12.153094462540718,
-          "roi_mitad2": -8.661237785016286
+          "roi_mitad2": -8.95779220779221
         },
         "combo_banda_alta": {
-          "total": 402,
+          "total": 403,
           "ganados": 170,
-          "acierto_pct": 42.28855721393035,
-          "profit_u": -15.930000000000005,
-          "n_reciente": 231,
-          "roi_reciente": -4.030303030303033,
+          "acierto_pct": 42.18362282878412,
+          "profit_u": -16.930000000000003,
+          "n_reciente": 232,
+          "roi_reciente": -4.44396551724138,
           "total_detectado": 409,
           "activa": false,
-          "penalizacion_inestabilidad": 16.12014925373134,
+          "penalizacion_inestabilidad": 16.188691443771244,
           "bloques_n": 20,
-          "bloques_pos": 9,
+          "bloques_pos": 8,
           "bloque_ultimo_roi": -20.200000000000003,
-          "frac_roi_pos": 0.2066326530612245,
+          "frac_roi_pos": 0.1984732824427481,
           "roi_mitad1": -0.22885572139303528,
-          "roi_mitad2": -7.696517412935323
+          "roi_mitad2": -8.153465346534652
         },
         "combo_producto_alto": {
           "total": 687,
@@ -8770,19 +8824,19 @@
         }
       },
       "marcador_exacto": {
-        "total": 16058,
+        "total": 16060,
         "aciertos": 1732,
-        "acierto_pct": 10.785901108481752
+        "acierto_pct": 10.78455790784558
       },
       "calibracion": {
         "BTTS": [
           {
             "rango": "50-60%",
-            "total": 9107,
-            "aciertos": 5303,
-            "acierto_pct": 58.229933018557155,
-            "prob_dicha_prom": 54.49897292021066,
-            "diferencia": 3.7309600983464932
+            "total": 9109,
+            "aciertos": 5304,
+            "acierto_pct": 58.22812602920189,
+            "prob_dicha_prom": 54.49900195906022,
+            "diferencia": 3.7291240701416655
           },
           {
             "rango": "60-70%",
@@ -8828,11 +8882,11 @@
           },
           {
             "rango": "70-80%",
-            "total": 7989,
-            "aciertos": 6273,
-            "acierto_pct": 78.52046564025535,
-            "prob_dicha_prom": 75.61115183133849,
-            "diferencia": 2.9093138089168633
+            "total": 7991,
+            "aciertos": 6274,
+            "acierto_pct": 78.51332749343011,
+            "prob_dicha_prom": 75.61146840835715,
+            "diferencia": 2.9018590850729566
           },
           {
             "rango": "80-90%",
@@ -8854,11 +8908,11 @@
         "Over 2.5": [
           {
             "rango": "50-60%",
-            "total": 6499,
+            "total": 6501,
             "aciertos": 3767,
-            "acierto_pct": 57.962763502077244,
-            "prob_dicha_prom": 54.63032829013012,
-            "diferencia": 3.3324352119471214
+            "acierto_pct": 57.944931548992464,
+            "prob_dicha_prom": 54.62992364540031,
+            "diferencia": 3.3150079035921536
           },
           {
             "rango": "60-70%",
@@ -8896,11 +8950,11 @@
         "Over 0.5 1er tiempo": [
           {
             "rango": "60-70%",
-            "total": 7295,
-            "aciertos": 5317,
-            "acierto_pct": 72.88553803975326,
-            "prob_dicha_prom": 68.50243493270209,
-            "diferencia": 4.38310310705117
+            "total": 7297,
+            "aciertos": 5318,
+            "acierto_pct": 72.87926545155543,
+            "prob_dicha_prom": 68.50265012983047,
+            "diferencia": 4.376615321724955
           },
           {
             "rango": "70-80%",
@@ -10403,7 +10457,7 @@
           "acierto_pct": 61.135371179039296
         }
       },
-      "total_partidos_evaluados": 16116
+      "total_partidos_evaluados": 16118
     },
     "mercados_activos_hoy": {
       "BTTS": {
@@ -10432,12 +10486,12 @@
         "cuota_prom": 1.7012012987012988
       },
       "BTTS + Over 2.5 (VIP)": {
-        "bets": 584,
+        "bets": 585,
         "wins": 238,
-        "acierto_pct": 40.75342465753425,
-        "profit_u": 36.05037120576278,
-        "roi_pct": 6.173008768110065,
-        "cuota_prom": 2.599310212894343
+        "acierto_pct": 40.68376068376068,
+        "profit_u": 35.05037120576278,
+        "roi_pct": 5.991516445429535,
+        "cuota_prom": 2.599115388873017
       },
       "Over 0.5 1er tiempo": {
         "bets": 0,
@@ -10510,7 +10564,7 @@
       ],
       "acierto_necesario": 54.3,
       "brecha_pp": 10.7,
-      "alfa": 25.9,
+      "alfa": 25.7,
       "alfa_se": 20.6,
       "max_caida_u": 2.2,
       "dias_con_picks": 15,
@@ -10749,7 +10803,7 @@
         "acierto": 58.3,
         "roi": -3.9,
         "uds": -0.9,
-        "alfa": 4.5
+        "alfa": 4.1
       }
     ],
     "segunda_linea_semanas": {
@@ -10803,7 +10857,7 @@
       ],
       "acierto_necesario": 54.9,
       "brecha_pp": 4.6,
-      "alfa": 18.8,
+      "alfa": 18.7,
       "alfa_se": 13.7,
       "max_caida_u": 3.2,
       "dias_con_picks": 24,
@@ -10813,12 +10867,12 @@
       "hasta": "2026-12-05"
     },
     "cuota_alta_mercado": {
-      "n": 5058,
-      "ganados": 2557,
+      "n": 5060,
+      "ganados": 2558,
       "acierto": 50.6,
       "cuota_media": 1.85,
       "roi": -7.0,
-      "uds": -351.6,
+      "uds": -351.8,
       "se": 1.3,
       "ic95": [
         -9.5,
@@ -10828,12 +10882,12 @@
       "brecha_pp": -3.8,
       "alfa": -0.0,
       "alfa_se": 1.3,
-      "max_caida_u": 355.7,
-      "dias_con_picks": 139,
+      "max_caida_u": 355.9,
+      "dias_con_picks": 140,
       "picks_por_dia": 35.9,
       "sd_apuesta": 0.925,
       "desde": "2026-07-18",
-      "hasta": "2026-12-05"
+      "hasta": "2026-12-06"
     },
     "cuota_alta_por_mes": [
       {
@@ -12293,35 +12347,35 @@
       "vip_desde_vivo": "2026-10-30",
       "rango_todas": {
         "partidos": {
-          "bets": 2131,
+          "bets": 2132,
           "wins": 1433,
           "acierto_pct": 67.2,
-          "profit_u": 128.4,
+          "profit_u": 127.4,
           "roi_pct": 6.0,
           "cuota_prom": 1.59
         },
         "senales": {
-          "bets": 4528,
+          "bets": 4529,
           "wins": 3149,
           "acierto_pct": 69.5,
-          "profit_u": 389.1,
+          "profit_u": 388.1,
           "roi_pct": 8.6,
           "cuota_prom": 1.57
         },
         "partidos_semana": {
-          "bets": 2452,
+          "bets": 2453,
           "wins": 1431,
-          "acierto_pct": 58.4,
-          "profit_u": -194.2,
-          "roi_pct": -7.9,
+          "acierto_pct": 58.3,
+          "profit_u": -195.2,
+          "roi_pct": -8.0,
           "cuota_prom": 1.6
         },
         "senales_semana": {
-          "bets": 4825,
+          "bets": 4827,
           "wins": 2882,
           "acierto_pct": 59.7,
-          "profit_u": -343.9,
-          "roi_pct": -7.1,
+          "profit_u": -345.9,
+          "roi_pct": -7.2,
           "cuota_prom": 1.57
         },
         "n_senales": 78,
@@ -13091,9 +13145,9 @@
             1.8,
             1.89
           ],
-          "azar_prob": 35.3,
-          "n_total": 1183,
-          "roi_total": -6.9,
+          "azar_prob": 31.7,
+          "n_total": 1184,
+          "roi_total": -7.0,
           "n": 52,
           "acierto": 63.5,
           "cuota_media": 1.84,
@@ -13996,54 +14050,6 @@
           }
         },
         {
-          "senal": "camino_normal_VIP_Fuerte_edge_ok",
-          "estado": "apagada",
-          "veredicto": "a_medias",
-          "rango": [
-            1.8,
-            1.99
-          ],
-          "azar_prob": 5.0,
-          "n_total": 768,
-          "roi_total": -8.6,
-          "n": 37,
-          "acierto": 73.0,
-          "cuota_media": 1.87,
-          "roi": 36.2,
-          "uds": 13.4,
-          "tramos": [
-            30.8,
-            6.2,
-            44.4,
-            63.9
-          ],
-          "tramos_desde": [
-            "2026-07-19",
-            "2026-09-05",
-            "2026-09-27",
-            "2026-10-25"
-          ],
-          "tramos_pos": 4,
-          "semanas": 5,
-          "semanas_pos": 4,
-          "n30": 6,
-          "roi30": 53.7,
-          "sin_trampa_n": 85,
-          "sin_trampa_roi": -2.8,
-          "jugar_pct": 38.0,
-          "desde": "2026-07-19",
-          "vip_dentro": {
-            "n": 0,
-            "roi": null,
-            "uds": null
-          },
-          "vip_fuera": {
-            "n": 0,
-            "roi": null,
-            "uds": null
-          }
-        },
-        {
           "senal": "topacio",
           "estado": "apagada",
           "veredicto": "a_medias",
@@ -14089,6 +14095,54 @@
             "n": 29,
             "roi": 18.5,
             "uds": 5.4
+          }
+        },
+        {
+          "senal": "camino_normal_VIP_Fuerte_edge_ok",
+          "estado": "apagada",
+          "veredicto": "a_medias",
+          "rango": [
+            1.8,
+            1.99
+          ],
+          "azar_prob": 11.5,
+          "n_total": 769,
+          "roi_total": -8.7,
+          "n": 38,
+          "acierto": 71.1,
+          "cuota_media": 1.87,
+          "roi": 32.6,
+          "uds": 12.4,
+          "tramos": [
+            30.8,
+            13.6,
+            45.1,
+            43.2
+          ],
+          "tramos_desde": [
+            "2026-07-19",
+            "2026-09-05",
+            "2026-10-03",
+            "2026-11-03"
+          ],
+          "tramos_pos": 4,
+          "semanas": 5,
+          "semanas_pos": 4,
+          "n30": 7,
+          "roi30": 31.7,
+          "sin_trampa_n": 86,
+          "sin_trampa_roi": -3.9,
+          "jugar_pct": 37.0,
+          "desde": "2026-07-19",
+          "vip_dentro": {
+            "n": 0,
+            "roi": null,
+            "uds": null
+          },
+          "vip_fuera": {
+            "n": 0,
+            "roi": null,
+            "uds": null
           }
         },
         {
@@ -15533,7 +15587,7 @@
           ],
           "acierto_necesario": 63.1,
           "brecha_pp": -1.1,
-          "alfa": 7.2,
+          "alfa": 7.1,
           "alfa_se": 11.0,
           "max_caida_u": 4.9,
           "dias_con_picks": 15,
@@ -15556,7 +15610,7 @@
           ],
           "acierto_necesario": 62.9,
           "brecha_pp": 6.2,
-          "alfa": 19.7,
+          "alfa": 19.6,
           "alfa_se": 5.3,
           "max_caida_u": 6.5,
           "dias_con_picks": 41,
@@ -15665,7 +15719,7 @@
           ],
           "acierto_necesario": 60.0,
           "brecha_pp": -0.9,
-          "alfa": 8.7,
+          "alfa": 8.6,
           "alfa_se": 7.3,
           "max_caida_u": 11.9,
           "dias_con_picks": 35,
@@ -15868,7 +15922,7 @@
             "acierto_necesario": 62.1,
             "brecha_pp": 10.1,
             "alfa": 25.4,
-            "alfa_se": 8.7,
+            "alfa_se": 8.6,
             "max_caida_u": 3.8,
             "dias_con_picks": 44,
             "picks_por_dia": 0.5,
@@ -15915,7 +15969,7 @@
             ],
             "acierto_necesario": 62.0,
             "brecha_pp": 6.0,
-            "alfa": 21.7,
+            "alfa": 21.6,
             "alfa_se": 15.7,
             "max_caida_u": 3.8,
             "dias_con_picks": 17,
@@ -15968,7 +16022,7 @@
             "acierto_necesario": 59.3,
             "brecha_pp": 12.1,
             "alfa": 30.0,
-            "alfa_se": 11.7,
+            "alfa_se": 11.8,
             "max_caida_u": 3.0,
             "dias_con_picks": 28,
             "picks_por_dia": 0.3,
@@ -15991,7 +16045,7 @@
             ],
             "acierto_necesario": 58.6,
             "brecha_pp": 15.4,
-            "alfa": 35.6,
+            "alfa": 35.5,
             "alfa_se": 14.1,
             "max_caida_u": 3.0,
             "dias_con_picks": 18,
@@ -16015,8 +16069,8 @@
             ],
             "acierto_necesario": 59.0,
             "brecha_pp": 11.0,
-            "alfa": 28.5,
-            "alfa_se": 14.0,
+            "alfa": 28.4,
+            "alfa_se": 14.1,
             "max_caida_u": 3.0,
             "dias_con_picks": 18,
             "picks_por_dia": 0.2,
@@ -16215,7 +16269,7 @@
             ],
             "acierto_necesario": 62.6,
             "brecha_pp": 0.9,
-            "alfa": 11.7,
+            "alfa": 11.6,
             "alfa_se": 9.8,
             "max_caida_u": 4.5,
             "dias_con_picks": 25,
@@ -16573,7 +16627,7 @@
             ],
             "acierto_necesario": 56.7,
             "brecha_pp": 4.4,
-            "alfa": 20.6,
+            "alfa": 20.4,
             "alfa_se": 19.8,
             "max_caida_u": 3.2,
             "dias_con_picks": 8,
@@ -17196,7 +17250,7 @@
             ],
             "acierto_necesario": 61.8,
             "brecha_pp": 2.1,
-            "alfa": 14.8,
+            "alfa": 14.7,
             "alfa_se": 13.4,
             "max_caida_u": 3.1,
             "dias_con_picks": 20,
@@ -17242,7 +17296,7 @@
             ],
             "acierto_necesario": 59.9,
             "brecha_pp": -2.0,
-            "alfa": 5.5,
+            "alfa": 5.3,
             "alfa_se": 18.6,
             "max_caida_u": 4.0,
             "dias_con_picks": 17,
@@ -17460,7 +17514,7 @@
         ],
         "acierto_necesario": 51.2,
         "brecha_pp": 0.7,
-        "alfa": 6.0,
+        "alfa": 5.9,
         "alfa_se": 7.2,
         "max_caida_u": 9.4,
         "dias_con_picks": 59,
@@ -17516,7 +17570,7 @@
         ],
         "acierto_necesario": 65.5,
         "brecha_pp": 2.2,
-        "alfa": 12.9,
+        "alfa": 12.8,
         "alfa_se": 2.9,
         "max_caida_u": 13.3,
         "dias_con_picks": 113,
@@ -17700,7 +17754,7 @@
           "marcados": 0,
           "a_jugar": 0,
           "entrenado_con": 14542,
-          "hora": "2026-12-06 03:46",
+          "hora": "2026-12-06 04:15",
           "en_franja": 26,
           "ev_min": 0.15,
           "mejores": [
@@ -18011,12 +18065,12 @@
       "hasta": "2026-12-06"
     },
     "mercado": {
-      "n": 14535,
-      "ganados": 8251,
+      "n": 14537,
+      "ganados": 8252,
       "acierto": 56.8,
       "cuota_media": 1.64,
       "roi": -8.0,
-      "uds": -1158.6,
+      "uds": -1158.8,
       "se": 0.7,
       "ic95": [
         -9.3,
@@ -18026,7 +18080,7 @@
       "brecha_pp": -5.0,
       "alfa": 0.0,
       "alfa_se": 0.7,
-      "max_caida_u": 1161.4,
+      "max_caida_u": 1161.6,
       "dias_con_picks": 141,
       "picks_por_dia": 103.1,
       "sd_apuesta": 0.818,
@@ -18047,7 +18101,7 @@
       ],
       "acierto_necesario": 63.2,
       "brecha_pp": 4.9,
-      "alfa": 18.3,
+      "alfa": 18.2,
       "alfa_se": 6.8,
       "max_caida_u": 6.6,
       "dias_con_picks": 26,
@@ -18070,7 +18124,7 @@
       ],
       "acierto_necesario": 62.9,
       "brecha_pp": -5.2,
-      "alfa": -1.1,
+      "alfa": -1.3,
       "alfa_se": 15.3,
       "max_caida_u": 5.5,
       "dias_con_picks": 8,
@@ -18219,7 +18273,7 @@
         "acierto": 64.7,
         "roi": 1.5,
         "uds": 0.3,
-        "alfa": 8.3,
+        "alfa": 7.9,
         "resto_n": 29,
         "resto_roi": 3.3
       }
@@ -19135,7 +19189,7 @@
         "banda": "1.80 – 1.90",
         "lo": 1.8,
         "hi": 1.9,
-        "n_mercado": 1455,
+        "n_mercado": 1456,
         "acierto_mercado": 51.3,
         "implicita_mercado": 54.5,
         "roi_mercado": -5.9,
@@ -19149,10 +19203,10 @@
         "banda": "1.90 – 2.00",
         "lo": 1.9,
         "hi": 2.0,
-        "n_mercado": 727,
-        "acierto_mercado": 48.7,
+        "n_mercado": 728,
+        "acierto_mercado": 48.6,
         "implicita_mercado": 51.8,
-        "roi_mercado": -6.0,
+        "roi_mercado": -6.1,
         "se_mercado": 3.6,
         "n_jugar": 171,
         "roi_jugar": -0.8,
@@ -19243,7 +19297,7 @@
         "hasta": "2026-12-06"
       },
       "mercado": {
-        "n": 4101,
+        "n": 4103,
         "margen_pct": 8.4,
         "roi": -9.7,
         "roi_sin_margen": -2.1,
@@ -19384,7 +19438,7 @@
         ],
         "acierto_necesario": 62.9,
         "brecha_pp": 1.8,
-        "alfa": 9.2,
+        "alfa": 8.9,
         "alfa_se": 19.0,
         "max_caida_u": 3.2,
         "dias_con_picks": 7,
@@ -19449,7 +19503,7 @@
       "etiquetas": 40,
       "Q": 41.2,
       "gl": 39,
-      "p": 0.375,
+      "p": 0.376,
       "tau_pts": 2.4
     },
     "formula": {
@@ -19713,7 +19767,7 @@
     }
   },
   "comparador_cuotas": {
-    "actualizado": "2026-12-06 03:46",
+    "actualizado": "2026-12-06 04:15",
     "dia": "2026-12-06",
     "consultas_hoy": 1,
     "ultima_consulta": "2026-12-06 00:16",
@@ -20794,16 +20848,16 @@
       },
       "mercado": {
         "total": {
-          "n": 15144,
+          "n": 15146,
           "ganados": 8642,
           "acierto": 57.1,
           "cuota_media": 1.69,
           "roi": -6.1,
-          "uds": -918.3,
-          "jugadas": 15144.0,
+          "uds": -920.3,
+          "jugadas": 15146.0,
           "se": 0.7,
           "mitades": [
-            -5.4,
+            -5.3,
             -6.8
           ],
           "desde": "2026-07-18",
@@ -21550,13 +21604,13 @@
       },
       "mercado": {
         "total": {
-          "n": 14537,
+          "n": 14539,
           "ganados": 6692,
           "acierto": 46.0,
           "cuota_media": 2.08,
           "roi": -6.8,
-          "uds": -991.7,
-          "jugadas": 14537.0,
+          "uds": -993.7,
+          "jugadas": 14539.0,
           "se": 0.9,
           "mitades": [
             -5.5,
@@ -21573,14 +21627,14 @@
       {
         "clave": "u35",
         "nombre": "Menos de 3.5",
-        "n": 4110,
+        "n": 4112,
         "roi": -3.7,
         "acierto": 64.9,
         "cuota_media": 1.51,
         "desde": "2026-10-29",
         "hasta": "2026-12-06",
         "roi_30d": -3.4,
-        "n_30d": 3001,
+        "n_30d": 3003,
         "por_mes": [
           {
             "mes": "2026-10",
@@ -21594,11 +21648,11 @@
           },
           {
             "mes": "2026-12",
-            "n": 498,
-            "roi": -0.5
+            "n": 500,
+            "roi": -0.3
           }
         ],
-        "n_margen": 4110,
+        "n_margen": 4112,
         "margen": 8.3,
         "roi_margen_n": -3.7,
         "roi_sin_margen": 4.3,
@@ -21616,12 +21670,12 @@
           {
             "desde": 1.3,
             "hasta": 1.45,
-            "n": 1316,
+            "n": 1318,
             "roi": -4.3,
             "meses": 3,
             "meses_pos": 0,
             "peor_mes": -13.5,
-            "mejor_mes": -0.9
+            "mejor_mes": -0.5
           },
           {
             "desde": 1.45,
@@ -21668,14 +21722,14 @@
       {
         "clave": "btts_no",
         "nombre": "Ambos marcan · NO",
-        "n": 4110,
+        "n": 4112,
         "roi": -5.2,
         "acierto": 43.1,
         "cuota_media": 2.25,
         "desde": "2026-10-29",
         "hasta": "2026-12-06",
         "roi_30d": -5.9,
-        "n_30d": 3000,
+        "n_30d": 3002,
         "por_mes": [
           {
             "mes": "2026-10",
@@ -21689,11 +21743,11 @@
           },
           {
             "mes": "2026-12",
-            "n": 498,
+            "n": 500,
             "roi": -11.4
           }
         ],
-        "n_margen": 4110,
+        "n_margen": 4112,
         "margen": 8.4,
         "roi_margen_n": -5.2,
         "roi_sin_margen": 2.8,
@@ -21711,11 +21765,11 @@
           {
             "desde": 1.75,
             "hasta": 1.9,
-            "n": 414,
+            "n": 416,
             "roi": -5.8,
             "meses": 3,
             "meses_pos": 0,
-            "peor_mes": -14.2,
+            "peor_mes": -14.1,
             "mejor_mes": -1.4
           },
           {
@@ -21761,67 +21815,16 @@
         }
       },
       {
-        "clave": "2h05",
-        "nombre": "2º tiempo · más de 0.5",
-        "n": 4069,
-        "roi": -6.0,
-        "acierto": 81.1,
-        "cuota_media": 1.16,
-        "desde": "2026-10-29",
-        "hasta": "2026-12-06",
-        "roi_30d": -6.5,
-        "n_30d": 2973,
-        "por_mes": [
-          {
-            "mes": "2026-10",
-            "n": 560,
-            "roi": -4.4
-          },
-          {
-            "mes": "2026-11",
-            "n": 3016,
-            "roi": -5.4
-          },
-          {
-            "mes": "2026-12",
-            "n": 493,
-            "roi": -11.9
-          }
-        ],
-        "rangos": [
-          {
-            "desde": 1.0,
-            "hasta": 1.3,
-            "n": 4019,
-            "roi": -6.1,
-            "meses": 3,
-            "meses_pos": 0,
-            "peor_mes": -12.0,
-            "mejor_mes": -4.3
-          }
-        ],
-        "mejor_rango": {
-          "desde": 1.0,
-          "hasta": 1.3,
-          "n": 4019,
-          "roi": -6.1,
-          "meses": 3,
-          "meses_pos": 0,
-          "peor_mes": -12.0,
-          "mejor_mes": -4.3
-        }
-      },
-      {
         "clave": "o25",
         "nombre": "Más de 2.5",
-        "n": 15141,
+        "n": 15143,
         "roi": -6.1,
-        "acierto": 57.1,
+        "acierto": 57.0,
         "cuota_media": 1.69,
         "desde": "2026-07-18",
         "hasta": "2026-12-06",
-        "roi_30d": -7.7,
-        "n_30d": 3041,
+        "roi_30d": -7.8,
+        "n_30d": 3043,
         "por_mes": [
           {
             "mes": "2026-07",
@@ -21850,14 +21853,14 @@
           },
           {
             "mes": "2026-12",
-            "n": 501,
-            "roi": -11.2
+            "n": 503,
+            "roi": -11.5
           }
         ],
-        "n_margen": 4183,
+        "n_margen": 4185,
         "margen": 7.7,
         "roi_margen_n": -7.4,
-        "roi_sin_margen": -0.2,
+        "roi_sin_margen": -0.3,
         "rangos": [
           {
             "desde": 1.0,
@@ -21902,11 +21905,11 @@
           {
             "desde": 1.75,
             "hasta": 1.9,
-            "n": 2231,
-            "roi": -6.1,
+            "n": 2233,
+            "roi": -6.2,
             "meses": 6,
             "meses_pos": 1,
-            "peor_mes": -16.5,
+            "peor_mes": -19.3,
             "mejor_mes": 3.5
           },
           {
@@ -21942,16 +21945,67 @@
         }
       },
       {
+        "clave": "2h05",
+        "nombre": "2º tiempo · más de 0.5",
+        "n": 4071,
+        "roi": -6.1,
+        "acierto": 81.1,
+        "cuota_media": 1.16,
+        "desde": "2026-10-29",
+        "hasta": "2026-12-06",
+        "roi_30d": -6.5,
+        "n_30d": 2975,
+        "por_mes": [
+          {
+            "mes": "2026-10",
+            "n": 560,
+            "roi": -4.4
+          },
+          {
+            "mes": "2026-11",
+            "n": 3016,
+            "roi": -5.4
+          },
+          {
+            "mes": "2026-12",
+            "n": 495,
+            "roi": -12.0
+          }
+        ],
+        "rangos": [
+          {
+            "desde": 1.0,
+            "hasta": 1.3,
+            "n": 4021,
+            "roi": -6.1,
+            "meses": 3,
+            "meses_pos": 0,
+            "peor_mes": -12.1,
+            "mejor_mes": -4.3
+          }
+        ],
+        "mejor_rango": {
+          "desde": 1.0,
+          "hasta": 1.3,
+          "n": 4021,
+          "roi": -6.1,
+          "meses": 3,
+          "meses_pos": 0,
+          "peor_mes": -12.1,
+          "mejor_mes": -4.3
+        }
+      },
+      {
         "clave": "o15",
         "nombre": "Más de 1.5",
-        "n": 14382,
+        "n": 14384,
         "roi": -6.2,
         "acierto": 79.0,
         "cuota_media": 1.2,
         "desde": "2026-07-18",
         "hasta": "2026-12-06",
-        "roi_30d": -7.5,
-        "n_30d": 2954,
+        "roi_30d": -7.6,
+        "n_30d": 2956,
         "por_mes": [
           {
             "mes": "2026-07",
@@ -21980,11 +22034,11 @@
           },
           {
             "mes": "2026-12",
-            "n": 490,
-            "roi": -7.3
+            "n": 492,
+            "roi": -7.4
           }
         ],
-        "n_margen": 4048,
+        "n_margen": 4050,
         "margen": 8.7,
         "roi_margen_n": -7.5,
         "roi_sin_margen": 0.5,
@@ -21992,7 +22046,7 @@
           {
             "desde": 1.0,
             "hasta": 1.3,
-            "n": 12509,
+            "n": 12511,
             "roi": -6.2,
             "meses": 6,
             "meses_pos": 0,
@@ -22034,14 +22088,14 @@
       {
         "clave": "ht05",
         "nombre": "1er tiempo · más de 0.5",
-        "n": 13738,
+        "n": 13740,
         "roi": -6.2,
         "acierto": 73.3,
         "cuota_media": 1.29,
         "desde": "2026-08-02",
         "hasta": "2026-12-06",
         "roi_30d": -8.1,
-        "n_30d": 2981,
+        "n_30d": 2983,
         "por_mes": [
           {
             "mes": "2026-08",
@@ -22065,29 +22119,29 @@
           },
           {
             "mes": "2026-12",
-            "n": 496,
-            "roi": -6.1
+            "n": 498,
+            "roi": -6.2
           }
         ],
         "rangos": [
           {
             "desde": 1.0,
             "hasta": 1.3,
-            "n": 8841,
+            "n": 8842,
             "roi": -5.8,
             "meses": 5,
             "meses_pos": 0,
             "peor_mes": -8.1,
-            "mejor_mes": -3.8
+            "mejor_mes": -3.7
           },
           {
             "desde": 1.3,
             "hasta": 1.45,
-            "n": 4426,
+            "n": 4427,
             "roi": -7.5,
             "meses": 5,
             "meses_pos": 0,
-            "peor_mes": -11.8,
+            "peor_mes": -12.6,
             "mejor_mes": -3.0
           },
           {
@@ -22115,14 +22169,14 @@
       {
         "clave": "u25",
         "nombre": "Menos de 2.5",
-        "n": 4184,
-        "roi": -7.8,
+        "n": 4186,
+        "roi": -7.7,
         "acierto": 42.0,
         "cuota_media": 2.31,
         "desde": "2026-10-29",
         "hasta": "2026-12-06",
-        "roi_30d": -7.6,
-        "n_30d": 3042,
+        "roi_30d": -7.5,
+        "n_30d": 3044,
         "por_mes": [
           {
             "mes": "2026-10",
@@ -22136,11 +22190,11 @@
           },
           {
             "mes": "2026-12",
-            "n": 501,
-            "roi": -2.2
+            "n": 503,
+            "roi": -1.9
           }
         ],
-        "n_margen": 4183,
+        "n_margen": 4185,
         "margen": 7.7,
         "roi_margen_n": -7.7,
         "roi_sin_margen": -0.7,
@@ -22158,11 +22212,11 @@
           {
             "desde": 1.75,
             "hasta": 1.9,
-            "n": 468,
-            "roi": 0.8,
+            "n": 470,
+            "roi": 1.1,
             "meses": 3,
             "meses_pos": 1,
-            "peor_mes": -7.6,
+            "peor_mes": -5.4,
             "mejor_mes": 3.1
           },
           {
@@ -22199,25 +22253,25 @@
         "mejor_rango": {
           "desde": 1.75,
           "hasta": 1.9,
-          "n": 468,
-          "roi": 0.8,
+          "n": 470,
+          "roi": 1.1,
           "meses": 3,
           "meses_pos": 1,
-          "peor_mes": -7.6,
+          "peor_mes": -5.4,
           "mejor_mes": 3.1
         }
       },
       {
         "clave": "btts",
         "nombre": "Ambos marcan · SÍ",
-        "n": 14542,
+        "n": 14544,
         "roi": -7.9,
         "acierto": 56.8,
         "cuota_media": 1.64,
         "desde": "2026-07-18",
         "hasta": "2026-12-06",
         "roi_30d": -9.0,
-        "n_30d": 3000,
+        "n_30d": 3002,
         "por_mes": [
           {
             "mes": "2026-07",
@@ -22246,11 +22300,11 @@
           },
           {
             "mes": "2026-12",
-            "n": 498,
-            "roi": -4.9
+            "n": 500,
+            "roi": -5.0
           }
         ],
-        "n_margen": 4110,
+        "n_margen": 4112,
         "margen": 8.4,
         "roi_margen_n": -9.5,
         "roi_sin_margen": -1.9,
@@ -22298,18 +22352,18 @@
           {
             "desde": 1.75,
             "hasta": 1.9,
-            "n": 2024,
+            "n": 2025,
             "roi": -7.0,
             "meses": 6,
             "meses_pos": 0,
-            "peor_mes": -29.5,
+            "peor_mes": -27.0,
             "mejor_mes": -4.6
           },
           {
             "desde": 1.9,
             "hasta": 2.1,
-            "n": 1111,
-            "roi": -1.5,
+            "n": 1112,
+            "roi": -1.6,
             "meses": 5,
             "meses_pos": 1,
             "peor_mes": -4.7,
@@ -22329,8 +22383,8 @@
         "mejor_rango": {
           "desde": 1.9,
           "hasta": 2.1,
-          "n": 1111,
-          "roi": -1.5,
+          "n": 1112,
+          "roi": -1.6,
           "meses": 5,
           "meses_pos": 1,
           "peor_mes": -4.7,
@@ -22340,14 +22394,14 @@
       {
         "clave": "local",
         "nombre": "Gana el local",
-        "n": 12310,
+        "n": 12312,
         "roi": -7.9,
         "acierto": 44.4,
         "cuota_media": 2.53,
         "desde": "2026-08-07",
         "hasta": "2026-12-06",
         "roi_30d": -9.0,
-        "n_30d": 2538,
+        "n_30d": 2540,
         "por_mes": [
           {
             "mes": "2026-08",
@@ -22371,11 +22425,11 @@
           },
           {
             "mes": "2026-12",
-            "n": 446,
+            "n": 448,
             "roi": -15.4
           }
         ],
-        "n_margen": 3453,
+        "n_margen": 3455,
         "margen": 10.2,
         "roi_margen_n": -5.0,
         "roi_sin_margen": 4.2,
@@ -22403,7 +22457,7 @@
           {
             "desde": 1.45,
             "hasta": 1.6,
-            "n": 951,
+            "n": 952,
             "roi": -5.5,
             "meses": 4,
             "meses_pos": 1,
@@ -22433,11 +22487,11 @@
           {
             "desde": 1.9,
             "hasta": 2.1,
-            "n": 1608,
+            "n": 1609,
             "roi": -5.0,
             "meses": 5,
             "meses_pos": 0,
-            "peor_mes": -16.9,
+            "peor_mes": -18.7,
             "mejor_mes": -2.9
           },
           {
@@ -22485,14 +22539,14 @@
       {
         "clave": "2h15",
         "nombre": "2º tiempo · más de 1.5",
-        "n": 4109,
+        "n": 4111,
         "roi": -9.0,
         "acierto": 50.4,
         "cuota_media": 1.84,
         "desde": "2026-10-29",
         "hasta": "2026-12-06",
         "roi_30d": -8.6,
-        "n_30d": 3001,
+        "n_30d": 3003,
         "por_mes": [
           {
             "mes": "2026-10",
@@ -22506,8 +22560,8 @@
           },
           {
             "mes": "2026-12",
-            "n": 498,
-            "roi": -10.6
+            "n": 500,
+            "roi": -10.5
           }
         ],
         "rangos": [
@@ -22544,7 +22598,7 @@
           {
             "desde": 1.9,
             "hasta": 2.1,
-            "n": 1004,
+            "n": 1006,
             "roi": -13.2,
             "meses": 3,
             "meses_pos": 0,
@@ -22576,14 +22630,14 @@
       {
         "clave": "ht15",
         "nombre": "1er tiempo · más de 1.5",
-        "n": 12370,
+        "n": 12372,
         "roi": -9.5,
         "acierto": 38.7,
         "cuota_media": 2.39,
         "desde": "2026-08-16",
         "hasta": "2026-12-06",
-        "roi_30d": -13.0,
-        "n_30d": 3001,
+        "roi_30d": -13.1,
+        "n_30d": 3003,
         "por_mes": [
           {
             "mes": "2026-08",
@@ -22607,8 +22661,8 @@
           },
           {
             "mes": "2026-12",
-            "n": 498,
-            "roi": -10.5
+            "n": 500,
+            "roi": -10.9
           }
         ],
         "rangos": [
@@ -22655,11 +22709,11 @@
           {
             "desde": 2.5,
             "hasta": 3.5,
-            "n": 3960,
-            "roi": -9.8,
+            "n": 3962,
+            "roi": -9.9,
             "meses": 5,
             "meses_pos": 0,
-            "peor_mes": -14.4,
+            "peor_mes": -15.8,
             "mejor_mes": -5.5
           }
         ],
@@ -22677,14 +22731,14 @@
       {
         "clave": "u15",
         "nombre": "Menos de 1.5",
-        "n": 4067,
-        "roi": -10.2,
+        "n": 4069,
+        "roi": -10.1,
         "acierto": 21.0,
         "cuota_media": 4.64,
         "desde": "2026-10-29",
         "hasta": "2026-12-06",
-        "roi_30d": -9.5,
-        "n_30d": 2967,
+        "roi_30d": -9.4,
+        "n_30d": 2969,
         "por_mes": [
           {
             "mes": "2026-10",
@@ -22698,11 +22752,11 @@
           },
           {
             "mes": "2026-12",
-            "n": 493,
-            "roi": -6.4
+            "n": 495,
+            "roi": -6.1
           }
         ],
-        "n_margen": 4048,
+        "n_margen": 4050,
         "margen": 8.7,
         "roi_margen_n": -10.0,
         "roi_sin_margen": -2.3,
@@ -22710,11 +22764,11 @@
           {
             "desde": 2.5,
             "hasta": 3.5,
-            "n": 815,
-            "roi": -9.2,
+            "n": 817,
+            "roi": -9.1,
             "meses": 3,
             "meses_pos": 1,
-            "peor_mes": -21.6,
+            "peor_mes": -19.6,
             "mejor_mes": 2.9
           },
           {
@@ -22731,25 +22785,25 @@
         "mejor_rango": {
           "desde": 2.5,
           "hasta": 3.5,
-          "n": 815,
-          "roi": -9.2,
+          "n": 817,
+          "roi": -9.1,
           "meses": 3,
           "meses_pos": 1,
-          "peor_mes": -21.6,
+          "peor_mes": -19.6,
           "mejor_mes": 2.9
         }
       },
       {
         "clave": "dc_x2",
         "nombre": "Doble oportunidad X2",
-        "n": 4094,
+        "n": 4096,
         "roi": -11.8,
         "acierto": 54.6,
         "cuota_media": 1.85,
         "desde": "2026-10-29",
         "hasta": "2026-12-06",
         "roi_30d": -10.8,
-        "n_30d": 2991,
+        "n_30d": 2993,
         "por_mes": [
           {
             "mes": "2026-10",
@@ -22763,8 +22817,8 @@
           },
           {
             "mes": "2026-12",
-            "n": 496,
-            "roi": -1.0
+            "n": 498,
+            "roi": -0.9
           }
         ],
         "rangos": [
@@ -22831,18 +22885,18 @@
           {
             "desde": 2.1,
             "hasta": 2.5,
-            "n": 399,
-            "roi": -20.5,
+            "n": 400,
+            "roi": -20.1,
             "meses": 3,
             "meses_pos": 0,
             "peor_mes": -37.6,
-            "mejor_mes": -17.0
+            "mejor_mes": -13.8
           },
           {
             "desde": 2.5,
             "hasta": 3.5,
-            "n": 319,
-            "roi": -8.2,
+            "n": 320,
+            "roi": -8.4,
             "meses": 2,
             "meses_pos": 1,
             "peor_mes": -24.0,
@@ -22873,14 +22927,14 @@
       {
         "clave": "visitante",
         "nombre": "Gana el visitante",
-        "n": 12306,
+        "n": 12308,
         "roi": -12.0,
         "acierto": 32.2,
         "cuota_media": 3.56,
         "desde": "2026-08-07",
         "hasta": "2026-12-06",
-        "roi_30d": -15.0,
-        "n_30d": 2539,
+        "roi_30d": -15.1,
+        "n_30d": 2541,
         "por_mes": [
           {
             "mes": "2026-08",
@@ -22904,14 +22958,14 @@
           },
           {
             "mes": "2026-12",
-            "n": 446,
-            "roi": -16.7
+            "n": 448,
+            "roi": -17.1
           }
         ],
-        "n_margen": 3453,
+        "n_margen": 3455,
         "margen": 10.2,
-        "roi_margen_n": -14.3,
-        "roi_sin_margen": -5.6,
+        "roi_margen_n": -14.4,
+        "roi_sin_margen": -5.7,
         "rangos": [
           {
             "desde": 1.0,
@@ -22996,8 +23050,8 @@
           {
             "desde": 3.5,
             "hasta": 100.0,
-            "n": 4202,
-            "roi": -18.4,
+            "n": 4204,
+            "roi": -18.5,
             "meses": 5,
             "meses_pos": 0,
             "peor_mes": -27.0,
@@ -23018,14 +23072,14 @@
       {
         "clave": "o35",
         "nombre": "Más de 3.5",
-        "n": 4110,
+        "n": 4112,
         "roi": -14.3,
         "acierto": 35.1,
         "cuota_media": 2.58,
         "desde": "2026-10-29",
         "hasta": "2026-12-06",
         "roi_30d": -14.7,
-        "n_30d": 3001,
+        "n_30d": 3003,
         "por_mes": [
           {
             "mes": "2026-10",
@@ -23039,11 +23093,11 @@
           },
           {
             "mes": "2026-12",
-            "n": 498,
-            "roi": -18.0
+            "n": 500,
+            "roi": -18.3
           }
         ],
-        "n_margen": 4110,
+        "n_margen": 4112,
         "margen": 8.3,
         "roi_margen_n": -14.3,
         "roi_sin_margen": -7.3,
@@ -23081,11 +23135,11 @@
           {
             "desde": 2.5,
             "hasta": 3.5,
-            "n": 1670,
-            "roi": -16.1,
+            "n": 1672,
+            "roi": -16.2,
             "meses": 3,
             "meses_pos": 0,
-            "peor_mes": -21.5,
+            "peor_mes": -22.3,
             "mejor_mes": -1.4
           },
           {
@@ -23113,14 +23167,14 @@
       {
         "clave": "empate",
         "nombre": "Empate",
-        "n": 4219,
+        "n": 4221,
         "roi": -14.6,
         "acierto": 23.0,
         "cuota_media": 3.93,
         "desde": "2026-10-29",
         "hasta": "2026-12-06",
         "roi_30d": -11.2,
-        "n_30d": 3062,
+        "n_30d": 3064,
         "por_mes": [
           {
             "mes": "2026-10",
@@ -23134,13 +23188,13 @@
           },
           {
             "mes": "2026-12",
-            "n": 505,
-            "roi": 8.8
+            "n": 507,
+            "roi": 9.1
           }
         ],
-        "n_margen": 3453,
+        "n_margen": 3455,
         "margen": 10.2,
-        "roi_margen_n": -14.3,
+        "roi_margen_n": -14.2,
         "roi_sin_margen": -5.5,
         "rangos": [
           {
@@ -23156,12 +23210,12 @@
           {
             "desde": 3.5,
             "hasta": 100.0,
-            "n": 2465,
-            "roi": -18.9,
+            "n": 2467,
+            "roi": -18.8,
             "meses": 3,
             "meses_pos": 0,
             "peor_mes": -22.8,
-            "mejor_mes": -1.5
+            "mejor_mes": -0.9
           }
         ],
         "mejor_rango": {
@@ -23178,14 +23232,14 @@
       {
         "clave": "dc_1x",
         "nombre": "Doble oportunidad 1X",
-        "n": 4086,
+        "n": 4088,
         "roi": -14.8,
-        "acierto": 68.1,
+        "acierto": 68.2,
         "cuota_media": 1.28,
         "desde": "2026-10-29",
         "hasta": "2026-12-06",
         "roi_30d": -14.5,
-        "n_30d": 2981,
+        "n_30d": 2983,
         "por_mes": [
           {
             "mes": "2026-10",
@@ -23199,19 +23253,19 @@
           },
           {
             "mes": "2026-12",
-            "n": 497,
-            "roi": -13.3
+            "n": 499,
+            "roi": -13.1
           }
         ],
         "rangos": [
           {
             "desde": 1.0,
             "hasta": 1.3,
-            "n": 3369,
+            "n": 3371,
             "roi": -16.6,
             "meses": 3,
             "meses_pos": 0,
-            "peor_mes": -18.1,
+            "peor_mes": -17.9,
             "mejor_mes": -13.9
           },
           {
@@ -23239,14 +23293,14 @@
       {
         "clave": "ht25",
         "nombre": "1er tiempo · más de 2.5",
-        "n": 4080,
+        "n": 4082,
         "roi": -26.1,
         "acierto": 14.7,
         "cuota_media": 5.34,
         "desde": "2026-10-29",
         "hasta": "2026-12-06",
-        "roi_30d": -28.8,
-        "n_30d": 2979,
+        "roi_30d": -28.9,
+        "n_30d": 2981,
         "por_mes": [
           {
             "mes": "2026-10",
@@ -23260,8 +23314,8 @@
           },
           {
             "mes": "2026-12",
-            "n": 494,
-            "roi": -39.1
+            "n": 496,
+            "roi": -39.3
           }
         ],
         "rangos": [
@@ -23278,11 +23332,11 @@
           {
             "desde": 3.5,
             "hasta": 100.0,
-            "n": 3864,
+            "n": 3866,
             "roi": -27.4,
             "meses": 3,
             "meses_pos": 0,
-            "peor_mes": -39.0,
+            "peor_mes": -39.3,
             "mejor_mes": -18.8
           }
         ],
@@ -23302,12 +23356,12 @@
     "observacion": {
       "corners": {
         "con_cuota": 1062,
-        "con_resultado": 1020,
-        "con_ambos": 866
+        "con_resultado": 1022,
+        "con_ambos": 868
       },
       "tarjetas": {
         "con_cuota": 0,
-        "con_resultado": 940,
+        "con_resultado": 942,
         "con_ambos": 0
       },
       "potenciales": 1408
@@ -23491,13 +23545,13 @@
         "txt": "un equipo casi no marca: fallo máx ≥ 35% y GF mín ≤ 1.0",
         "estado": "descartada",
         "prueba": {
-          "n": 345,
-          "ganados": 158,
-          "acierto": 45.8,
-          "roi": -2.7,
-          "uds": -9.31
+          "n": 346,
+          "ganados": 159,
+          "acierto": 46.0,
+          "roi": -2.5,
+          "uds": -8.55
         },
-        "pendientes": 62,
+        "pendientes": 61,
         "antes": {
           "n": 938,
           "ganados": 443,
@@ -23640,12 +23694,6 @@
           },
           {
             "fecha": "2026-12-06",
-            "partido": "Kashiwa Reysol vs Avispa Fukuoka",
-            "liga": "Japan J1 League",
-            "cuota": 1.76
-          },
-          {
-            "fecha": "2026-12-06",
             "partido": "Kerala Blasters FC vs Churchill Brothers FC Goa",
             "liga": "India Indian Super League",
             "cuota": 2.2
@@ -23745,9 +23793,22 @@
             "partido": "FK Pakhtakor Tashkent vs Tractor Sazi Tabriz FC",
             "liga": "Asia AFC Champions League",
             "cuota": 1.8
+          },
+          {
+            "fecha": "2026-12-07",
+            "partido": "Maccabi Herzliya FC vs Hapoel Ironi Rishon LeZion FC",
+            "liga": "Israel Liga Leumit",
+            "cuota": 2.3
           }
         ],
         "jugados": [
+          {
+            "fecha": "2026-12-06",
+            "partido": "Kashiwa Reysol vs Avispa Fukuoka",
+            "liga": "Japan J1 League",
+            "cuota": 1.76,
+            "gano": true
+          },
           {
             "fecha": "2026-12-05",
             "partido": "Worksop Town FC vs Radcliffe FC",
@@ -23880,13 +23941,6 @@
             "liga": "Spain La Liga",
             "cuota": 2.25,
             "gano": false
-          },
-          {
-            "fecha": "2026-12-05",
-            "partido": "RC Strasbourg Alsace vs FC Lorient",
-            "liga": "France Ligue 1",
-            "cuota": 1.95,
-            "gano": true
           }
         ]
       },
@@ -23896,13 +23950,13 @@
         "txt": "una defensa casi no recibe: arco en cero máx ≥ 40% y GC mín ≤ 0.9",
         "estado": "descartada",
         "prueba": {
-          "n": 264,
+          "n": 265,
           "ganados": 116,
-          "acierto": 43.9,
-          "roi": -6.1,
-          "uds": -16.23
+          "acierto": 43.8,
+          "roi": -6.5,
+          "uds": -17.23
         },
-        "pendientes": 53,
+        "pendientes": 52,
         "antes": {
           "n": 737,
           "ganados": 334,
@@ -23988,12 +24042,6 @@
             "partido": "FC Fredericia vs Hvidovre IF",
             "liga": "Denmark 1st Division",
             "cuota": 2.28
-          },
-          {
-            "fecha": "2026-12-06",
-            "partido": "FC Machida Zelvia vs Fagiano Okayama",
-            "liga": "Japan J1 League",
-            "cuota": 1.85
           },
           {
             "fecha": "2026-12-06",
@@ -24150,6 +24198,12 @@
             "partido": "Ihoud Bnei Sakhnin FC vs Hapoel Tel Aviv FC",
             "liga": "Israel Israeli Premier League",
             "cuota": 1.73
+          },
+          {
+            "fecha": "2026-12-07",
+            "partido": "Maccabi Netanya FC vs Maccabi Petah Tikva FC",
+            "liga": "Israel Israeli Premier League",
+            "cuota": 2.55
           }
         ],
         "jugados": [
@@ -24173,6 +24227,13 @@
             "liga": "Japan J1 League",
             "cuota": 2.38,
             "gano": true
+          },
+          {
+            "fecha": "2026-12-06",
+            "partido": "FC Machida Zelvia vs Fagiano Okayama",
+            "liga": "Japan J1 League",
+            "cuota": 1.85,
+            "gano": false
           },
           {
             "fecha": "2026-12-05",
@@ -24285,13 +24346,6 @@
             "liga": "France Ligue 1",
             "cuota": 1.8,
             "gano": false
-          },
-          {
-            "fecha": "2026-12-05",
-            "partido": "Leeds United FC vs Ipswich Town FC",
-            "liga": "England Premier League",
-            "cuota": 1.9,
-            "gano": false
           }
         ]
       },
@@ -24301,13 +24355,13 @@
         "txt": "las dos cosas a la vez: fallo máx ≥ 30% y arco en cero máx ≥ 35%",
         "estado": "descartada",
         "prueba": {
-          "n": 236,
+          "n": 237,
           "ganados": 101,
-          "acierto": 42.8,
-          "roi": -7.7,
-          "uds": -18.07
+          "acierto": 42.6,
+          "roi": -8.0,
+          "uds": -19.07
         },
-        "pendientes": 45,
+        "pendientes": 44,
         "antes": {
           "n": 695,
           "ganados": 324,
@@ -24369,12 +24423,6 @@
             "partido": "Estrela Amadora vs Gil Vicente FC",
             "liga": "Portugal Liga NOS",
             "cuota": 2.0
-          },
-          {
-            "fecha": "2026-12-06",
-            "partido": "FC Machida Zelvia vs Fagiano Okayama",
-            "liga": "Japan J1 League",
-            "cuota": 1.85
           },
           {
             "fecha": "2026-12-06",
@@ -24555,6 +24603,12 @@
             "partido": "Larne FC vs Dungannon Swifts FC",
             "liga": "Northern Ireland NIFL Premiership",
             "cuota": 2.05
+          },
+          {
+            "fecha": "2026-12-08",
+            "partido": "Nea Salamis Famagusta vs Karmiotissa Pano Polemidia",
+            "liga": "Cyprus First Division",
+            "cuota": 2.05
           }
         ],
         "jugados": [
@@ -24571,6 +24625,13 @@
             "liga": "Japan J1 League",
             "cuota": 2.38,
             "gano": true
+          },
+          {
+            "fecha": "2026-12-06",
+            "partido": "FC Machida Zelvia vs Fagiano Okayama",
+            "liga": "Japan J1 League",
+            "cuota": 1.85,
+            "gano": false
           },
           {
             "fecha": "2026-12-05",
@@ -24690,24 +24751,17 @@
             "liga": "Ecuador Primera Categoría Serie A",
             "cuota": 2.03,
             "gano": false
-          },
-          {
-            "fecha": "2026-12-05",
-            "partido": "Lewes FC vs Brentwood Town FC",
-            "liga": "England Isthmian Premier Division",
-            "cuota": 2.75,
-            "gano": false
           }
         ]
       }
     ],
     "mercado": {
       "prueba": {
-        "n": 1101,
-        "ganados": 452,
+        "n": 1103,
+        "ganados": 453,
         "acierto": 41.1,
         "roi": -8.6,
-        "uds": -94.28
+        "uds": -94.52
       },
       "antes": {
         "n": 2951,
@@ -26718,22 +26772,22 @@
         "nombre": "Fuera del VIP · todos los partidos",
         "vip": false,
         "total": {
-          "n": 3829,
-          "ganados": 2171,
+          "n": 3831,
+          "ganados": 2172,
           "acierto": 56.7,
           "pide": 62.9,
           "cuota_media": 1.61,
           "roi": -9.8,
-          "uds": -374.72
+          "uds": -374.89
         },
         "ult14": {
-          "n": 1392,
-          "ganados": 805,
+          "n": 1394,
+          "ganados": 806,
           "acierto": 57.8,
           "pide": 63.2,
           "cuota_media": 1.6,
           "roi": -8.5,
-          "uds": -118.61
+          "uds": -118.78
         }
       }
     ],
@@ -28532,12 +28586,12 @@
         },
         {
           "ok": 3,
-          "n": 2212,
-          "ganados": 1183,
+          "n": 2213,
+          "ganados": 1184,
           "acierto": 53.5,
           "pide": 57.3,
           "cuota_media": 1.77,
-          "roi": -6.2
+          "roi": -6.1
         },
         {
           "ok": 4,
@@ -28550,7 +28604,7 @@
         },
         {
           "ok": 5,
-          "n": 2593,
+          "n": 2594,
           "ganados": 1500,
           "acierto": 57.8,
           "pide": 62.0,
@@ -28624,8 +28678,8 @@
         },
         {
           "ok": 3,
-          "n": 2207,
-          "ganados": 1181,
+          "n": 2208,
+          "ganados": 1182,
           "acierto": 53.5,
           "pide": 57.3,
           "cuota_media": 1.77,
@@ -28642,7 +28696,7 @@
         },
         {
           "ok": 5,
-          "n": 2564,
+          "n": 2565,
           "ganados": 1480,
           "acierto": 57.7,
           "pide": 62.0,
@@ -28769,7 +28823,7 @@
         }
       ],
       "desde": "2026-07-18",
-      "n": 14534,
+      "n": 14536,
       "vivo_desde": "2026-10-30",
       "vivo": [
         {
@@ -28801,12 +28855,12 @@
         },
         {
           "ok": 3,
-          "n": 554,
-          "ganados": 293,
-          "acierto": 52.9,
+          "n": 555,
+          "ganados": 294,
+          "acierto": 53.0,
           "pide": 58.5,
           "cuota_media": 1.73,
-          "roi": -9.6
+          "roi": -9.4
         },
         {
           "ok": 4,
@@ -28819,12 +28873,12 @@
         },
         {
           "ok": 5,
-          "n": 666,
+          "n": 667,
           "ganados": 378,
-          "acierto": 56.8,
+          "acierto": 56.7,
           "pide": 62.9,
           "cuota_media": 1.61,
-          "roi": -9.5
+          "roi": -9.6
         },
         {
           "ok": 6,
@@ -32239,18 +32293,18 @@
         "se_mantuvo": false
       },
       "camino_normal_VIP_Fuerte_edge_ok": {
-        "n_total": 768,
-        "roi_total": -8.6,
-        "uds_total": -66.2,
-        "acierto_total": 57.7,
+        "n_total": 769,
+        "roi_total": -8.7,
+        "uds_total": -67.2,
+        "acierto_total": 57.6,
         "rango": [
           1.8,
           1.99
         ],
-        "n": 37,
-        "acierto": 73.0,
-        "roi": 36.2,
-        "uds": 13.4,
+        "n": 38,
+        "acierto": 71.1,
+        "roi": 32.6,
+        "uds": 12.4,
         "n_fuera": 731,
         "roi_fuera": -10.9,
         "uds_fuera": -79.6,
@@ -32259,8 +32313,8 @@
           "roi": 27.7
         },
         "mitad2": {
-          "n": 15,
-          "roi": 48.7
+          "n": 16,
+          "roi": 39.4
         },
         "se_mantuvo": true
       },
@@ -32796,10 +32850,10 @@
         "rango": null
       },
       "franja1.8-1.9_plata": {
-        "n_total": 88,
-        "roi_total": -8.5,
-        "uds_total": -7.5,
-        "acierto_total": 50.0,
+        "n_total": 89,
+        "roi_total": -7.5,
+        "uds_total": -6.7,
+        "acierto_total": 50.6,
         "rango": null
       },
       "granate": {
@@ -32881,9 +32935,9 @@
         "se_mantuvo": true
       },
       "idx_btts_top20": {
-        "n_total": 1183,
-        "roi_total": -6.9,
-        "uds_total": -81.8,
+        "n_total": 1184,
+        "roi_total": -7.0,
+        "uds_total": -82.8,
         "acierto_total": 60.9,
         "rango": [
           1.8,
@@ -32893,9 +32947,9 @@
         "acierto": 63.5,
         "roi": 16.3,
         "uds": 8.5,
-        "n_fuera": 1131,
-        "roi_fuera": -8.0,
-        "uds_fuera": -90.3,
+        "n_fuera": 1132,
+        "roi_fuera": -8.1,
+        "uds_fuera": -91.3,
         "mitad1": {
           "n": 29,
           "roi": 19.6
@@ -34025,18 +34079,18 @@
     },
     "Combinada": {
       "combo_banda_alta": {
-        "n_total": 402,
-        "roi_total": -4.0,
-        "uds_total": -16.0,
-        "acierto_total": 42.3,
+        "n_total": 403,
+        "roi_total": -4.2,
+        "uds_total": -17.0,
+        "acierto_total": 42.2,
         "rango": [
           2.3,
           2.4
         ],
-        "n": 123,
-        "acierto": 45.5,
-        "roi": 6.8,
-        "uds": 8.4,
+        "n": 124,
+        "acierto": 45.2,
+        "roi": 6.0,
+        "uds": 7.4,
         "n_fuera": 279,
         "roi_fuera": -8.7,
         "uds_fuera": -24.3,
@@ -34045,8 +34099,8 @@
           "roi": 26.4
         },
         "mitad2": {
-          "n": 58,
-          "roi": -15.1
+          "n": 59,
+          "roi": -16.6
         },
         "se_mantuvo": false
       },
@@ -34306,9 +34360,9 @@
         "se_mantuvo": true
       },
       "combo_producto_alto_sot": {
-        "n_total": 615,
-        "roi_total": 1.6,
-        "uds_total": 9.8,
+        "n_total": 616,
+        "roi_total": 1.4,
+        "uds_total": 8.8,
         "acierto_total": 39.0,
         "rango": [
           2.5,
@@ -34318,9 +34372,9 @@
         "acierto": 41.1,
         "roi": 9.3,
         "uds": 39.0,
-        "n_fuera": 197,
-        "roi_fuera": -14.8,
-        "uds_fuera": -29.2,
+        "n_fuera": 198,
+        "roi_fuera": -15.2,
+        "uds_fuera": -30.2,
         "mitad1": {
           "n": 202,
           "roi": 28.9
@@ -34332,10 +34386,10 @@
         "se_mantuvo": false
       },
       "combo_producto_alto_sot_xg": {
-        "n_total": 662,
-        "roi_total": -1.8,
-        "uds_total": -11.7,
-        "acierto_total": 37.8,
+        "n_total": 663,
+        "roi_total": -1.9,
+        "uds_total": -12.7,
+        "acierto_total": 37.7,
         "rango": [
           2.7,
           2.92
@@ -34344,9 +34398,9 @@
         "acierto": 40.4,
         "roi": 12.9,
         "uds": 18.8,
-        "n_fuera": 516,
-        "roi_fuera": -5.9,
-        "uds_fuera": -30.5,
+        "n_fuera": 517,
+        "roi_fuera": -6.1,
+        "uds_fuera": -31.5,
         "mitad1": {
           "n": 75,
           "roi": 34.2
@@ -34877,9 +34931,9 @@
         "se_mantuvo": false
       },
       "o25_ppg_gf_o25btts": {
-        "n_total": 1872,
-        "roi_total": -7.2,
-        "uds_total": -135.7,
+        "n_total": 1873,
+        "roi_total": -7.3,
+        "uds_total": -136.7,
         "acierto_total": 62.5,
         "rango": [
           1.25,
@@ -34889,9 +34943,9 @@
         "acierto": 77.3,
         "roi": 2.1,
         "uds": 8.7,
-        "n_fuera": 1454,
-        "roi_fuera": -9.9,
-        "uds_fuera": -144.4,
+        "n_fuera": 1455,
+        "roi_fuera": -10.0,
+        "uds_fuera": -145.4,
         "mitad1": {
           "n": 192,
           "roi": 4.4
@@ -36773,28 +36827,28 @@
       },
       "Combinada": {
         "combo_banda_alta": {
-          "n": 402,
-          "roi": -4.0,
-          "uds": -16.0,
-          "acierto": 42.3,
+          "n": 403,
+          "roi": -4.2,
+          "uds": -17.0,
+          "acierto": 42.2,
           "cuota_media": 2.27,
           "mitades": [
             43.8,
-            40.8
+            40.6
           ],
           "justa": {
-            "n": 97,
-            "roi": -8.0
+            "n": 98,
+            "roi": -9.0
           },
-          "cuota_min_media": 2.4,
-          "acierto_media": 42.5,
-          "sube_pct": 7.6,
+          "cuota_min_media": 2.36,
+          "acierto_media": 43.3,
+          "sube_pct": 7.5,
           "prueba": {
-            "n": 342,
-            "uds_footy": -19.8,
-            "uds_min": 6.2,
-            "roi_footy": -5.8,
-            "roi_min": 1.8
+            "n": 343,
+            "uds_footy": -20.8,
+            "uds_min": 5.2,
+            "roi_footy": -6.1,
+            "roi_min": 1.5
           },
           "tabla": [
             [
@@ -36889,28 +36943,28 @@
             ],
             [
               2.35,
-              2.2,
-              46.3
+              2.24,
+              45.5
             ],
             [
               2.36,
-              2.2,
-              46.3
+              2.24,
+              45.5
             ],
             [
               2.37,
-              2.2,
-              46.3
+              2.24,
+              45.5
             ],
             [
               2.38,
-              2.2,
-              46.3
+              2.24,
+              45.5
             ],
             [
               2.39,
-              2.2,
-              46.3
+              2.24,
+              45.5
             ]
           ],
           "estado": {
@@ -36918,9 +36972,9 @@
             "fuera_desde": null,
             "pausas": [],
             "ult60": {
-              "n": 231,
-              "acierto": 42.4,
-              "roi_min": 6.3,
+              "n": 232,
+              "acierto": 42.2,
+              "roi_min": 5.9,
               "acierto_pide": 40.3
             },
             "semaforo": "ok"
@@ -37589,13 +37643,13 @@
     "vivo": {
       "desde": "2026-11-29",
       "hasta": null,
-      "n": 166,
+      "n": 167,
       "ganados": 107,
-      "acierto": 64.5,
-      "uds_min": 8.93,
-      "roi_min": 5.4,
-      "uds_footy": 3.25,
-      "roi_footy": 2.0,
+      "acierto": 64.1,
+      "uds_min": 7.93,
+      "roi_min": 4.7,
+      "uds_footy": 2.25,
+      "roi_footy": 1.3,
       "por_mercado": {
         "BTTS": {
           "n": 80,
@@ -37607,13 +37661,13 @@
           "roi_footy": 5.7
         },
         "Combinada": {
-          "n": 55,
+          "n": 56,
           "ganados": 28,
-          "acierto": 50.9,
-          "uds_min": -1.35,
-          "roi_min": -2.5,
-          "uds_footy": -2.56,
-          "roi_footy": -4.7
+          "acierto": 50.0,
+          "uds_min": -2.35,
+          "roi_min": -4.2,
+          "uds_footy": -3.56,
+          "roi_footy": -6.4
         },
         "Over 2.5": {
           "n": 31,
@@ -37966,9 +38020,9 @@
         113
       ],
       "camino_normal_VIP_Fuerte_edge_ok": [
-        768,
-        57.7,
-        -8.6,
+        769,
+        57.6,
+        -8.7,
         "2026-07-18",
         1.59,
         443
@@ -38206,12 +38260,12 @@
         21
       ],
       "franja1.8-1.9_plata": [
-        88,
-        50.0,
-        -8.5,
+        89,
+        50.6,
+        -7.5,
         "2026-08-22",
         1.83,
-        44
+        45
       ],
       "granate": [
         186,
@@ -38238,9 +38292,9 @@
         394
       ],
       "idx_btts_top20": [
-        1183,
+        1184,
         60.9,
-        -6.9,
+        -7.0,
         "2026-10-29",
         1.55,
         721
@@ -38784,9 +38838,9 @@
     },
     "Combinada": {
       "combo_banda_alta": [
-        402,
-        42.3,
-        -4.0,
+        403,
+        42.2,
+        -4.2,
         "2026-08-21",
         2.27,
         170
@@ -38912,17 +38966,17 @@
         247
       ],
       "combo_producto_alto_sot": [
-        615,
+        616,
         39.0,
-        1.6,
+        1.4,
         "2026-08-24",
         2.6,
         240
       ],
       "combo_producto_alto_sot_xg": [
-        662,
-        37.8,
-        -1.8,
+        663,
+        37.7,
+        -1.9,
         "2026-08-29",
         2.6,
         250
@@ -38978,15 +39032,15 @@
     },
     "HT05": {
       "camino_normal_ht05": [
-        8094,
+        8095,
         74.9,
         -5.9,
         "2026-08-02",
         1.26,
-        6063
+        6064
       ],
       "ninguno_evitar_ht05": [
-        5645,
+        5646,
         70.9,
         -6.7,
         "2026-08-02",
@@ -39134,9 +39188,9 @@
         564
       ],
       "o25_ppg_gf_o25btts": [
-        1872,
+        1873,
         62.5,
-        -7.2,
+        -7.3,
         "2026-09-03",
         1.52,
         1170
@@ -39222,35 +39276,35 @@
     "resumen": {
       "BTTS": {
         "partidos": {
-          "bets": 2131,
+          "bets": 2132,
           "wins": 1433,
           "acierto_pct": 67.2,
-          "profit_u": 128.4,
+          "profit_u": 127.4,
           "roi_pct": 6.0,
           "cuota_prom": 1.59
         },
         "senales": {
-          "bets": 4528,
+          "bets": 4529,
           "wins": 3149,
           "acierto_pct": 69.5,
-          "profit_u": 389.1,
+          "profit_u": 388.1,
           "roi_pct": 8.6,
           "cuota_prom": 1.57
         },
         "partidos_semana": {
-          "bets": 2452,
+          "bets": 2453,
           "wins": 1431,
-          "acierto_pct": 58.4,
-          "profit_u": -194.2,
-          "roi_pct": -7.9,
+          "acierto_pct": 58.3,
+          "profit_u": -195.2,
+          "roi_pct": -8.0,
           "cuota_prom": 1.6
         },
         "senales_semana": {
-          "bets": 4825,
+          "bets": 4827,
           "wins": 2882,
           "acierto_pct": 59.7,
-          "profit_u": -343.9,
-          "roi_pct": -7.1,
+          "profit_u": -345.9,
+          "roi_pct": -7.2,
           "cuota_prom": 1.57
         },
         "n_senales": 78,
@@ -39291,35 +39345,35 @@
       },
       "Combinada": {
         "partidos": {
-          "bets": 1951,
+          "bets": 1952,
           "wins": 1037,
-          "acierto_pct": 53.2,
-          "profit_u": 154.9,
+          "acierto_pct": 53.1,
+          "profit_u": 153.9,
           "roi_pct": 7.9,
           "cuota_prom": 2.11
         },
         "senales": {
-          "bets": 2226,
+          "bets": 2227,
           "wins": 1193,
           "acierto_pct": 53.6,
-          "profit_u": 194.2,
+          "profit_u": 193.2,
           "roi_pct": 8.7,
           "cuota_prom": 2.12
         },
         "partidos_semana": {
-          "bets": 2262,
+          "bets": 2263,
           "wins": 1026,
-          "acierto_pct": 45.4,
-          "profit_u": -117.1,
+          "acierto_pct": 45.3,
+          "profit_u": -118.1,
           "roi_pct": -5.2,
           "cuota_prom": 2.15
         },
         "senales_semana": {
-          "bets": 3057,
+          "bets": 3058,
           "wins": 1386,
           "acierto_pct": 45.3,
-          "profit_u": -172.7,
-          "roi_pct": -5.6,
+          "profit_u": -173.7,
+          "roi_pct": -5.7,
           "cuota_prom": 2.14
         },
         "n_senales": 17,
@@ -39452,7 +39506,7 @@
         },
         "n_senales": 22,
         "desde": "2026-07-29",
-        "hasta": "2026-12-05",
+        "hasta": "2026-12-06",
         "jugar_partidos": {
           "bets": 442,
           "wins": 313,
@@ -40460,7 +40514,7 @@
                 "camino_normal_VIP_Fuerte_edge_ok",
                 1.8,
                 2.09,
-                36.6,
+                29.8,
                 false
               ],
               [
@@ -44201,7 +44255,7 @@
                 "camino_normal_VIP_Fuerte_edge_ok",
                 1.8,
                 2.09,
-                36.6,
+                29.8,
                 false
               ],
               [
@@ -48551,7 +48605,7 @@
         "m": {
           "BTTS": {
             "cuota": 1.95,
-            "res": null,
+            "res": false,
             "dec": "EVITAR",
             "vip": null,
             "s": [
@@ -48559,7 +48613,7 @@
                 "camino_normal_VIP_Fuerte_edge_ok",
                 1.8,
                 2.09,
-                36.6,
+                29.8,
                 false
               ]
             ]
@@ -50611,7 +50665,7 @@
                 "camino_normal_VIP_Fuerte_edge_ok",
                 1.8,
                 2.09,
-                36.6,
+                29.8,
                 false
               ],
               [
@@ -53168,58 +53222,58 @@
             1.99
           ],
           "atras": {
-            "n": 37,
-            "acierto": 73.0,
-            "roi": 36.2,
-            "uds": 13.4,
+            "n": 38,
+            "acierto": 71.1,
+            "roi": 32.6,
+            "uds": 12.4,
             "cuota": 1.87
           },
           "dia": {
-            "n": 85,
-            "acierto": 57.6,
-            "roi": -2.8,
-            "uds": -2.4,
+            "n": 86,
+            "acierto": 57.0,
+            "roi": -3.9,
+            "uds": -3.4,
             "cuota": 1.69
           },
           "mitades": [
             {
-              "n": 42,
-              "acierto": 57.1,
-              "roi": -8.1,
-              "uds": -3.4,
-              "cuota": 1.62
+              "n": 43,
+              "acierto": 58.1,
+              "roi": -6.0,
+              "uds": -2.6,
+              "cuota": 1.63
             },
             {
               "n": 43,
-              "acierto": 58.1,
-              "roi": 2.4,
-              "uds": 1.0,
+              "acierto": 55.8,
+              "roi": -1.9,
+              "uds": -0.8,
               "cuota": 1.75
             }
           ],
           "vip": {
             "en_vip": 0,
             "fuera": {
-              "n": 85,
-              "acierto": 57.6,
-              "roi": -2.8,
-              "uds": -2.4,
+              "n": 86,
+              "acierto": 57.0,
+              "roi": -3.9,
+              "uds": -3.4,
               "cuota": 1.69
             },
             "fuera_30d": {
-              "n": 17,
-              "acierto": 52.9,
-              "roi": -5.2,
-              "uds": -0.9,
-              "cuota": 1.77
+              "n": 18,
+              "acierto": 50.0,
+              "roi": -10.4,
+              "uds": -1.9,
+              "cuota": 1.78
             }
           },
           "reciente": {
-            "n": 8,
-            "acierto": 75.0,
-            "roi": 37.8,
-            "uds": 3.0,
-            "cuota": 1.86,
+            "n": 9,
+            "acierto": 66.7,
+            "roi": 22.4,
+            "uds": 2.0,
+            "cuota": 1.87,
             "rango": [
               1.8,
               2.09
@@ -56720,25 +56774,25 @@
             2.4
           ],
           "atras": {
-            "n": 123,
-            "acierto": 45.5,
-            "roi": 6.8,
-            "uds": 8.4,
+            "n": 124,
+            "acierto": 45.2,
+            "roi": 6.0,
+            "uds": 7.4,
             "cuota": 2.35
           },
           "dia": {
-            "n": 97,
-            "acierto": 39.2,
-            "roi": -8.0,
-            "uds": -7.8,
+            "n": 98,
+            "acierto": 38.8,
+            "roi": -9.0,
+            "uds": -8.8,
             "cuota": 2.35
           },
           "mitades": [
             {
-              "n": 48,
-              "acierto": 43.8,
-              "roi": 2.7,
-              "uds": 1.3,
+              "n": 49,
+              "acierto": 42.9,
+              "roi": 0.6,
+              "uds": 0.3,
               "cuota": 2.35
             },
             {
@@ -56752,26 +56806,26 @@
           "vip": {
             "en_vip": 0,
             "fuera": {
-              "n": 97,
-              "acierto": 39.2,
-              "roi": -8.0,
-              "uds": -7.8,
+              "n": 98,
+              "acierto": 38.8,
+              "roi": -9.0,
+              "uds": -8.8,
               "cuota": 2.35
             },
             "fuera_30d": {
-              "n": 27,
-              "acierto": 29.6,
-              "roi": -30.4,
-              "uds": -8.2,
-              "cuota": 2.35
+              "n": 28,
+              "acierto": 28.6,
+              "roi": -32.9,
+              "uds": -9.2,
+              "cuota": 2.36
             }
           },
           "reciente": {
-            "n": 27,
-            "acierto": 29.6,
-            "roi": -30.4,
-            "uds": -8.2,
-            "cuota": 2.35,
+            "n": 28,
+            "acierto": 28.6,
+            "roi": -32.9,
+            "uds": -9.2,
+            "cuota": 2.36,
             "rango": [
               2.3,
               2.41
@@ -59276,10 +59330,10 @@
             "cuota": 1.6
           },
           "todas_justa": {
-            "n": 2186,
+            "n": 2187,
             "acierto": 59.2,
             "roi": -6.0,
-            "uds": -130.1,
+            "uds": -131.1,
             "cuota": 1.61
           }
         },
@@ -59295,10 +59349,10 @@
             "cuota": 2.16
           },
           "todas_justa": {
-            "n": 2174,
+            "n": 2175,
             "acierto": 46.2,
             "roi": -3.4,
-            "uds": -73.3,
+            "uds": -74.3,
             "cuota": 2.15
           }
         },
@@ -59668,18 +59722,18 @@
           ],
           "desde": "2026-10-01",
           "origen": "coincide",
-          "n": 19,
-          "acierto": 73.7,
-          "roi": 36.6,
-          "uds": 7.0,
-          "se": 19.3,
-          "cons": 17.3,
-          "cuota": 1.87,
-          "mitad1": 24.4,
-          "mitad2": 47.5,
+          "n": 20,
+          "acierto": 70.0,
+          "roi": 29.8,
+          "uds": 6.0,
+          "se": 19.5,
+          "cons": 10.2,
+          "cuota": 1.88,
+          "mitad1": 30.6,
+          "mitad2": 28.9,
           "r30": {
-            "n": 8,
-            "roi": 37.8
+            "n": 9,
+            "roi": 22.4
           },
           "estado": "midiendo"
         },
@@ -61020,11 +61074,11 @@
       },
       "_resumen": {
         "BTTS": {
-          "bets": 770,
+          "bets": 771,
           "wins": 495,
-          "acierto_pct": 64.3,
-          "profit_u": 5.7,
-          "roi_pct": 0.7,
+          "acierto_pct": 64.2,
+          "profit_u": 4.7,
+          "roi_pct": 0.6,
           "cuota_prom": 1.58
         },
         "Combinada": {
@@ -64057,20 +64111,20 @@
         ],
         "Combinada": [
           {
-            "senal": "combo_golf_xgmin_bttsmin",
-            "rango": [
-              1.6,
-              1.7
-            ],
-            "roi": 9.0
-          },
-          {
             "senal": "combo_btts_barato_gf_xga",
             "rango": [
               1.65,
               1.75
             ],
             "roi": 8.3
+          },
+          {
+            "senal": "combo_golf_xgmin_bttsmin",
+            "rango": [
+              1.6,
+              1.7
+            ],
+            "roi": 9.0
           }
         ]
       },
@@ -65604,6 +65658,14 @@
       "cuota_confianza": {
         "BTTS": [
           {
+            "senal": "bastion_plus",
+            "rango": [
+              1.45,
+              1.54
+            ],
+            "roi": 4.7
+          },
+          {
             "senal": "esmeralda_cuota_1.45-1.55_plus",
             "rango": [
               1.5,
@@ -65618,14 +65680,6 @@
               1.58
             ],
             "roi": 10.3
-          },
-          {
-            "senal": "bastion_plus",
-            "rango": [
-              1.45,
-              1.54
-            ],
-            "roi": 4.7
           }
         ]
       },
@@ -66205,38 +66259,6 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "estable_gc_fallo_plus",
-            "rango": [
-              1.45,
-              1.58
-            ],
-            "roi": 10.3
-          },
-          {
-            "senal": "VIP_reforzado",
-            "rango": [
-              1.45,
-              1.54
-            ],
-            "roi": 17.4
-          },
-          {
-            "senal": "pilares_cuota_1.40-1.55",
-            "rango": [
-              1.45,
-              1.55
-            ],
-            "roi": 2.3
-          },
-          {
-            "senal": "corona",
-            "rango": [
-              1.45,
-              1.55
-            ],
-            "roi": 23.7
-          },
-          {
             "senal": "camino_normal_VIP+",
             "rango": [
               1.45,
@@ -66253,20 +66275,12 @@
             "roi": 7.9
           },
           {
-            "senal": "s1_vip_valor",
+            "senal": "stake9_fallo_gc",
             "rango": [
               1.45,
-              1.62
+              1.54
             ],
-            "roi": 5.0
-          },
-          {
-            "senal": "esmeralda_cuota_1.45-1.55_plus",
-            "rango": [
-              1.5,
-              1.55
-            ],
-            "roi": 4.5
+            "roi": 11.1
           },
           {
             "senal": "bastion_plus",
@@ -66277,12 +66291,52 @@
             "roi": 4.7
           },
           {
-            "senal": "stake9_fallo_gc",
+            "senal": "s1_vip_valor",
+            "rango": [
+              1.45,
+              1.62
+            ],
+            "roi": 5.0
+          },
+          {
+            "senal": "pilares_cuota_1.40-1.55",
+            "rango": [
+              1.45,
+              1.55
+            ],
+            "roi": 2.3
+          },
+          {
+            "senal": "esmeralda_cuota_1.45-1.55_plus",
+            "rango": [
+              1.5,
+              1.55
+            ],
+            "roi": 4.5
+          },
+          {
+            "senal": "VIP_reforzado",
             "rango": [
               1.45,
               1.54
             ],
-            "roi": 11.1
+            "roi": 17.4
+          },
+          {
+            "senal": "estable_gc_fallo_plus",
+            "rango": [
+              1.45,
+              1.58
+            ],
+            "roi": 10.3
+          },
+          {
+            "senal": "corona",
+            "rango": [
+              1.45,
+              1.55
+            ],
+            "roi": 23.7
           }
         ],
         "Over 2.5": [
@@ -67234,20 +67288,20 @@
       "cuota_confianza": {
         "Over 2.5": [
           {
-            "senal": "idx_o25_top20",
-            "rango": [
-              1.2,
-              1.29
-            ],
-            "roi": 5.0
-          },
-          {
             "senal": "o25_ppg_gf_o25btts",
             "rango": [
               1.25,
               1.39
             ],
             "roi": 2.1
+          },
+          {
+            "senal": "idx_o25_top20",
+            "rango": [
+              1.2,
+              1.29
+            ],
+            "roi": 5.0
           }
         ],
         "Combinada": [
@@ -67260,20 +67314,20 @@
             "roi": 9.0
           },
           {
-            "senal": "idx_combo_top20",
-            "rango": [
-              1.45,
-              1.6
-            ],
-            "roi": 7.1
-          },
-          {
             "senal": "combo_ppg_gf_xga",
             "rango": [
               1.36,
               1.65
             ],
             "roi": 5.8
+          },
+          {
+            "senal": "idx_combo_top20",
+            "rango": [
+              1.45,
+              1.6
+            ],
+            "roi": 7.1
           }
         ]
       },
@@ -67649,20 +67703,20 @@
       "cuota_confianza": {
         "Combinada": [
           {
-            "senal": "idx_combo_top20",
-            "rango": [
-              1.45,
-              1.6
-            ],
-            "roi": 7.1
-          },
-          {
             "senal": "combo_foxtrot_gcmax_failedmax",
             "rango": [
               1.45,
               1.61
             ],
             "roi": 7.7
+          },
+          {
+            "senal": "idx_combo_top20",
+            "rango": [
+              1.45,
+              1.6
+            ],
+            "roi": 7.1
           }
         ]
       },
@@ -69378,20 +69432,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "s2_rescate_valor",
-            "rango": [
-              1.65,
-              1.87
-            ],
-            "roi": 13.3
-          },
-          {
             "senal": "rescate_ataque_balanceado_alta_gf_btts",
             "rango": [
               1.45,
               1.83
             ],
             "roi": 8.7
+          },
+          {
+            "senal": "s2_rescate_valor",
+            "rango": [
+              1.65,
+              1.87
+            ],
+            "roi": 13.3
           },
           {
             "senal": "franja1.65-1.80_base",
@@ -69586,20 +69640,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "centinela_plus",
-            "rango": [
-              1.45,
-              1.54
-            ],
-            "roi": 7.9
-          },
-          {
             "senal": "bastion_plus",
             "rango": [
               1.45,
               1.54
             ],
             "roi": 4.7
+          },
+          {
+            "senal": "centinela_plus",
+            "rango": [
+              1.45,
+              1.54
+            ],
+            "roi": 7.9
           }
         ]
       },
@@ -70710,7 +70764,7 @@
           ],
           [
             "cuota",
-            1.83,
+            1.81,
             [
               1.4,
               1.6
@@ -70732,8 +70786,6 @@
       "cuota_btts_alerta": null,
       "fecha_alerta": null,
       "aviso_cuota_btts": null,
-      "alza_previa_pct": 1.104972375690605,
-      "frenado_alza": false,
       "prob_btts": 0.5185920082758922,
       "prob_btts_calibrada": 0.5080440514861454,
       "btts_min_alto": null,
@@ -70742,7 +70794,7 @@
       "cuota_btts_inicial": 1.81,
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
-      "resultado_btts": null,
+      "resultado_btts": true,
       "senal_o15_tier": "Fuerte",
       "sug_o15": "EVITAR",
       "motivo_o15": "ninguno_evitar_o15",
@@ -70752,7 +70804,7 @@
       "cuota_o15_inicial": 1.27,
       "movimiento_o15_pp": null,
       "alza_o15_pct": null,
-      "resultado_o15": null,
+      "resultado_o15": true,
       "senal_o25": "Evitar",
       "sug_o25": "EVITAR",
       "motivo_o25": "ninguno_evitar_o25",
@@ -70763,16 +70815,16 @@
       "cuota_o25_inicial": 2.0,
       "movimiento_o25_pp": null,
       "alza_o25_pct": null,
-      "resultado_o25": null,
+      "resultado_o25": false,
       "senal_btts_o25": "—",
       "motivo_combo": "combo_banda_alta",
       "motivos_combo_todos": "combo_banda_alta",
-      "resultado_combo": null,
+      "resultado_combo": false,
       "vip_elite": null,
       "oro": null,
       "nivel_confianza": null,
       "marcador_exacto_sugerido": "1-0",
-      "marcador_exacto_real": null,
+      "marcador_exacto_real": "1-1",
       "usa_temporada_anterior": false,
       "usa_promedio_general": false,
       "es_equipo_filial": false,
@@ -70802,11 +70854,11 @@
       "cuota_combo_casa": null,
       "cuota_ht_over05": 1.33,
       "cuota_ht_over15": 2.88,
-      "resultado_over15_ht": null,
+      "resultado_over15_ht": false,
       "cuota_ht_over05_actual": 1.33,
       "movimiento_ht05_pp": null,
       "alza_ht05_pct": null,
-      "resultado_ht05": null,
+      "resultado_ht05": false,
       "vip_o25_grupo": null,
       "vip_o25_nivel": null,
       "cuota_o25_vip": 1.9,
@@ -71032,7 +71084,7 @@
               1.8,
               1.99
             ],
-            "roi": 36.2
+            "roi": 32.6
           }
         ]
       },
@@ -71092,7 +71144,7 @@
           ],
           [
             "cuota",
-            1.95,
+            1.92,
             [
               1.4,
               1.6
@@ -71112,8 +71164,6 @@
       "cuota_btts_alerta": null,
       "fecha_alerta": null,
       "aviso_cuota_btts": null,
-      "alza_previa_pct": 1.5625,
-      "frenado_alza": false,
       "prob_btts": 0.5756016699891535,
       "prob_btts_calibrada": 0.584580555724979,
       "btts_min_alto": null,
@@ -71122,7 +71172,7 @@
       "cuota_btts_inicial": 1.92,
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
-      "resultado_btts": null,
+      "resultado_btts": false,
       "senal_o15_tier": "VIP",
       "sug_o15": "EVITAR",
       "motivo_o15": "ninguno_evitar_o15",
@@ -71132,7 +71182,7 @@
       "cuota_o15_inicial": 1.24,
       "movimiento_o15_pp": null,
       "alza_o15_pct": null,
-      "resultado_o15": null,
+      "resultado_o15": false,
       "senal_o25": "Evitar",
       "sug_o25": "EVITAR",
       "motivo_o25": "o25_ppg_gf_o25btts",
@@ -71143,16 +71193,16 @@
       "cuota_o25_inicial": 1.94,
       "movimiento_o25_pp": null,
       "alza_o25_pct": null,
-      "resultado_o25": null,
+      "resultado_o25": false,
       "senal_btts_o25": "—",
       "motivo_combo": "combo_producto_alto_sot_xg",
       "motivos_combo_todos": "combo_producto_alto_sot_xg|combo_producto_alto_sot",
-      "resultado_combo": null,
+      "resultado_combo": false,
       "vip_elite": null,
       "oro": null,
       "nivel_confianza": null,
       "marcador_exacto_sugerido": "2-1",
-      "marcador_exacto_real": null,
+      "marcador_exacto_real": "1-0",
       "usa_temporada_anterior": false,
       "usa_promedio_general": false,
       "es_equipo_filial": false,
@@ -71182,11 +71232,11 @@
       "cuota_combo_casa": null,
       "cuota_ht_over05": 1.3,
       "cuota_ht_over15": 2.75,
-      "resultado_over15_ht": null,
+      "resultado_over15_ht": false,
       "cuota_ht_over05_actual": 1.3,
       "movimiento_ht05_pp": null,
       "alza_ht05_pct": null,
-      "resultado_ht05": null,
+      "resultado_ht05": true,
       "vip_o25_grupo": null,
       "vip_o25_nivel": null,
       "cuota_o25_vip": 1.87,
@@ -71224,30 +71274,6 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "VIP_reforzado",
-            "rango": [
-              1.45,
-              1.54
-            ],
-            "roi": 17.4
-          },
-          {
-            "senal": "pilares_cuota_1.40-1.55",
-            "rango": [
-              1.45,
-              1.55
-            ],
-            "roi": 2.3
-          },
-          {
-            "senal": "corona",
-            "rango": [
-              1.45,
-              1.55
-            ],
-            "roi": 23.7
-          },
-          {
             "senal": "camino_normal_VIP+",
             "rango": [
               1.45,
@@ -71262,6 +71288,30 @@
               1.62
             ],
             "roi": 5.0
+          },
+          {
+            "senal": "pilares_cuota_1.40-1.55",
+            "rango": [
+              1.45,
+              1.55
+            ],
+            "roi": 2.3
+          },
+          {
+            "senal": "VIP_reforzado",
+            "rango": [
+              1.45,
+              1.54
+            ],
+            "roi": 17.4
+          },
+          {
+            "senal": "corona",
+            "rango": [
+              1.45,
+              1.55
+            ],
+            "roi": 23.7
           }
         ],
         "Over 2.5": [
@@ -71284,20 +71334,20 @@
         ],
         "Combinada": [
           {
-            "senal": "combo_diamante_elite",
-            "rango": [
-              1.53,
-              1.75
-            ],
-            "roi": 20.8
-          },
-          {
             "senal": "combo_btts_barato_gf_xga",
             "rango": [
               1.65,
               1.75
             ],
             "roi": 8.3
+          },
+          {
+            "senal": "combo_diamante_elite",
+            "rango": [
+              1.53,
+              1.75
+            ],
+            "roi": 20.8
           }
         ]
       },
@@ -83388,6 +83438,22 @@
       "cuota_confianza": {
         "BTTS": [
           {
+            "senal": "apuesta_top_btts",
+            "rango": [
+              1.65,
+              1.93
+            ],
+            "roi": 13.7
+          },
+          {
+            "senal": "idx_btts_top10",
+            "rango": [
+              1.7,
+              1.88
+            ],
+            "roi": 13.3
+          },
+          {
             "senal": "top_btts_equilibrada",
             "rango": [
               1.6,
@@ -83404,14 +83470,6 @@
             "roi": 15.2
           },
           {
-            "senal": "apuesta_top_btts",
-            "rango": [
-              1.65,
-              1.93
-            ],
-            "roi": 13.7
-          },
-          {
             "senal": "premium",
             "rango": [
               1.65,
@@ -83426,14 +83484,6 @@
               1.88
             ],
             "roi": 17.2
-          },
-          {
-            "senal": "idx_btts_top10",
-            "rango": [
-              1.7,
-              1.88
-            ],
-            "roi": 13.3
           }
         ],
         "Over 2.5": [
@@ -88934,20 +88984,20 @@
             "roi": 10.2
           },
           {
-            "senal": "topacio",
-            "rango": [
-              1.65,
-              2.03
-            ],
-            "roi": 13.2
-          },
-          {
             "senal": "idx_btts_top20",
             "rango": [
               1.8,
               1.89
             ],
             "roi": 16.3
+          },
+          {
+            "senal": "topacio",
+            "rango": [
+              1.65,
+              2.03
+            ],
+            "roi": 13.2
           }
         ]
       },
@@ -95195,20 +95245,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "s1_vip_valor",
-            "rango": [
-              1.45,
-              1.62
-            ],
-            "roi": 5.0
-          },
-          {
             "senal": "camino_normal_VIP+",
             "rango": [
               1.45,
               1.69
             ],
             "roi": 8.6
+          },
+          {
+            "senal": "s1_vip_valor",
+            "rango": [
+              1.45,
+              1.62
+            ],
+            "roi": 5.0
           }
         ],
         "Over 2.5": [
@@ -95976,12 +96026,12 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "s2_rescate_valor",
+            "senal": "idx_btts_top20",
             "rango": [
-              1.65,
-              1.87
+              1.8,
+              1.89
             ],
-            "roi": 13.3
+            "roi": 16.3
           },
           {
             "senal": "rescate_ataque_balanceado_alta_gf_btts",
@@ -95992,12 +96042,12 @@
             "roi": 8.7
           },
           {
-            "senal": "idx_btts_top20",
+            "senal": "s2_rescate_valor",
             "rango": [
-              1.8,
-              1.89
+              1.65,
+              1.87
             ],
-            "roi": 16.3
+            "roi": 13.3
           }
         ]
       },
@@ -100613,20 +100663,20 @@
         ],
         "Over 2.5": [
           {
-            "senal": "idx_o25_top20",
-            "rango": [
-              1.2,
-              1.29
-            ],
-            "roi": 5.0
-          },
-          {
             "senal": "o25_ppg_gf_o25btts",
             "rango": [
               1.25,
               1.39
             ],
             "roi": 2.1
+          },
+          {
+            "senal": "idx_o25_top20",
+            "rango": [
+              1.2,
+              1.29
+            ],
+            "roi": 5.0
           }
         ]
       },
@@ -101760,36 +101810,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "s2_rescate_valor",
-            "rango": [
-              1.65,
-              1.87
-            ],
-            "roi": 13.3
-          },
-          {
-            "senal": "topacio",
-            "rango": [
-              1.65,
-              2.03
-            ],
-            "roi": 13.2
-          },
-          {
-            "senal": "idx_btts_top05",
-            "rango": [
-              1.65,
-              1.91
-            ],
-            "roi": 15.2
-          },
-          {
             "senal": "apuesta_top_btts",
             "rango": [
               1.65,
               1.93
             ],
             "roi": 13.7
+          },
+          {
+            "senal": "s2_rescate_valor",
+            "rango": [
+              1.65,
+              1.87
+            ],
+            "roi": 13.3
           },
           {
             "senal": "idx_btts_top20",
@@ -101806,6 +101840,22 @@
               1.88
             ],
             "roi": 13.3
+          },
+          {
+            "senal": "idx_btts_top05",
+            "rango": [
+              1.65,
+              1.91
+            ],
+            "roi": 15.2
+          },
+          {
+            "senal": "topacio",
+            "rango": [
+              1.65,
+              2.03
+            ],
+            "roi": 13.2
           }
         ]
       },
@@ -109709,46 +109759,6 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "estable_gc_fallo_plus",
-            "rango": [
-              1.45,
-              1.58
-            ],
-            "roi": 10.3
-          },
-          {
-            "senal": "VIP_reforzado",
-            "rango": [
-              1.45,
-              1.54
-            ],
-            "roi": 17.4
-          },
-          {
-            "senal": "estable_btts_fallo_plus",
-            "rango": [
-              1.45,
-              1.49
-            ],
-            "roi": 10.2
-          },
-          {
-            "senal": "pilares_cuota_1.40-1.55",
-            "rango": [
-              1.45,
-              1.55
-            ],
-            "roi": 2.3
-          },
-          {
-            "senal": "corona",
-            "rango": [
-              1.45,
-              1.55
-            ],
-            "roi": 23.7
-          },
-          {
             "senal": "camino_normal_VIP+",
             "rango": [
               1.45,
@@ -109765,20 +109775,12 @@
             "roi": 7.9
           },
           {
-            "senal": "s1_vip_valor",
+            "senal": "diamante_elite",
             "rango": [
               1.45,
-              1.62
+              1.49
             ],
-            "roi": 5.0
-          },
-          {
-            "senal": "bastion_plus",
-            "rango": [
-              1.45,
-              1.54
-            ],
-            "roi": 4.7
+            "roi": 6.8
           },
           {
             "senal": "stake9_fallo_gc",
@@ -109789,23 +109791,63 @@
             "roi": 11.1
           },
           {
-            "senal": "diamante_elite",
+            "senal": "bastion_plus",
+            "rango": [
+              1.45,
+              1.54
+            ],
+            "roi": 4.7
+          },
+          {
+            "senal": "estable_btts_fallo_plus",
             "rango": [
               1.45,
               1.49
             ],
-            "roi": 6.8
+            "roi": 10.2
+          },
+          {
+            "senal": "s1_vip_valor",
+            "rango": [
+              1.45,
+              1.62
+            ],
+            "roi": 5.0
+          },
+          {
+            "senal": "pilares_cuota_1.40-1.55",
+            "rango": [
+              1.45,
+              1.55
+            ],
+            "roi": 2.3
+          },
+          {
+            "senal": "VIP_reforzado",
+            "rango": [
+              1.45,
+              1.54
+            ],
+            "roi": 17.4
+          },
+          {
+            "senal": "estable_gc_fallo_plus",
+            "rango": [
+              1.45,
+              1.58
+            ],
+            "roi": 10.3
+          },
+          {
+            "senal": "corona",
+            "rango": [
+              1.45,
+              1.55
+            ],
+            "roi": 23.7
           }
         ],
         "Over 2.5": [
-          {
-            "senal": "perfil_goleador_o25",
-            "rango": [
-              1.3,
-              1.44
-            ],
-            "roi": 10.7
-          },
           {
             "senal": "o25_favorito_claro",
             "rango": [
@@ -109821,16 +109863,24 @@
               1.39
             ],
             "roi": 2.1
+          },
+          {
+            "senal": "perfil_goleador_o25",
+            "rango": [
+              1.3,
+              1.44
+            ],
+            "roi": 10.7
           }
         ],
         "Combinada": [
           {
-            "senal": "combo_diamante_elite",
+            "senal": "combo_btts_barato_gf_xga",
             "rango": [
-              1.53,
+              1.65,
               1.75
             ],
-            "roi": 20.8
+            "roi": 8.3
           },
           {
             "senal": "perfil_goleador_combo",
@@ -109841,12 +109891,12 @@
             "roi": 7.2
           },
           {
-            "senal": "combo_btts_barato_gf_xga",
+            "senal": "combo_diamante_elite",
             "rango": [
-              1.65,
+              1.53,
               1.75
             ],
-            "roi": 8.3
+            "roi": 20.8
           }
         ]
       },
@@ -111098,7 +111148,7 @@
               1.8,
               1.99
             ],
-            "roi": 36.2
+            "roi": 32.6
           }
         ]
       },
@@ -114499,20 +114549,20 @@
         ],
         "Over 2.5": [
           {
-            "senal": "idx_o25_top20",
-            "rango": [
-              1.2,
-              1.29
-            ],
-            "roi": 5.0
-          },
-          {
             "senal": "o25_ppg_gf_o25btts",
             "rango": [
               1.25,
               1.39
             ],
             "roi": 2.1
+          },
+          {
+            "senal": "idx_o25_top20",
+            "rango": [
+              1.2,
+              1.29
+            ],
+            "roi": 5.0
           }
         ]
       },
@@ -118434,36 +118484,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "s2_rescate_valor",
-            "rango": [
-              1.65,
-              1.87
-            ],
-            "roi": 13.3
-          },
-          {
-            "senal": "topacio",
-            "rango": [
-              1.65,
-              2.03
-            ],
-            "roi": 13.2
-          },
-          {
-            "senal": "idx_btts_top05",
-            "rango": [
-              1.65,
-              1.91
-            ],
-            "roi": 15.2
-          },
-          {
             "senal": "apuesta_top_btts",
             "rango": [
               1.65,
               1.93
             ],
             "roi": 13.7
+          },
+          {
+            "senal": "s2_rescate_valor",
+            "rango": [
+              1.65,
+              1.87
+            ],
+            "roi": 13.3
           },
           {
             "senal": "idx_btts_top20",
@@ -118480,6 +118514,22 @@
               1.88
             ],
             "roi": 13.3
+          },
+          {
+            "senal": "idx_btts_top05",
+            "rango": [
+              1.65,
+              1.91
+            ],
+            "roi": 15.2
+          },
+          {
+            "senal": "topacio",
+            "rango": [
+              1.65,
+              2.03
+            ],
+            "roi": 13.2
           }
         ]
       },
@@ -124816,20 +124866,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "centinela_plus",
-            "rango": [
-              1.45,
-              1.54
-            ],
-            "roi": 7.9
-          },
-          {
             "senal": "bastion_plus",
             "rango": [
               1.45,
               1.54
             ],
             "roi": 4.7
+          },
+          {
+            "senal": "centinela_plus",
+            "rango": [
+              1.45,
+              1.54
+            ],
+            "roi": 7.9
           }
         ]
       },
@@ -125705,12 +125755,12 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "s2_rescate_valor",
+            "senal": "idx_btts_top20",
             "rango": [
-              1.65,
-              1.87
+              1.8,
+              1.89
             ],
-            "roi": 13.3
+            "roi": 16.3
           },
           {
             "senal": "rescate_ataque_balanceado_alta_gf_btts",
@@ -125721,12 +125771,12 @@
             "roi": 8.7
           },
           {
-            "senal": "idx_btts_top20",
+            "senal": "s2_rescate_valor",
             "rango": [
-              1.8,
-              1.89
+              1.65,
+              1.87
             ],
-            "roi": 16.3
+            "roi": 13.3
           }
         ]
       },
@@ -127546,38 +127596,6 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "estable_gc_fallo_plus",
-            "rango": [
-              1.45,
-              1.58
-            ],
-            "roi": 10.3
-          },
-          {
-            "senal": "VIP_reforzado",
-            "rango": [
-              1.45,
-              1.54
-            ],
-            "roi": 17.4
-          },
-          {
-            "senal": "pilares_cuota_1.40-1.55",
-            "rango": [
-              1.45,
-              1.55
-            ],
-            "roi": 2.3
-          },
-          {
-            "senal": "corona",
-            "rango": [
-              1.45,
-              1.55
-            ],
-            "roi": 23.7
-          },
-          {
             "senal": "camino_normal_VIP+",
             "rango": [
               1.45,
@@ -127594,20 +127612,12 @@
             "roi": 7.9
           },
           {
-            "senal": "s1_vip_valor",
+            "senal": "stake9_fallo_gc",
             "rango": [
               1.45,
-              1.62
+              1.54
             ],
-            "roi": 5.0
-          },
-          {
-            "senal": "esmeralda_cuota_1.45-1.55_plus",
-            "rango": [
-              1.5,
-              1.55
-            ],
-            "roi": 4.5
+            "roi": 11.1
           },
           {
             "senal": "bastion_plus",
@@ -127618,12 +127628,52 @@
             "roi": 4.7
           },
           {
-            "senal": "stake9_fallo_gc",
+            "senal": "s1_vip_valor",
+            "rango": [
+              1.45,
+              1.62
+            ],
+            "roi": 5.0
+          },
+          {
+            "senal": "pilares_cuota_1.40-1.55",
+            "rango": [
+              1.45,
+              1.55
+            ],
+            "roi": 2.3
+          },
+          {
+            "senal": "esmeralda_cuota_1.45-1.55_plus",
+            "rango": [
+              1.5,
+              1.55
+            ],
+            "roi": 4.5
+          },
+          {
+            "senal": "VIP_reforzado",
             "rango": [
               1.45,
               1.54
             ],
-            "roi": 11.1
+            "roi": 17.4
+          },
+          {
+            "senal": "estable_gc_fallo_plus",
+            "rango": [
+              1.45,
+              1.58
+            ],
+            "roi": 10.3
+          },
+          {
+            "senal": "corona",
+            "rango": [
+              1.45,
+              1.55
+            ],
+            "roi": 23.7
           }
         ],
         "Over 2.5": [
@@ -129154,20 +129204,20 @@
         ],
         "Combinada": [
           {
-            "senal": "combo_golf_xgmin_bttsmin",
-            "rango": [
-              1.6,
-              1.7
-            ],
-            "roi": 9.0
-          },
-          {
             "senal": "combo_btts_barato_gf_xga",
             "rango": [
               1.65,
               1.75
             ],
             "roi": 8.3
+          },
+          {
+            "senal": "combo_golf_xgmin_bttsmin",
+            "rango": [
+              1.6,
+              1.7
+            ],
+            "roi": 9.0
           }
         ]
       },
@@ -129266,20 +129316,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "s2_rescate_valor",
-            "rango": [
-              1.65,
-              1.87
-            ],
-            "roi": 13.3
-          },
-          {
             "senal": "rescate_ataque_balanceado_alta_gf_btts",
             "rango": [
               1.45,
               1.83
             ],
             "roi": 8.7
+          },
+          {
+            "senal": "s2_rescate_valor",
+            "rango": [
+              1.65,
+              1.87
+            ],
+            "roi": 13.3
           },
           {
             "senal": "franja1.65-1.80_base",
@@ -129395,20 +129445,20 @@
             "roi": 10.2
           },
           {
-            "senal": "topacio",
-            "rango": [
-              1.65,
-              2.03
-            ],
-            "roi": 13.2
-          },
-          {
             "senal": "idx_btts_top20",
             "rango": [
               1.8,
               1.89
             ],
             "roi": 16.3
+          },
+          {
+            "senal": "topacio",
+            "rango": [
+              1.65,
+              2.03
+            ],
+            "roi": 13.2
           }
         ]
       },
@@ -130666,7 +130716,7 @@
               1.8,
               1.99
             ],
-            "roi": 36.2
+            "roi": 32.6
           }
         ]
       },
@@ -130677,19 +130727,17 @@
       "cuota_btts_alerta": null,
       "fecha_alerta": null,
       "aviso_cuota_btts": null,
-      "alza_previa_pct": 1.5625,
-      "frenado_alza": false,
       "prob_btts": 0.5756016699891535,
       "prob_btts_calibrada": 0.584580555724979,
       "cuota_btts": 1.95,
-      "resultado_btts": null,
+      "resultado_btts": false,
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
       "senal_o15_tier": "VIP",
       "sug_o15": "EVITAR",
       "motivo_o15": "ninguno_evitar_o15",
       "cuota_o15": 1.22,
-      "resultado_o15": null,
+      "resultado_o15": false,
       "movimiento_o15_pp": null,
       "alza_o15_pct": null,
       "senal_o25": "Evitar",
@@ -130697,7 +130745,7 @@
       "motivo_o25": "o25_ppg_gf_o25btts",
       "motivos_o25_todos": "o25_ppg_gf_o25btts",
       "cuota_o25": 1.87,
-      "resultado_o25": null,
+      "resultado_o25": false,
       "movimiento_o25_pp": null,
       "alza_o25_pct": null,
       "senal_btts_o25": "—",
@@ -130705,16 +130753,16 @@
       "motivos_combo_todos": "combo_producto_alto_sot_xg|combo_producto_alto_sot",
       "btts_min_alto": null,
       "cuota_combo": 2.49,
-      "resultado_combo": null,
+      "resultado_combo": false,
       "senal_ht05_tier": "Fuerte",
       "sug_ht05": "EVITAR",
       "motivo_ht05": "camino_normal_ht05",
       "copa_liga": false,
       "cuota_ht_over05": 1.3,
-      "resultado_ht05": null,
+      "resultado_ht05": true,
       "cuota_ht_over15": 2.75,
       "prob_over15_ht_v2": 0.3219605833126131,
-      "resultado_over15_ht": null,
+      "resultado_over15_ht": false,
       "prob_combo_v2": null,
       "prob_combo_calibrada": 0.37499927166571345,
       "prob_o15_calibrada": 0.7920307197438732,
@@ -130773,19 +130821,17 @@
       "cuota_btts_alerta": null,
       "fecha_alerta": null,
       "aviso_cuota_btts": null,
-      "alza_previa_pct": 1.104972375690605,
-      "frenado_alza": false,
       "prob_btts": 0.5185920082758922,
       "prob_btts_calibrada": 0.5080440514861454,
       "cuota_btts": 1.83,
-      "resultado_btts": null,
+      "resultado_btts": true,
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
       "senal_o15_tier": "Fuerte",
       "sug_o15": "EVITAR",
       "motivo_o15": "ninguno_evitar_o15",
       "cuota_o15": 1.3,
-      "resultado_o15": null,
+      "resultado_o15": true,
       "movimiento_o15_pp": null,
       "alza_o15_pct": null,
       "senal_o25": "Evitar",
@@ -130793,7 +130839,7 @@
       "motivo_o25": "ninguno_evitar_o25",
       "motivos_o25_todos": null,
       "cuota_o25": 1.9,
-      "resultado_o25": null,
+      "resultado_o25": false,
       "movimiento_o25_pp": null,
       "alza_o25_pct": null,
       "senal_btts_o25": "—",
@@ -130801,16 +130847,16 @@
       "motivos_combo_todos": "combo_banda_alta",
       "btts_min_alto": null,
       "cuota_combo": 2.4,
-      "resultado_combo": null,
+      "resultado_combo": false,
       "senal_ht05_tier": "Evitar",
       "sug_ht05": "EVITAR",
       "motivo_ht05": "ninguno_evitar_ht05",
       "copa_liga": false,
       "cuota_ht_over05": 1.33,
-      "resultado_ht05": null,
+      "resultado_ht05": false,
       "cuota_ht_over15": 2.88,
       "prob_over15_ht_v2": 0.3055450041996334,
-      "resultado_over15_ht": null,
+      "resultado_over15_ht": false,
       "prob_combo_v2": null,
       "prob_combo_calibrada": 0.3883547241596824,
       "prob_o15_calibrada": 0.7454899864436265,
