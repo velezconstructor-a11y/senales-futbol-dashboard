@@ -534,7 +534,8 @@
 const TABS = [
   {id:"btts",  label:"Ambos Marcan"},
   {id:"vip",   label:"💎 Selección VIP"},
-  {id:"vipgol", label:"💎 VIP Over 2.5 + Combinada"},   // 20 nov 2026
+  {id:"vipgol", label:"💎 VIP Over 2.5"},   // 20 nov 2026 (5 dic 2026: la combinada pasa a su propia pestaña)
+  {id:"vipcombo", label:"💎 VIP Combinada"},   // 5 dic 2026 (pedido del usuario: separar Over 2.5 y combinada)
   {id:"comodin", label:"🃏 Comodín (fuera del VIP)"},   // 25 nov 2026: dias sin pick VIP
   {id:"rango", label:"🎯 En su rango"},
   {id:"btts_no", label:"🚫 Ambos NO marcan"},   // 26 nov 2026: en observacion, no se envia
@@ -1092,7 +1093,7 @@ function renderCminLista(picks, mercadoKey){
   // 29 nov 2026 (2a version): la lista está en el VIP → «💰 Cuota mínima»; aquí una línea que lleva allá (no se repite)
   const n = cminPicksDia(picks, [mercadoKey]).filter(x => x.pend).length;
   if(!n) return "";
-  const tab = mercadoKey === "btts" ? "vip" : "vipgol";
+  const tab = mercadoKey === "btts" ? "vip" : (mercadoKey === "combo" ? "vipcombo" : "vipgol");
   return `<div class="vip-aviso" style="font-size:13px;margin:0 0 18px;">💰 Hoy <b>${n}</b> ${n === 1 ? "partido" : "partidos"} de este mercado ${n === 1 ? "es rentable" : "son rentables"} si tu casa paga un poco más que Footy. Están en <a href="#" onclick="cambiarSubVip('${tab}','cmin');switchTab('${tab}');window.scrollTo(0,0);return false;" style="color:var(--amber);">💎 VIP → «💰 Cuota mínima»</a>, con la cuota desde la que conviene entrarle.</div>`;
 }
 function ccRangoTxt(mk, t, cuota, p){
@@ -1446,14 +1447,20 @@ function cmHoyHtml(mercado, lista, precioDe, diaTxt){
   const L = (lista || []).filter(p => rDe(p) == null && cmUmbrales(cmFila(mercado, gDe(p))) && cmFila(mercado, gDe(p)).estado === "tg");
   if(!L.length) return "";
   let hayViejo = false;
+  // 5 dic 2026: filas agrupadas por grupo, con una fila de cabecera (nombre, acierto y ROI)
+  L.sort((a, b) => String(gDe(a)).localeCompare(String(gDe(b))));
+  let gAct = null;
+  const ncol = casa ? 5 : 4;
   const filas = L.map(p => {
+    const gp = String(gDe(p));
+    const cabG = gp !== gAct ? (gAct = gp, `<tr><td colspan="${ncol}" style="white-space:normal;background:rgba(255,255,255,0.04);"><b>${vipEsc(cmFila(mercado, gDe(p)).nombre)}</b> ${confChip(confGrupo(mercado, gDe(p)))} ${grpCifras(mercado, gDe(p))}</td></tr>`) : "";
     const r = cmFila(mercado, gDe(p)), u = cmUmbrales(r);
     const cf = Number(precioDe(p)), cb = Number(p["cuota_casa_" + mercado]);
     const vF = cmVeredicto(r, cf), vB = (casa && cb > 1) ? cmVeredicto(r, cb) : null;
     const dec = vB || (casa ? {t: "❔ sin precio de " + casa.nombre, c: "var(--chalk-dim)"} : vF);
     const hv = (casa && cb > 1) ? cmEdadH(p) : null, viejo = hv != null && hv > CM_PRECIO_VIEJO_H;
     if(viejo) hayViejo = true;
-    return `<tr><td class="vip-nom" style="white-space:normal;"><b>${vipEsc(p.local)} vs ${vipEsc(p.visitante)}</b><div class="vip-dim" style="font-size:11px;">${vipEsc(r.nombre)} · ${cmBaseTxt(u)}</div></td>
+    return cabG + `<tr><td class="vip-nom" style="white-space:normal;"><b>${vipEsc(p.local)} vs ${vipEsc(p.visitante)}</b><div class="vip-dim" style="font-size:11px;">${vipEsc(r.nombre)} · ${cmBaseTxt(u)}</div></td>
       <td class="num"><b style="color:var(--amber);">${u.min.toFixed(2)}</b></td>
       <td class="num">${cf > 1 ? cf.toFixed(2) : "—"}${vF ? " " + vF.ico : ""}</td>
       ${casa ? `<td class="num">${cb > 1 ? `<b>${cb.toFixed(2)}</b>${viejo ? ` <span title="${vipEsc("Precio buscado " + cmEdadTxt(hv) + ": confírmalo en " + casa.nombre + " antes de apostar")}">⚠️</span>` : ""}` : '<span class="vip-dim">—</span>'}</td>` : ""}
@@ -1543,7 +1550,8 @@ function confGrupo(mercado, g){      // grupo del VIP: lo enviado en vivo; si no
   if(!G) return {n: 0, roi: null, cons: -999, tier: 4};
   // grupos que se envían: lo que lleva la señal desde que funciona en el sistema (G.total). Grupos que NO se envían (observación):
   // solo lo jugado desde que están en observación, porque su historial se armó mirando el pasado y sale inflado
-  const envia = mercado === "btts" ? !!G.al_telegram : (mercado === "o25" && typeof vipEstadoO25 === "function" && vipEstadoO25(g) === "tg");
+  const envia = mercado === "btts" ? !!G.al_telegram : ((mercado === "o25" && typeof vipEstadoO25 === "function" && vipEstadoO25(g) === "tg")
+    || (mercado === "combo" && ((((D.vip_goles || {}).politica || {}).combo_grupos_telegram) || []).includes(Number(g))));      // 5 dic 2026
   const e = (envia && G.total && G.total.n) ? G.total : (G.en_vivo || {});
   if(e.n) return confCalc(e.n, e.roi, e.acierto, e.cuota_media, e.se);
   const o = ((D.observacion_vip || {}).grupos || []).find(x => x.mercado === mercado && String(x.grupo) === g), pr = o && o.prueba;
@@ -1561,6 +1569,20 @@ function confPick(p, m){      // la señal del partido: su grupo VIP si lo tiene
   const s = p["motivo_" + m];
   if(CONF_MK[m] && s && !/^ninguno|^candado_sin_cuota/.test(String(s))){ const c = confSenal(CONF_MK[m], s); if(c) return c; }
   return {n: 0, roi: null, cons: -999, tier: 4};
+}
+// 5 dic 2026 (pedido del usuario: «en el encabezado de la señal muestre su % de acierto y ROI»): cifras del grupo en su cabecera.
+// Lo real primero (enviado, o jugado en observación); y el histórico con las reglas de hoy, que dice que es histórico.
+function grpCifras(mercado, g){
+  const D = (typeof DATA !== "undefined" && DATA) || {};
+  if(g == null || g === "x") return "";
+  const G = mercado === "btts" ? (((D.vip_btts || {}).niveles || {}).grupos || {})[String(g)] : (((D.vip_goles || {})[mercado] || {}).grupos || {})[String(g)];
+  const f = (s, et) => (s && s.n) ? `<span style="font-size:12px;">${et} <b>${vipFmt(s.acierto, 1, false)}%</b> de acierto · ROI <b style="color:${vipCol(s.roi)};">${vipPct(s.roi)}</b> <span class="vip-dim">(${vipN(s.n)})</span></span>` : "";
+  const o = ((D.observacion_vip || {}).grupos || []).find(x => x.mercado === mercado && String(x.grupo) === String(g)), pr = o && o.prueba;
+  const partes = [];
+  if(G && G.en_vivo && G.en_vivo.n) partes.push(f(G.en_vivo, "📨 enviado:"));
+  else if(pr && pr.n) partes.push(f(pr, "🔬 en observación:"));
+  if(G && G.total && G.total.n) partes.push(f(G.total, "📊 histórico:"));
+  return partes.join('<span class="vip-dim"> · </span>');
 }
 function confChip(c){      // etiqueta corta de un grupo/señal en la cabecera de su lista (el detalle numérico está en Estadísticas)
   const t = CONF_TIERS[c ? c.tier : 4] || CONF_TIERS[4];
@@ -1654,8 +1676,20 @@ function vipCminVista(data, picks, mks, listaTg, mercadoTg, precioDe, diaTxt){
   return `<section><p class="section-title">💰 Cuota mínima · partidos de ${vipEsc(diaTxt)}</p>
     <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:0 0 12px;">Entra solo si <b>${vipEsc(nom)}</b> paga la cuota mínima del partido o más. Van de mayor a menor probabilidad. Cómo se calcula cada cuota y las cifras de cada señal: <a href="#" onclick="switchTab('stats');return false;" style="color:var(--chalk);text-decoration:underline;">Estadísticas</a>.</p>
     ${tabla || `<div class="vip-pick-vacio">Ningún partido de las señales que se envían ${vipEsc(diaTxt)} con cuota mínima calculada.</div>`}
-    ${otros.length ? `<p class="section-title obs-sub" style="margin-top:16px;">Otras señales estables · partidos de ${vipEsc(diaTxt)}</p>${otros.map(cminTarjeta).join("")}` : ""}
+    ${otros.length ? `<p class="section-title obs-sub" style="margin-top:16px;">Otras señales estables · partidos de ${vipEsc(diaTxt)}</p>${cminPorSenal(otros)}` : ""}
   </section>`;
+}
+// 5 dic 2026 (pedido del usuario): partidos de la cuota mínima agrupados por señal, con su acierto y ROI en la cabecera
+function cminPorSenal(L){
+  const grupos = [];
+  L.forEach(x => { const k = x.c.mk + "|" + x.c.senal; let g = grupos.find(z => z.k === k); if(!g){ g = {k, mk: x.c.mk, s: x.c.senal, L: []}; grupos.push(g); } g.L.push(x); });
+  return grupos.map((g, i) => {
+    const z = ((((typeof DATA !== "undefined" && DATA) || {}).senal_hist || {})[g.mk] || {})[g.s];
+    const cif = z && z[0] ? `<span style="font-size:12px;">📊 desde que funciona: <b>${vipFmt(z[1], 1, false)}%</b> de acierto · ROI <b style="color:${vipCol(z[2])};">${vipPct(z[2])}</b> <span class="vip-dim">(${vipN(z[0])})</span></span>` : "";
+    return `<div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:${i ? "18px" : "4px"} 0 8px;padding:6px 10px;border-left:3px solid var(--amber);background:rgba(255,255,255,0.03);border-radius:6px;">
+      <b style="font-size:14px;">${i + 1}. ${vipEsc(ccNombre(g.mk, g.s))}</b>${confChip(confSenal(g.mk, g.s))}<span class="vip-dim" style="font-size:12px;">${g.L.length} ${g.L.length === 1 ? "partido" : "partidos"}</span>${cif}</div>`
+      + g.L.map(cminTarjeta).join("");
+  }).join("");
 }
 function comparadorHtml(){
   const C = (typeof DATA !== "undefined" && DATA && DATA.comparador_cuotas) || null;
@@ -3373,7 +3407,7 @@ function vipNombresO25Tg(){
   return L.length > 1 ? L.slice(0, -1).join(", ") + " y " + L[L.length - 1] : (L[0] || "");
 }
 // 28 nov 2026: vista elegida en cada pestaña VIP ("vip" = lo que se envía, "obs" = en observación). Se conserva al refrescar.
-const VIP_SUB = {vip: "vip", vipgol: "vip"};
+const VIP_SUB = {vip: "vip", vipgol: "vip", vipcombo: "vip"};
 let PICKS_DIA = [];
 function cambiarSubVip(tab, sub){
   VIP_SUB[tab] = sub;
@@ -3384,8 +3418,8 @@ function cambiarSubVip(tab, sub){
 function vipSubBar(tab, txtVip, txtObs){
   const s = VIP_SUB[tab] || "vip";
   // 4 dic 2026: la vista «💰 Cuota mínima» vuelve (los partidos del día contra su mínima; las cifras van en Estadísticas)
-  const mksC = tab === "vip" ? ["btts"] : ["o25", "combo"];
-  const nC = cminSenalesDe(mksC).filter(x => !(x.z.estado && x.z.estado.activa === false)).length + (cmData() ? cmData().senales.filter(r => r.estado === "tg" && r.mercado === (tab === "vip" ? "btts" : "o25")).length : 0);
+  const mksC = tab === "vip" ? ["btts"] : (tab === "vipcombo" ? ["combo"] : ["o25"]);      // 5 dic 2026: combinada en su pestaña
+  const nC = cminSenalesDe(mksC).filter(x => !(x.z.estado && x.z.estado.activa === false)).length + ((cmData() && tab !== "vipcombo") ? cmData().senales.filter(r => r.estado === "tg" && r.mercado === (tab === "vip" ? "btts" : "o25")).length : 0);
   const btnC = nC ? `
     <button class="vip-subtab cmin ${s === "cmin" ? "activo" : ""}" role="tab" aria-selected="${s === "cmin"}" onclick="cambiarSubVip('${tab}','cmin')">💰 Cuota mínima<small>${cmPorJugar(tab) + cminPicksDia(PICKS_DIA, mksC).filter(x => x.pend).length} por jugar</small></button>` : "";
   // 29 nov 2026: tercera vista «💰 Cuota mínima» (señales estables cerca de cero: entrar si tu casa paga la cuota mínima)
@@ -4555,9 +4589,10 @@ function vipApagadosO25Html(G){
     <div class="vip-scroll rango-tabla"><table class="cmp-table"><thead><tr><th>Grupo</th><th class="num">Últimos ${vipN(R.dias || 60)} días<div class="vip-dim" style="font-size:10px;text-transform:none;">como si estuviera</div></th><th class="num">Lo que se envió<div class="vip-dim" style="font-size:10px;text-transform:none;">alertas reales</div></th><th class="num">Histórico<div class="vip-dim" style="font-size:10px;text-transform:none;">como si estuviera</div></th><th>Estado</th></tr></thead><tbody>${filas}</tbody></table></div>`;
 }
 
-function renderVipGoles(data, picks){
+function renderVipGoles(data, picks, modo){
+  modo = modo === "combo" ? "combo" : "o25";      // 5 dic 2026: Over 2.5 y combinada en pestañas separadas
   const G = data.vip_goles;
-  const titulo = '<p class="section-title">💎 VIP Over 2.5 + Combinada</p>';
+  const titulo = modo === "combo" ? '<p class="section-title">💎 VIP Combinada · ambos marcan + más de 2.5</p>' : '<p class="section-title">💎 VIP Over 2.5</p>';
   if(!G || G.error || G.vacio || !G.politica){
     return `<section>${titulo}<div class="empty">Todavía no hay datos del VIP Over 2.5 + Combinada${G && G.error ? " (" + vipEsc(G.error) + ")" : ""}. Sube los archivos nuevos y corre el workflow una vez.</div></section>`;
   }
@@ -4644,6 +4679,10 @@ function renderVipGoles(data, picks){
   ((((data || {}).observacion_vip) || {}).grupos || []).filter(x => x.mercado === "combo").forEach(x => { OBSGC[String(x.grupo)] = x; });
   const chipGrupoC = (g) => {
     const o = OBSGC[String(g)], pr = (o && o.prueba) || {};
+    if((pol.combo_grupos_telegram || []).includes(Number(g))){      // 5 dic 2026: 🦊 Foxtrot se envía
+      const au = (pol.combo_auto || {})[String(g)];
+      return `<span style="font-size:12px;color:var(--win);">📨 se envía al Telegram · en prueba a ½ unidad${au ? ` · se apaga solo si a los ${vipN(au.min_picks || 30)} picks desde el ${vipFechaCorta(au.desde)} pierde (lleva ${vipN(au.n || 0)}${au.n ? ", ROI " + vipPct(au.roi) : ""})${au.apagada ? " · ⛔ APAGADO" : ""}` : ""}</span>`;
+    }
     return comboObs ? `<span style="font-size:12px;color:var(--amber);">🔬 en observación desde el ${fechaObs} · no se envía · ${vipN(pr.n || 0)} de ${vipN(pol.observacion_meta || 60)} jugados</span>` : "";
   };
   const chipGrupo25 = (g) => {
@@ -4658,12 +4697,14 @@ function renderVipGoles(data, picks){
   const cabGrupo = (pos, nombre, n, G_, ambar, g, ya, esCombo) => {
     return `<div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:${pos === 1 ? "4px" : "18px"} 0 8px;padding:6px 10px;border-left:3px solid ${ambar ? "var(--amber)" : "var(--win)"};background:rgba(255,255,255,0.03);border-radius:6px;">
       <b style="font-size:14px;">${pos}. ${vipEsc(nombre)}</b><span class="vip-dim" style="font-size:12px;">${n} ${n === 1 ? "partido" : "partidos"}</span>
-      ${g != null ? confChip(confGrupo(esCombo ? "combo" : "o25", g)) : ""}${esCombo ? chipGrupoC(g) : (g != null ? (ya ? chipYa25(g) : chipGrupo25(g)) : "")}</div>`;
+      ${g != null ? confChip(confGrupo(esCombo ? "combo" : "o25", g)) : ""}${g != null ? grpCifras(esCombo ? "combo" : "o25", g) : ""}${esCombo ? chipGrupoC(g) : (g != null ? (ya ? chipYa25(g) : chipGrupo25(g)) : "")}</div>`;
   };
   const sel25 = picks.filter(p => p.vip_o25_grupo != null)
     .sort((a, b) => confCmp(confGrupo("o25", a.vip_o25_grupo), confGrupo("o25", b.vip_o25_grupo)) || (Number(a.vip_o25_grupo) - Number(b.vip_o25_grupo)) || String(a.fecha_partido || "").localeCompare(String(b.fecha_partido || "")));
+  const cTg = (p) => (pol.combo_grupos_telegram || []).includes(Number(p.vip_combo_grupo)) || p.alerta_combo != null;      // 5 dic 2026
   const selC = picks.filter(p => p.vip_combo_grupo != null)
-    .sort((a, b) => String(a.fecha_partido || "").localeCompare(String(b.fecha_partido || "")));
+    .sort((a, b) => (cTg(b) - cTg(a)) || confCmp(confGrupo("combo", a.vip_combo_grupo), confGrupo("combo", b.vip_combo_grupo))
+      || (Number(a.vip_combo_grupo) - Number(b.vip_combo_grupo)) || String(a.fecha_partido || "").localeCompare(String(b.fecha_partido || "")));
   const lista25De = (L, pos0, ya) => {
     let html = "", act = null, pos = pos0 || 0;
     for(const p of L){
@@ -4677,16 +4718,26 @@ function renderVipGoles(data, picks){
   const sel25EnvAntes = sel25.filter(p => estP(p) !== "tg" && p.alerta_o25 != null);      // salieron al Telegram antes del cambio
   const sel25Obs = sel25.filter(p => estP(p) === "obs" && p.alerta_o25 == null);
   const sel25Vip = sel25Tg.concat(sel25EnvAntes);
-  const listaC = selC.length ? cabGrupo(1, (GC["1"] || {}).nombre || "Combinada en prueba", selC.length, GC["1"], true, "1", false, true) + selC.map(tarjetaC).join("") : "";
+  // 5 dic 2026: la combinada tambien agrupada por señal (2 🦊 Foxtrot, 1 Corona/Apuesta TOP/Rescate, 3 💎 Diamante, 4 🔬 GF + ratio)
+  const listaCDe = (L) => {
+    let html = "", act = null, pos = 0;
+    for(const p of L){
+      const g = String(p.vip_combo_grupo);
+      if(g !== act){ act = g; pos += 1; html += cabGrupo(pos, (GC[g] || {}).nombre || ("Grupo " + g), L.filter(q => String(q.vip_combo_grupo) === g).length, GC[g], !cTg(p), g, false, true); }
+      html += tarjetaC(p);
+    }
+    return html;
+  };
+  const listaC = listaCDe(selC);
   const nivelesTxt25 = (L) => { const n1 = L.filter(p => p.vip_o25_nivel === "NIVEL_1").length, n2 = L.filter(p => p.vip_o25_nivel === "NIVEL_2").length; return [n1 ? `🟢 ${n1} a 1 unidad` : "", n2 ? `🟡 ${n2} a ½ unidad` : ""].filter(Boolean).join(", "); };
   const envia = (pol.envio || []);
   const partes = nivelesTxt25(sel25Vip);
   const nVip25 = sel25Vip.length;
   const hero = `<div class="market-hero"><p class="big">${nVip25}</p>
-    <div class="sub">${nVip25 === 1 ? "pick" : "picks"} en el VIP Over 2.5 · ${diaTxt}${partes ? ` (${partes})` : ""}${sel25EnvAntes.length ? ` · ${sel25EnvAntes.length} ya enviados antes del ${fechaObs} (su grupo ya no se envía)` : ""}${(sel25Obs.length + (comboObs ? selC.length : 0)) ? ` · 🔬 ${sel25Obs.length + (comboObs ? selC.length : 0)} más en observación (no se envían${comboObs && selC.length ? `; ${selC.length} de la combinada` : ""})` : ""} · Combinada: ${comboEnvia ? selC.length : "no se envía"}</div></div>`;
+    <div class="sub">${nVip25 === 1 ? "pick" : "picks"} en el VIP Over 2.5 · ${diaTxt}${partes ? ` (${partes})` : ""}${sel25EnvAntes.length ? ` · ${sel25EnvAntes.length} ya enviados antes del ${fechaObs} (su grupo ya no se envía)` : ""}${sel25Obs.length ? ` · 🔬 ${sel25Obs.length} más en observación (no se envían)` : ""}</div></div>`;
   const ENV25 = ((O.todo || {}).en_vivo) || {}, E25 = vipEnviadoO25Tg();
   const nomObs25 = (((data || {}).observacion_vip || {}).grupos || []).filter(x => x.mercado === "o25").map(x => x.nombre);
-  const notaVip25 = conVistas ? `<p class="vip-dim" style="font-size:12px;line-height:1.55;margin:0 0 12px;">📨 En Over 2.5 solo se envía <b>${vipEsc(vipNombresO25Tg() || "lo que tiene prueba")}</b>. 🔬 ${nomObs25.length ? vipEsc(nomObs25.join(", ")) : "Los demás grupos"} y la combinada están en <b>«Observación»</b> (no se envían). Las cifras están en <a href="#" onclick="switchTab('stats');return false;" style="color:var(--chalk);text-decoration:underline;">Estadísticas</a>.</p>` : "";
+  const notaVip25 = conVistas ? `<p class="vip-dim" style="font-size:12px;line-height:1.55;margin:0 0 12px;">📨 En Over 2.5 solo se envía <b>${vipEsc(vipNombresO25Tg() || "lo que tiene prueba")}</b>. 🔬 ${nomObs25.length ? vipEsc(nomObs25.join(", ")) : "Los demás grupos"} están en <b>«Observación»</b> (no se envían). La combinada tiene su propia pestaña. Las cifras están en <a href="#" onclick="switchTab('stats');return false;" style="color:var(--chalk);text-decoration:underline;">Estadísticas</a>.</p>` : "";
   const notaEnvio = `<p class="vip-dim" style="font-size:12px;line-height:1.55;margin:0 0 12px;">${envia.length
     ? `Al Telegram llega cada partido de esta lista en su propio mensaje «💎 VIP ${envia.map(e => e === "O25" ? "OVER 2.5" : "COMBINADA").join(" / ")}», una vez por mercado${pol.nivel_2_envia === false ? " (los 🟡 no se envían)" : ""}.${pol.tope_partido ? " <b>Tope por partido (desde el 23 nov):</b> si el partido ya va en el VIP de Ambos Marcan, el Over 2.5 va a ½ unidad; máximo 1.5 u por partido." : ""}${comboEnvia ? "" : " <b>La combinada ya no se envía (cambio del 23 nov; lo que ya salió sigue aquí)</b>: es el mismo partido que Ambos Marcan y pierde siempre que pierde el BTTS; sigue aquí en prueba, midiéndose."}`
     : "Ahora mismo estos picks NO se envían al Telegram (NOTIFY_VIP_GOLES está vacío)."}${pol.solo_vip ? " Las alertas viejas de Over 2.5 y de combinada por señal ya no llegan: estos mercados solo salen por aquí." : ""} La lista se recalcula cada hora hasta que se envía.</p>`;
@@ -4738,9 +4789,43 @@ function renderVipGoles(data, picks){
   const notaCombo = (comboEnvia || comboObs) ? "" : `<div class="vip-verdict" style="margin:0 0 12px;border-left-color:var(--loss);">
       <p>⛔ <b>Ninguna señal de la combinada llega al nivel.</b> ${nCo.n ? `Su histórico con las reglas de hoy da ${vipPct(nCo.roi)} en ${vipN(nCo.n)} picks (optimista)` : "Sin histórico todavía"}${evCo.n ? `, pero lo que salió al Telegram dio <b style="color:${vipCol(evCo.roi)};">${vipPct(evCo.roi)}</b> en ${vipN(evCo.n)} picks` : ""}${u30Co.n ? ` y sus últimos 30 días ${vipPct(u30Co.roi)}` : ""}. No se envía desde el 23 nov y tampoco se anota en observación; abajo se sigue midiendo.</p>
     </div>`;
-  const nObsGrupos25 = nomObs25.length + (comboObs ? Object.keys(OBSGC).length : 0);
-  const nObsPicks25 = sel25Obs.length + (comboObs ? selC.length : 0);
-  const subBar = conVistas ? vipSubBar("vipgol", `va al Telegram · ${nVip25} ${diaTxt}`, `${obsItems(data, ["o25", "combo"]).length} en observación · ${nObsPicks25} ${diaTxt}`) : "";
+  const nObsGrupos25 = nomObs25.length;
+  const nObsPicks25 = sel25Obs.length;
+  const subBar = conVistas ? vipSubBar("vipgol", `va al Telegram · ${nVip25} ${diaTxt}`, `${obsItems(data, ["o25"]).length} en observación · ${nObsPicks25} ${diaTxt}`) : "";
+  // ---- 5 dic 2026: PESTAÑA «💎 VIP Combinada» (misma estructura: VIP / Observación / Cuota mínima, agrupada por señal) ----
+  if(modo === "combo"){
+    const selCTg = selC.filter(cTg), selCObs = selC.filter(p => !cTg(p));
+    const subC = vipSubBar("vipcombo", `va al Telegram · ${selCTg.length} ${diaTxt}`, `${obsItems(data, ["combo"]).length} en observación · ${selCObs.length} ${diaTxt}`);
+    const gruposTg = Object.keys(GC).filter(g => (pol.combo_grupos_telegram || []).includes(Number(g)));
+    const gruposObs = Object.keys(GC).filter(g => !(pol.combo_grupos_telegram || []).includes(Number(g)));
+    const filaGC = (g, obs) => filaRec(GC[g].nombre, "cuota estimada: probabilidad por cuotas y margen de la casa", GC[g], obs ? "no se envía" : "NIVEL_2", "", obs ? "obs" : "tg", obs ? obsCeldaC(g) : undefined);
+    const refsC = filaRec("Referencia: todo el VIP de Ambos Marcan → combinada", "sin elegir grupos", C.ref_vip_btts, "", "vip-tenue")
+      + filaRec("Mercado entero de la combinada", "todos los partidos, cuota estimada", C.mercado, "", "vip-tenue");
+    const notaC = `<div class="vip-verdict" style="margin:0 0 12px;border-left-color:var(--amber);">
+        <p>📨 Al Telegram solo sale <b>${vipEsc(gruposTg.map(g => GC[g].nombre).join(", ") || "ningún grupo")}</b>, a ½ unidad, con la <b>cuota mínima de cada partido</b> en el mensaje. 🔬 ${vipEsc(gruposObs.map(g => GC[g].nombre).join(", "))} están en «Observación» (no se envían).</p>
+        <p class="vip-dim" style="font-size:12px;">La cuota de la combinada la <b>estima</b> el sistema: probabilidad por cuotas (calibrada con el historial) y margen de la casa de ${Math.round(Number(pol.combo_margen || 0.93) * 100)}% medido con precios reales. Apuesta solo si tu casa paga la mínima o más.</p>
+      </div>`;
+    if(conVistas && VIP_SUB.vipcombo === "cmin"){
+      return subC + vipCminVista(data, picks, ["combo"], [], "combo", (p) => Number(p.cuota_combo_est), diaTxt);
+    }
+    if(conVistas && VIP_SUB.vipcombo === "obs"){
+      const partidosC = `<p class="section-title obs-sub" style="margin-top:4px;">🎁 Combinada · grupos en observación</p>
+        <div class="market-hero"><p class="big">${selCObs.length}</p><div class="sub">${selCObs.length === 1 ? "pick" : "picks"} de grupos en observación · ${diaTxt}</div></div>
+        <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:0 0 12px;">Son partidos que <b>habrían salido</b> si estos grupos se enviaran. Se anotan con la cuota estimada de ese momento; no llegan al Telegram.</p>
+        ${selCObs.length ? listaCDe(selCObs) : '<div class="vip-pick-vacio">Ningún partido de los grupos en observación para este día. Se anota cuando aparezca.</div>'}`;
+      return subC + renderObsUnificada(data, ["combo"], partidosC, picks, `<details class="lista-todos" style="margin-top:12px;"><summary>📊 Ver cómo le ha ido a cada grupo en observación (histórico)</summary><div class="vip-scroll rango-tabla"><table class="cmp-table">${cab(true)}<tbody>${gruposObs.map(g => filaGC(g, true)).join("")}</tbody></table></div></details>`);
+    }
+    return subC + `
+      <section>${titulo}
+        <div class="market-hero"><p class="big">${selCTg.length}</p><div class="sub">${selCTg.length === 1 ? "pick" : "picks"} de la combinada que salen al Telegram · ${diaTxt}${selCObs.length ? ` · 🔬 ${selCObs.length} más en observación` : ""}</div></div>
+        ${notaC}${confNota()}
+        ${selCTg.length ? listaCDe(selCTg) : `<div class="vip-pick-vacio">Ningún partido de la combinada que se envía para este día. <b>No enviar nada es una decisión válida.</b>${selCObs.length ? ` Hay ${selCObs.length} en la vista «Observación».` : ""}</div>`}
+      </section>
+      <details class="bloque-analisis"><summary>📚 Análisis de la combinada · cómo le ha ido a cada grupo</summary>
+      <section><p class="section-title">📊 Cómo le ha ido a cada grupo · combinada</p><div class="vip-scroll rango-tabla"><table class="cmp-table">${cab(false)}<tbody>${gruposTg.concat(gruposObs).map(g => filaGC(g, false)).join("")}${refsC}</tbody></table></div></section>
+      <p class="vip-dim" style="font-size:12px;margin:8px 0;">Mes a mes · ${gruposTg.concat(gruposObs).map(g => `${vipEsc(GC[g].nombre)}: ${mesesTxt(GC[g])}`).join("<br>")}</p>
+      </details>`;
+  }
   // combinada en observación: sus partidos del día y lo que se anota (no se envía)
   const evCoO = ((GC["1"] || {}).en_vivo) || {};
   const seccionComboObs = comboObs ? `<section><p class="section-title">🎁 Combinada en observación · no se envía</p>
@@ -4752,7 +4837,7 @@ function renderVipGoles(data, picks){
       ${selC.length ? listaC : '<div class="vip-pick-vacio">Ningún partido de la combinada para este día. Se anota cuando aparezca.</div>'}
     </section>` : "";
   if(conVistas && VIP_SUB.vipgol === "cmin"){
-    return subBar + vipCminVista(data, picks, ["o25", "combo"], sel25Tg, "o25", (p) => Number(p.cuota_o25_vip), diaTxt);
+    return subBar + vipCminVista(data, picks, ["o25"], sel25Tg, "o25", (p) => Number(p.cuota_o25_vip), diaTxt);
   }
   if(conVistas && VIP_SUB.vipgol === "obs"){
     // 29 nov 2026: Observación en un solo bloque (ver renderObsUnificada)
@@ -4760,22 +4845,19 @@ function renderVipGoles(data, picks){
       <div class="market-hero"><p class="big">${sel25Obs.length}</p><div class="sub">${sel25Obs.length === 1 ? "pick" : "picks"} de grupos en observación · ${diaTxt}${nivelesTxt25(sel25Obs) ? ` (${nivelesTxt25(sel25Obs)})` : ""}${(() => { const nf = sel25Obs.filter(q => ["1","2","4"].includes(String(q.vip_o25_grupo)) && q.frenado_alza === true && q.resultado_o25 == null).length; return nf ? ` · ✋ ${nf} con la cuota subiendo (no se ${nf === 1 ? "anota" : "anotan"} mientras siga así)` : ""; })()}</div></div>
       <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:0 0 12px;">Son partidos que <b>habrían salido</b> si estos grupos se enviaran. Se anotan con la cuota de ese momento y cuentan para la prueba de arriba; no llegan al Telegram.</p>
       ${sel25Obs.length ? lista25De(sel25Obs) : '<div class="vip-pick-vacio">Ningún partido de los grupos en observación para este día. Se anota cuando aparezca.</div>'}
-      ${comboObs ? `<p class="section-title obs-sub" style="margin-top:18px;">🎁 Combinada · grupo en observación</p>${selC.length ? listaC : '<div class="vip-pick-vacio">Ningún partido de la combinada para este día. Se anota cuando aparezca.</div>'}` : ""}`;
-    return subBar + renderObsUnificada(data, ["o25", "combo"], partidosGoles, picks, `<details class="lista-todos" style="margin-top:12px;"><summary>📊 Ver cómo le ha ido a cada grupo en observación (histórico)</summary><div class="vip-scroll rango-tabla"><table class="cmp-table">${cab(true)}<tbody>${filas25Obs}${comboObs ? filasCObs : ""}</tbody></table></div></details>`);
+      `;
+    return subBar + renderObsUnificada(data, ["o25"], partidosGoles, picks, `<details class="lista-todos" style="margin-top:12px;"><summary>📊 Ver cómo le ha ido a cada grupo en observación (histórico)</summary><div class="vip-scroll rango-tabla"><table class="cmp-table">${cab(true)}<tbody>${filas25Obs}</tbody></table></div></details>`);
   }
   return subBar + `
     <section>${titulo}${hero}${notaVip25}${notaEnvio}${confNota()}
       <p class="section-title" style="margin-top:6px;">⚽ Over 2.5 · ${diaTxt}</p>
       ${sel25Tg.length ? lista25De(sel25Tg) : `<div class="vip-pick-vacio">Ningún partido de lo que se envía para este día. <b>No enviar nada es una decisión válida.</b>${sel25Obs.length ? ` Hay ${sel25Obs.length} en la vista «Observación».` : ""}</div>`}
       ${sel25EnvAntes.length ? `<p class="section-title" style="margin-top:22px;">📨 Ya enviados antes del ${fechaObs} · su grupo ya no se envía · ${diaTxt}</p><p class="vip-dim" style="font-size:12px;line-height:1.55;margin:0 0 8px;">Estos partidos salieron al Telegram antes del cambio y siguen contando en lo enviado; los grupos de los que salieron ya no se envían.</p>${lista25De(sel25EnvAntes, 0, true)}` : ""}
-      ${comboObs && !comboEnvia ? `<p class="vip-dim" style="font-size:12px;line-height:1.55;margin:22px 0 0;">🎁 <b>Combinada:</b> no se envía; está en la vista <b>«Observación»</b> (${selC.length} ${selC.length === 1 ? "partido" : "partidos"} ${diaTxt}).</p>` : `<p class="section-title" style="margin-top:22px;">🎁 Combinada (ambos marcan + más de 2.5) · ${diaTxt}${comboEnvia ? "" : " · no llega al nivel, no se envía"}</p>
-      ${notaCombo}
-      ${selC.length ? (comboEnvia ? listaC : `<details class="vip-det"><summary>Ver los ${selC.length} ${selC.length === 1 ? "partido" : "partidos"} de la combinada para ${diaTxt} (en prueba, no se envían)</summary>${listaC}</details>`) : '<div class="vip-pick-vacio">Ningún partido entra a la combinada en prueba para este día.</div>'}`}
+      <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:22px 0 0;">🎁 <b>Combinada:</b> tiene su propia pestaña, <a href="#" onclick="switchTab('vipcombo');return false;" style="color:var(--chalk);">💎 VIP Combinada</a> (${selC.length} ${selC.length === 1 ? "partido" : "partidos"} ${diaTxt}).</p>
     </section>
     <details class="bloque-analisis"><summary>📚 Análisis del VIP de Over 2.5 · cómo le ha ido, apagados y por qué estos partidos</summary>
     <section><p class="section-title">📊 Cómo le ha ido a lo que se envía · Over 2.5</p><div class="vip-scroll rango-tabla"><table class="cmp-table">${cab(false)}<tbody>${filas25Vip}</tbody></table></div></section>
     ${vipApagadosO25Html(G) ? `<section><p class="section-title">⛔ Over 2.5 · apagados por tendencia perdedora</p>${vipApagadosO25Html(G)}</section>` : ""}
-    ${comboObs && !comboEnvia ? "" : `<section><p class="section-title">📊 Combinada · no llega al nivel</p><div class="vip-scroll rango-tabla"><table class="cmp-table">${cab(false)}<tbody>${filasC}</tbody></table></div></section>`}
     <section><p class="section-title">¿Por qué estos partidos? En palabras simples</p>${explica}</section>
     </details>`;
 }
@@ -4977,7 +5059,7 @@ function renderVip(data, picks){
         const n = lista.filter(q => String(q.vip_grupo) === g).length;
         const obsG = vipGruposTelegram() !== null && g !== "x" && !vipGrupoAlTelegram(g);
         html += `<div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:${pos === 1 ? "4px" : "18px"} 0 8px;padding:6px 10px;border-left:3px solid ${(obsG || g === "7" || g === "8" || vipEnPruebaDeGrupo(g)) ? "var(--amber)" : "var(--win)"};background:rgba(255,255,255,0.03);border-radius:6px;">
-          <b style="font-size:14px;">${pos}. ${vipEsc(nombre)}</b>${g === "x" ? "" : confChip(confGrupo("btts", g))}<span class="vip-dim" style="font-size:12px;">${n} ${n === 1 ? "partido" : "partidos"}</span>
+          <b style="font-size:14px;">${pos}. ${vipEsc(nombre)}</b>${g === "x" ? "" : confChip(confGrupo("btts", g))}<span class="vip-dim" style="font-size:12px;">${n} ${n === 1 ? "partido" : "partidos"}</span>${grpCifras("btts", g)}
           ${ya ? chipYa(g) : obsChip(g)}${(vipEnPruebaDeGrupo(g) || {}).auto && !obsG ? `<span style="font-size:12px;color:var(--amber);">🧪${vipEnPruebaAutoTxt(vipEnPruebaDeGrupo(g)).replace(/^ · /, " ")}</span>` : ""}</div>`;
       }
       html += tarjetaVip(p);
@@ -6170,7 +6252,8 @@ function render(data){
 
   const panels = {
     vip: renderVip(data, picks),      // 26 nov 2026: tablero arriba (28 nov: dentro de la vista «VIP»; la barra de vistas va primero)
-    vipgol: renderVipGoles(data, picks),
+    vipgol: renderVipGoles(data, picks, "o25"),
+    vipcombo: renderVipGoles(data, picks, "combo"),      // 5 dic 2026
     comodin: renderComodin(data, diaElegido.fecha),
     rango: renderEnRango(data),
     btts_no: renderNoBttsTab(data, picks),      // 26 nov 2026
