@@ -1969,7 +1969,7 @@ function formulaConteoTxt(p){
   return `<div class="tarj-formula">🧮 Fórmula VIP+: cumple <b>${n} de 9</b>${fallas ? ` · le falla: ${vipEsc(fallas)}` : ""}${rec}</div>`;
 }
 function notasTarjeta(p, mercadoKey, jugar, clase, prefijo){
-  const linea1 = `${prefijo || ""}${p.liga || ""} · ${diaBadge(p)}${ccChip(p, mercadoKey, jugar)}${mercadoKey === 'btts' ? vipNotaBtts(p) : ''}${confirmacionCuotaBadge(p, mercadoKey)}${notaLigaConfianza(p)}`;
+  const linea1 = `${prefijo || ""}${p.liga || ""} · ${diaBadge(p)}${mercadoKey === 'btts' && p.america ? ' · <a href="#" onclick="switchTab(\'america\');return false;" style="color:var(--amber);" title="Partido de América: también sale en la pestaña 🌎 América">🌎 América</a>' : ''}${ccChip(p, mercadoKey, jugar)}${mercadoKey === 'btts' ? vipNotaBtts(p) : ''}${confirmacionCuotaBadge(p, mercadoKey)}${notaLigaConfianza(p)}`;
   const det = (`${respaldoBadge(p)}${mercadoKey === 'ht05' ? notaOver15Ht(p) : ''}${mercadoKey === 'btts' ? notaRescateBtts(p) : ''}${mercadoKey === 'o25' ? notaRescateO25(p) : ''}${mercadoKey === 'o15' ? notaRescateO15(p) : ''}${mercadoKey === 'ht05' ? notaRescateHt05(p) : ''}${mercadoKey === 'btts' ? notaBttsMinAlto(p) : ''}`).replace(/^\s*·\s*/, "");
   const extra = badgesExtra(p);
   return `<div class="${clase || "conf-liga"}">${linea1}</div>${senalPrincipalTxt(p, mercadoKey)}${mercadoKey === 'btts' ? formulaConteoTxt(p) : ''}${copaLigaTxt(p)}${cminLinea(p, mercadoKey)}${(det || extra) ? `<details class="tarj-det"><summary>ver detalle</summary><div class="${clase || "conf-liga"}">${det}</div>${extra}</details>` : ""}`;
@@ -3112,12 +3112,60 @@ function amCab(pos, nombre, extra, color){
   return `<div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:18px 0 8px;padding:6px 10px;border-left:3px solid ${color || "var(--amber)"};background:var(--pitch-900);border-radius:6px;">
     <b style="font-size:14px;">${pos ? pos + ". " : ""}${nombre}</b>${extra}</div>`;
 }
+// 9 dic 2026 (pedido del usuario: "En la pestaña de America deberian aparecer todos los partidos que correspondan a este
+// continente, con su señal, su % de acierto y su ROI"): TODOS los partidos de America del dia elegido, con cada señal de
+// Ambos Marcan (y en el detalle las de Combinada y Over 2.5) y su acierto y ROI: en todas las ligas (data.senal_hist) y
+// solo en America (data.america_senal_hist). Los partidos con señal de Ambos Marcan también salen en la pestaña Ambos Marcan.
+function amSenalCif(mk, t){
+  const D = (typeof DATA !== "undefined" && DATA) || {};
+  const z = ((D.senal_hist || {})[mk] || {})[t], a = ((D.america_senal_hist || {})[mk] || {})[t];
+  const f = (x, et) => (x && x[0]) ? `${et} <b>${vipFmt(x[1], 0, false)}%</b> · ROI <b style="color:${vipCol(x[2])};">${vipPct(x[2])}</b> <span class="vip-dim">(${vipN(x[0])})</span>` : `${et} <span class="vip-dim">sin partidos</span>`;
+  return {txt: `${f(a, "🌎 en América:")} <span class="vip-dim">·</span> ${f(z, "todas las ligas:")}`, roiAm: a && a[0] ? a[2] : null, nAm: a ? a[0] : 0, roi: z && z[0] ? z[2] : null};
+}
+function amTags(p, mkKey){
+  const cols = {btts: ["motivo_btts", "motivos_btts_todos"], combo: ["motivo_combo", "motivos_combo_todos"], o25: ["motivo_o25", "motivos_o25_todos"]}[mkKey];
+  const out = [];
+  cols.forEach(c => String(p[c] || "").split("|").forEach(t => { t = t.trim(); if(t && !/^ninguno|^candado_sin_cuota/.test(t) && !out.includes(t)) out.push(t); }));
+  return out;
+}
+function amTodosHtml(data, fechaSel, diaTxt){
+  const P = (data.picks_hoy || []).filter(p => p.america && String(p.fecha_partido || p.fecha).slice(0, 10) === fechaSel);
+  if(!P.length) return `<div class="vip-pick-vacio">No hay partidos de América cargados ${diaTxt}.</div>`;
+  const MKN = {btts: "BTTS", combo: "Combinada", o25: "Over 2.5"};
+  const principal = p => { const t = amTags(p, "btts"); return t.length ? amSenalCif("BTTS", p.motivo_btts && t.includes(p.motivo_btts) ? p.motivo_btts : t[0]) : null; };
+  const conS = P.filter(p => amTags(p, "btts").length), sinS = P.filter(p => !amTags(p, "btts").length);
+  const clave = p => { const c = principal(p); return c ? (c.roi != null ? c.roi : -999) : -9999; };
+  conS.sort((a, b) => clave(b) - clave(a));
+  const lineaSen = (mk, t, ppal) => { const c = amSenalCif(MKN[mk], t);
+    return `<div style="font-size:12px;line-height:1.5;margin-top:4px;">${ppal ? "🎯 " : "• "}<b${ppal ? "" : ' style="font-weight:600;"'}>${vipEsc(ccNombre(MKN[mk], t))}</b>${ppal ? ' <span class="vip-dim">(señal principal)</span>' : ""}<br><span style="padding-left:14px;display:inline-block;">${c.txt}</span></div>`; };
+  const tarjeta = p => {
+    const tb = amTags(p, "btts"), tc = amTags(p, "combo"), to = amTags(p, "o25");
+    const ppal = p.motivo_btts && tb.includes(p.motivo_btts) ? p.motivo_btts : tb[0];
+    const res = p.resultado_btts, cu = Number(p.cuota_btts_actual || p.cuota_btts);
+    const jugar = p.nivel_final === "JUGAR" || p.senal_btts_optimizada === "JUGAR";
+    const vip = p.vip_grupo != null && p.vip_grupo !== "x";
+    const otras = (tc.length || to.length) ? `<details class="vip-det" style="margin-top:6px;"><summary>Otras señales: ${tc.length ? `Combinada (${tc.length})` : ""}${tc.length && to.length ? " · " : ""}${to.length ? `Over 2.5 (${to.length})` : ""}</summary>${tc.map((t, i) => lineaSen("combo", t, false)).join("")}${to.map(t => lineaSen("o25", t, false)).join("")}</details>` : "";
+    return `<div class="conf-card"${tb.length ? "" : ' style="border-style:dashed;opacity:.85;"'}><div>
+      <div class="conf-teams">${vipEsc(p.local)} vs ${vipEsc(p.visitante)}</div>
+      <div class="conf-liga">${vipEsc(p.liga || "")} · ${diaBadge(p)}</div>
+      <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11px;">
+        <span class="vip-chip ${jugar ? "fuerte" : "gris"}">Ambos Marcan: ${jugar ? "JUGAR" : "EVITAR"}</span>${vip ? `<span class="vip-chip" style="border-color:var(--win);color:var(--win);">💎 VIP · ${vipEsc(((((data.vip_btts || {}).niveles || {}).grupos || {})[String(p.vip_grupo)] || {}).nombre || "grupo " + p.vip_grupo)}</span>` : ""}${p.alerta_btts ? '<span class="vip-chip fuerte">📨 enviado</span>' : ""}</div>
+      ${tb.length ? lineaSen("btts", ppal, true) + (tb.length > 1 ? `<details class="vip-det" style="margin-top:4px;"><summary>+${tb.length - 1} ${tb.length === 2 ? "señal más" : "señales más"} de Ambos Marcan</summary>${tb.filter(t => t !== ppal).map(t => lineaSen("btts", t, false)).join("")}</details>` : "")
+                  : `<div class="vip-dim" style="font-size:12px;margin-top:6px;">Sin señal de Ambos Marcan.</div>`}
+      ${otras}</div>
+      <div class="conf-tier"><div class="conf-tier-val">${res === true ? "✅" : (res === false ? "❌" : "⏳")}</div><div class="conf-cuota">BTTS ${isFinite(cu) && cu > 1 ? cu.toFixed(2) : "—"}</div></div>
+      <div class="conf-prob">${p.prob_btts_calibrada != null ? Math.round(p.prob_btts_calibrada * 100) + "%" : "—"}</div></div>`;
+  };
+  return `<p class="vip-dim" style="font-size:12px;line-height:1.55;margin:0 0 8px;">${vipN(P.length)} partidos de América ${diaTxt}: <b>${vipN(conS.length)}</b> con señal de Ambos Marcan (arriba, ordenados por el ROI de su señal principal) y ${vipN(sinS.length)} sin señal. Cada señal muestra lo que ha acertado desde que funciona en el sistema, <b>solo en partidos de América</b> y en todas las ligas, a la cuota de Footy. Los que salen «JUGAR» también aparecen en la pestaña <a href="#" onclick="switchTab('btts');return false;" style="color:var(--amber);">Ambos Marcan</a>, marcados con 🌎 América.</p>`
+    + conS.map(tarjeta).join("")
+    + (sinS.length ? `<details class="lista-todos" style="margin-top:8px;"><summary>Sin señal de Ambos Marcan (${vipN(sinS.length)})</summary>${sinS.map(tarjeta).join("")}</details>` : "");
+}
 function renderAmerica(data){
   const A = data.america_dia;
   const fechaSel = {hoy: data.hoy_referencia, manana: data.manana_referencia, pasado: data.pasado_manana_referencia}[DIA_SELECCIONADO] || data.hoy_referencia;
   const diaTxt = DIA_SELECCIONADO === "hoy" ? "hoy" : (DIA_SELECCIONADO === "manana" ? "mañana" : "pasado mañana");
   const AG = data.america_grupos || {};
-  const intro = `<p class="vip-dim" style="font-size:13px;line-height:1.55;margin:0 0 10px;">Solo ligas de América (EE. UU., México, Centroamérica y Sudamérica). Arriba, los dos picks del día para enviar; abajo, todo lo del VIP que cae en partidos de América, con su acierto, ROI y cuota mínima <b>medidos solo en América</b>.</p>`;
+  const intro = `<p class="vip-dim" style="font-size:13px;line-height:1.55;margin:0 0 10px;">Solo ligas de América (EE. UU., México, Centroamérica y Sudamérica). Arriba, los dos picks del día para enviar; después, todos los partidos de América con sus señales; abajo, todo lo del VIP que cae en partidos de América, con su acierto, ROI y cuota mínima <b>medidos solo en América</b>.</p>`;
   // ---------- 1. picks del dia
   let picksHtml = "";
   if(!A || A.error){
@@ -3207,6 +3255,7 @@ function renderAmerica(data){
   const tablaG = todasG.length ? `<details class="lista-todos" style="margin-top:12px;"><summary>📊 Cómo le va a cada grupo del VIP solo en América (${vipN(todasG.length)})</summary><div class="vip-scroll rango-tabla"><table class="cmp-table"><thead><tr><th>Grupo</th><th class="num">Partidos</th><th class="num">Acierto</th><th class="num">ROI</th><th class="num">Cuota mínima</th><th class="num">1ª / 2ª mitad</th></tr></thead><tbody>${todasG.map(x => filaG(...x)).join("")}</tbody></table></div><p class="vip-dim" style="font-size:12px;">Con las reglas de hoy aplicadas a todos los partidos de América ya jugados, a la cuota de Footy (combinada: cuota estimada). Cuota mínima = 1 ÷ acierto. Muestras chicas: muchos grupos tienen menos de 20 partidos en América.</p></details>` : "";
   const hist = (det, tit) => (det && det.length) ? `<details class="lista-todos" style="margin-top:8px;"><summary>📜 ${tit} · últimos ${vipN(det.length)} (sin ver el futuro)</summary><div class="vip-scroll"><table class="cmp-table"><thead><tr><th>Fecha</th><th>Partido</th><th class="num">Cuota</th><th class="num">Modelo</th><th>Resultado</th></tr></thead><tbody>${det.slice().reverse().map(d => `<tr><td>${vipFechaCorta(d.fecha)}</td><td style="white-space:normal;">${vipEsc(d.local)} vs ${vipEsc(d.visitante)}<div class="vip-dim" style="font-size:11px;">${vipEsc(d.liga || "")}</div></td><td class="num">${Number(d.cuota).toFixed(2)}</td><td class="num">${vipFmt(d.prob_modelo, 1, false)}%</td><td>${d.gano ? "✅" : "❌"}</td></tr>`).join("")}</tbody></table></div></details>` : "";
   return `<section><p class="section-title">🌎 América · picks del día · ${vipFechaCorta(fechaSel)}</p>${intro}${picksHtml}</section>
+    <section><p class="section-title">📋 Todos los partidos de América · ${diaTxt}</p>${amTodosHtml(data, fechaSel, diaTxt)}</section>
     <section><p class="section-title">💎 VIP en partidos de América · ${diaTxt}</p>${vipHtml}</section>
     <section>${tablaG}${A && !A.error ? hist(A.detalle, "🎯 Ambos Marcan del día") + hist(A.detalle_combo, "🎁 Combinada del día") : ""}
     <p class="vip-dim" style="font-size:12px;margin-top:10px;">No es garantía ni consejo financiero.</p></section>`;
