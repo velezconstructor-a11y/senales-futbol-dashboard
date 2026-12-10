@@ -2976,6 +2976,25 @@ function statsVipHtml(data){
     </tbody></table></div></section>`;
 }
 
+// 10 dic 2026 (aprobado por el usuario): la columna «Estabilidad» del mapa pasa a mostrar el récord de la señal
+// desde que se fijó su rango (data.en_rango.fijos), semana a semana, y la prueba automática de estabilidad.
+function fijoCelda(senal){
+  const FJ = ((DATA && DATA.en_rango) || {}).fijos || {}, f = ((FJ.BTTS || {})[senal]);
+  if(!f) return '<span class="vip-dim">sin rango fijo</span>';
+  const rg = `${Number(f.rango[0]).toFixed(2)}–${Number(f.rango[1]).toFixed(2)} desde el ${vipFechaCorta(f.desde)}`;
+  if(!f.n) return `<span class="vip-dim">sin partidos todavía</span><div class="vip-dim" style="font-size:11px;">${rg}</div>`;
+  const roi = f.n < 10 ? `<span class="vip-dim">${vipPct(f.roi)} (${vipN(f.n)})<br>poca muestra</span>` : `<b style="color:${vipCol(f.roi)};">${vipPct(f.roi)}</b> <span class="vip-dim">(${vipN(f.n)})</span>`;
+  const sem = f.semanas ? `${vipN(f.semanas_pos)} de ${vipN(f.semanas)} semanas +` : "";
+  return `${roi}<div class="vip-dim" style="font-size:11px;">${sem}${sem ? " · " : ""}${rg}</div>`;
+}
+function pruebaEstabTxt(corto){
+  const P = ((((DATA && DATA.en_rango) || {}).fijos) || {})._prueba_estabilidad || {};
+  if(!P.todas || !P.todas.n || !P.estables) return "";
+  const t = P.todas, e = P.estables;
+  const peor = e.n && e.roi < t.roi;
+  const frase = `elegir cada semana las «estables» (ROI positivo y las dos mitades positivas, con lo jugado antes) y medir la semana siguiente dio <b style="color:${vipCol(e.roi)};">${e.n ? vipPct(e.roi) : "—"}</b> (${vipN(e.n || 0)} partidos) contra <b style="color:${vipCol(t.roi)};">${vipPct(t.roi)}</b> (${vipN(t.n)}) de todas las señales en su rango, en las ${vipN(P.semanas)} semanas del ${vipFechaCorta(P.desde)} al ${vipFechaCorta(P.hasta)}`;
+  return corto ? `: ${frase}${peor ? " — la estabilidad pasada no ayudó" : ""}` : frase;
+}
 // 29 nov 2026: el mapa de señales de Ambos Marcan (estado, estabilidad, ROI y papel en el VIP), antes en la pestaña VIP.
 // Reemplaza a «✅ Señales activas y estables», «🏅 Señales con ROI positivo en dos grupos» y «🔍 ¿Y las señales activas?»,
 // que contaban lo mismo con otros cortes (las funciones siguen en el código, sin dibujarse).
@@ -3472,6 +3491,7 @@ function renderEnRango(data){
       <p class="vip-dim" style="font-size:13px;line-height:1.55;margin:0 0 8px;">Cada señal tiene un rango de cuota que <b>ya no se mueve</b>, y sus números cuentan solo los partidos desde que se fijó. Si el mejor rango que tenía el 1 oct, 15 oct o 1 nov coincide con el de hoy, se usa aquel y se mide desde esa fecha. Si no, se fijó el de hoy y empieza a medir el 6 dic. La lista de partidos de abajo usa estos rangos.</p>
       <p style="font-size:13px;margin:0 0 8px;">${vipN(cnt("candidata"))} ✅ candidata${cnt("candidata") === 1 ? "" : "s"} VIP · ${vipN(cnt("estable"))} 🟡 estable${cnt("estable") === 1 ? "" : "s"} · ${vipN(cnt("irregular"))} 🟠 irregular${cnt("irregular") === 1 ? "" : "es"} · ${vipN(cnt("no"))} ❌ pierden · ${vipN(cnt("midiendo"))} ⏳ midiendo (menos de 30 partidos)</p>
       ${resTxt ? `<p class="vip-dim" style="font-size:12px;margin:0 0 8px;">Todos los partidos en rango fijo, cada uno una vez: ${resTxt}</p>` : ""}
+      ${pruebaEstabTxt(false) ? `<p style="font-size:12px;line-height:1.55;margin:0 0 8px;border-left:3px solid var(--amber);padding-left:8px;">⚠️ <b>Ojo antes de elegir por «estable» o «candidata»</b> (prueba automática de Ambos Marcan, se recalcula en cada corrida): ${pruebaEstabTxt(false)}. Con 30–60 partidos por señal, el ROI de una señal tiene mucho de suerte y tiende a volver al promedio. Lo que sí se ve es que el conjunto de señales en su rango le gana al mercado; el punto que falta es el precio (buscar la mejor casa y respetar la cuota mínima).</p>` : ""}
       ${top.length ? `<div class="vip-scroll vip-corta"><table class="cmp-table">${cabF}<tbody>${top.map(filaF).join("")}</tbody></table></div>` : ""}
       ${med.length ? `<details class="lista-todos" style="margin-top:10px;"><summary>Ver las ${vipN(med.length)} que todavía están midiendo</summary><div class="vip-scroll vip-corta"><table class="cmp-table">${cabF}<tbody>${med.map(filaF).join("")}</tbody></table></div></details>` : ""}
       <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:8px 0 0;">✅ candidata VIP: 60+ partidos, ROI de +3% o más, ROI conservador (ROI menos su margen de error) positivo y las dos mitades en positivo. 🟡 estable: 30+ partidos, ROI positivo y las dos mitades en positivo. 🟠 irregular: gana en total pero una de las dos mitades perdió. Pasar al VIP sigue necesitando tu aprobación. No es garantía ni consejo financiero.</p>
@@ -4491,7 +4511,7 @@ function vipMapaHtml(V){
       <td class="num">${vipFmt(r.acierto, 1, false)}%</td>
       <td class="num">${vipFmt(r.cuota_media, 2, false)}</td>
       <td class="num">${r.n < 10 ? `<span class="vip-dim">${vipPct(r.roi)}<br>poca muestra</span>` : pc(r.roi)}</td>
-      <td class="num">${r.frac_pos != null ? vipFmt(r.frac_pos, 0, false) + "% del tiempo" : "—"}<div class="vip-dim" style="font-size:11px;">${r.semanas ? `${r.semanas_pos} de ${r.semanas} semanas +` : ""}</div></td>
+      <td class="num">${fijoCelda(r.senal)}</td>
       <td class="num">${pc(r.mitad1)} → ${pc(r.mitad2)}<div class="vip-dim" style="font-size:11px;">30 días: ${r.n30 ? `${vipPct(r.roi30)} (${vipN(r.n30)})` : "—"}</div></td>
       <td class="num">${rango(r)}</td>
       <td style="min-width:170px;white-space:normal;">${ver(r)}</td></tr>`).join("");
@@ -4503,8 +4523,8 @@ function vipMapaHtml(V){
       <p><b>Hoy:</b> ${enc} encendidas (${cnt("nucleo")} forman el núcleo que se envía${cnt("observacion") ? `, ${cnt("observacion")} en observación` : ""}${cnt("no_llega") ? `, ${cnt("no_llega")} sin llegar al nivel` : ""}${cnt("apagado_vip") ? `, ${cnt("apagado_vip")} de un grupo apagado` : ""}, ${cnt("estable")} estables fuera del VIP, ${cnt("vigilar")} a vigilar) · ${cnt("apagada_tendencia")} apagadas por tendencia (vuelven solas si se recuperan) · ${cnt("en_prueba") + cnt("candidata")} en prueba${cnt("candidata") ? ` (<b>${cnt("candidata")} lista${cnt("candidata") > 1 ? "s" : ""} para subir</b>)` : ""}. Una en prueba sube a la Segunda línea con ${meta} apuestas nuevas (que no sean ya VIP), ROI de +3% o más y las dos mitades positivas.</p>
       <p><b>¿Una señal top nueva?</b> En la revisión del 12 nov se probaron 16.880 reglas con las estadísticas de los equipos, elegidas con julio-septiembre: en octubre-noviembre las 40 mejores dieron una mediana de −4.2% y solo 10 siguieron ganando. Tampoco funcionó el desajuste entre mercados ni el modelo de valor, salvo lo que ya hace Valor detectado. Ninguna pasa la prueba; las candidatas se siguen midiendo en vivo aquí abajo.</p>
     </div>
-    <div class="vip-scroll"><table class="cmp-table"><thead><tr><th>Señal</th><th>Estado</th><th>Papel en el VIP</th><th class="num">Apuestas</th><th class="num">Acierto</th><th class="num">Cuota media</th><th class="num">ROI</th><th class="num">Estabilidad</th><th class="num">Tendencia<div class="vip-dim" style="font-size:10px;text-transform:none;">1ª → 2ª mitad</div></th><th class="num">Rango de cuota</th><th>Veredicto</th></tr></thead><tbody>${filas}</tbody></table></div>
-    <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:10px 0 0;">«Estabilidad» = % del tiempo en que su ROI acumulado estuvo por encima de 0 (la regla del motor pide 60%) y semanas positivas. «Tendencia» = ROI de la primera y la segunda mitad de su historia y de los últimos 30 días. «Rango de cuota» = el de mayor confianza; «✅ real» si se distingue del azar, «🎲 azar» si no (ver la sección de la frase «✓ cuota de hoy en el rango»). «Núcleo del VIP» = su grupo se envía al Telegram (desde el ${vipFechaCorta(vipObsDesde())} solo ${vipEsc(vipNombresNucleo())}); «En observación» = su grupo se mide pero no se envía. Para las en prueba, «nuevos» = sus partidos con cuota 1.40–2.20 que el VIP de hoy no enviaría (desde el 28 nov, lo que está en observación cuenta como nuevo). Desde el 27 nov, un partido que salió por un grupo que hoy está apagado cuenta como nuevo: si la señal entrara, volvería a salir por ella.</p>`;
+    <div class="vip-scroll"><table class="cmp-table"><thead><tr><th>Señal</th><th>Estado</th><th>Papel en el VIP</th><th class="num">Apuestas</th><th class="num">Acierto</th><th class="num">Cuota media</th><th class="num">ROI</th><th class="num">Desde que se fijó su rango<div class="vip-dim" style="font-size:10px;text-transform:none;">ROI (partidos) · semanas +</div></th><th class="num">Tendencia<div class="vip-dim" style="font-size:10px;text-transform:none;">1ª → 2ª mitad</div></th><th class="num">Rango de cuota</th><th>Veredicto</th></tr></thead><tbody>${filas}</tbody></table></div>
+    <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:10px 0 0;">«Desde que se fijó su rango» = lo que la señal lleva SOLO en su rango fijo y SOLO desde la fecha en que se fijó (el rango se eligió con partidos anteriores: es la medida honesta), con las semanas en que ganó, una por una. Hasta el 10 dic esta columna mostraba el «% del tiempo con ROI acumulado positivo», que se queda pegado en 100% aunque la señal venga perdiendo y no anticipa nada${pruebaEstabTxt(true)}. «Tendencia» = ROI de la primera y la segunda mitad de su historia y de los últimos 30 días. «Rango de cuota» = el de mayor confianza; «✅ real» si se distingue del azar, «🎲 azar» si no (ver la sección de la frase «✓ cuota de hoy en el rango»). «Núcleo del VIP» = su grupo se envía al Telegram (desde el ${vipFechaCorta(vipObsDesde())} solo ${vipEsc(vipNombresNucleo())}); «En observación» = su grupo se mide pero no se envía. Para las en prueba, «nuevos» = sus partidos con cuota 1.40–2.20 que el VIP de hoy no enviaría (desde el 28 nov, lo que está en observación cuenta como nuevo). Desde el 27 nov, un partido que salió por un grupo que hoy está apagado cuenta como nuevo: si la señal entrara, volvería a salir por ella.</p>`;
 }
 
 // 12 nov 2026 (pedido: "cuales señales de BTTS, encendidas y apagadas, son muy muy estables en el tiempo dentro de
