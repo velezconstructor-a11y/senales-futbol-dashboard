@@ -722,6 +722,8 @@ const ETIQUETAS_BTTS = {
     "franja1.8-1.9_elite": "💎 franja 1.8-1.9: +SOT≥10 (muestra chica)",
     "franja1.55-1.65_base": "🎯 franja 1.55-1.65: xGA máx≥1.8 + GF≥2.5",
     "franja1.65-1.80_base": "🎯 franja 1.65-1.80: SOT≥10 + fallo≤25%",
+    "franja_reforzada": "🎯 Franja reforzada · 1.65-1.80 · franja + Premium o índice BTTS top 20%",
+    "avg2h_idx20": "📈 AVG2H + índice · perfil AVG2H + índice BTTS top 20%",
     "perfil_defensa_floja": "🛡️ defensa floja: xGA≥1.5 + BTTS≥50% + SOT≥10 + GF≥3.0",
     "perfil_defensa_doble_floja": "🛡️ defensa doble floja: GC≥1.8 + xGA≥1.8 + SOT≥9 + GF≥2.5",
     "perfil_gc_xga_gf": "💎 GF≥3.0 + GC≥2.5 + xGA≥1.8",
@@ -5049,6 +5051,29 @@ function renderVipGoles(data, picks, modo){
     </details>`;
 }
 
+// 10 dic 2026 (aprobado por el usuario): marca «Ambos Marcan caro frente al Over 2.5» (data.filtro_o25 / p.btts_vs_o25).
+// Solo se MIDE: no cambia lo que se envía. Diferencia = prob. justa BTTS Sí − prob. justa Over 2.5 (sin margen de la casa).
+function filtroO25Txt(p){
+  const F = (DATA && DATA.filtro_o25) || {}, U = Number(F.umbral || 0.03), d = Number(p.btts_vs_o25);
+  if(p.btts_vs_o25 == null || !isFinite(d)) return "";
+  const pts = (d * 100).toFixed(1);
+  return d >= U - 1e-9
+    ? `<div style="font-size:11px;line-height:1.5;margin-top:5px;color:var(--amber);">⚠️ <b>Ambos Marcan caro frente al Over 2.5</b> (+${pts} pts): el mercado ve un partido de pocos goles. Marca en prueba: no cambia el envío.</div>`
+    : `<div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">✓ Ambos Marcan frente al Over 2.5: ${d >= 0 ? "+" : ""}${pts} pts (sin la marca)</div>`;
+}
+function filtroO25Resumen(){
+  const F = (DATA && DATA.filtro_o25) || {};
+  if(!F.desde || F.error) return "";
+  const r = x => (x && x.n) ? `${vipN(x.n)} picks · ${vipFmt(x.acierto, 1, false)}% · <b style="color:${vipCol(x.roi)};">${vipPct(x.roi)}</b> (${x.uds >= 0 ? "+" : ""}${Number(x.uds).toFixed(2)}u)` : "sin picks todavía";
+  const D = F.adelante || {}, R = F.referencia || {};
+  return `<details class="vip-det" style="margin:0 0 12px;"><summary>⚠️ Marca en prueba «Ambos Marcan caro frente al Over 2.5» (+${(Number(F.umbral) * 100).toFixed(0)} pts o más) · solo se mide</summary>
+    <div class="vip-dim" style="font-size:12px;line-height:1.6;margin-top:6px;">
+      Lo enviado al Telegram de Ambos Marcan, a 1 unidad y cuota de envío, separado por la marca. <b>No cambia lo que se envía.</b><br>
+      <b>Desde el ${vipFechaCorta(F.desde)} (la prueba que cuenta):</b> con la marca ${r(D.con)} · sin la marca ${r(D.sin)}<br>
+      Referencia 29 oct – ${vipFechaCorta(F.desde)}: con la marca ${r(R.con)} · sin la marca ${r(R.sin)}<br>
+      Ojo: en julio–octubre esta marca no separaba ganados de perdidos; por eso solo se mide hacia adelante. Si con ~60 picks nuevos los marcados siguen perdiendo y los demás no, se propone sacarlos del envío.
+    </div></details>`;
+}
 function renderVip(data, picks){
   const V = data.vip_btts;
   const titulo = '<p class="section-title">💎 Selección VIP · Ambos Marcan</p>';
@@ -5200,6 +5225,7 @@ function renderVip(data, picks){
         ${copaLigaTxt(p)}
         ${cmL}${(cmL && cmCasa()) ? "" : vipCasaTxt(p, "btts", precio, c === "SEGUNDA_LINEA" ? (EPg ? Number(EPg.cuota_min || (EPg.rango || [])[0]) : (vipSenalesSegunda(p).length ? Math.min(...vipSenalesSegunda(p).map(vipPisoSeg)) : Number(pol.segunda_cuota_min || 1.5))) : null)}
         ${movTxt}
+        ${filtroO25Txt(p)}
         ${aviso}
         ${(() => {      // 29 nov 2026 (página más corta): valor detectado, cuota de confianza y fórmula, plegados
           const det = (notaValorDetectado(p) ? `<div style="font-size:11px;line-height:1.5;margin-top:3px;">${notaValorDetectado(p).replace(/^<br>/, "")}</div>` : "") + vipChkHtml(p);
@@ -5257,7 +5283,8 @@ function renderVip(data, picks){
   const EN = vipEnviadoNucleo(), ETo = (((data || {}).enviado_total) || {}).todo || {}, E25 = vipEnviadoO25Tg();
   const OTROS = (EN && ETo.n) ? {n: ETo.n - EN.n - (E25 ? E25.n : 0), uds: (ETo.uds_1u || 0) - EN.uds - (E25 ? E25.uds : 0)} : null;
   const fechaObs = vipFechaCorta(vipObsDesde());
-  const notaNucleo = vipGruposTelegram() !== null ? `<p class="vip-dim" style="font-size:12px;line-height:1.55;margin:0 0 12px;">📨 Al Telegram solo llega: <b>${vipEsc(vipNombresNucleo())}</b> (Ambos Marcan, a 1 unidad)${vipNombresO25Tg() ? ` y en Over 2.5 <b>${vipEsc(vipNombresO25Tg())}</b>` : ""}. 🔬 Lo demás está en <b>«Observación»</b>: vuelve al Telegram con ${vipN(vipObsMeta())} picks jugados, ROI de ${vipPct(vipObsRoiMin())} o más y tu aprobación. Las cifras de cada grupo están en <a href="#" onclick="switchTab('stats');return false;" style="color:var(--chalk);text-decoration:underline;">Estadísticas</a>.</p>` : "";
+  const notaNucleo = vipGruposTelegram() !== null ? `<p class="vip-dim" style="font-size:12px;line-height:1.55;margin:0 0 12px;">📨 Al Telegram solo llega: <b>${vipEsc(vipNombresNucleo())}</b> (Ambos Marcan, a 1 unidad; 🔄 Rescate «GF + BTTS» a ½ unidad desde el 10 dic)${vipNombresO25Tg() ? ` y en Over 2.5 <b>${vipEsc(vipNombresO25Tg())}</b>` : ""}. 🔬 Lo demás está en <b>«Observación»</b>: vuelve al Telegram con ${vipN(vipObsMeta())} picks jugados, ROI de ${vipPct(vipObsRoiMin())} o más y tu aprobación. Las cifras de cada grupo están en <a href="#" onclick="switchTab('stats');return false;" style="color:var(--chalk);text-decoration:underline;">Estadísticas</a>.</p>` : "";
+  const notaFiltroO25 = filtroO25Resumen();      // 10 dic 2026
   const nGr = (l) => new Set(l.map(p => String(p.vip_grupo))).size;
   const nivelesTxt = (L) => { const n1 = L.filter(p => p.vip_nivel === "NIVEL_1").length, n2 = L.filter(p => p.vip_nivel === "NIVEL_2").length; return [n1 ? `🟢 ${n1} a 1 unidad` : "", n2 ? `🟡 ${n2} a ½ unidad` : ""].filter(Boolean).map(t => " · " + t).join(""); };
   const vacioTxt = selObs.length
@@ -5273,7 +5300,7 @@ function renderVip(data, picks){
     <div class="market-hero"><p class="big">${nVip}</p>
       <div class="sub">${nVip === 1 ? "pick" : "picks"} en la Selección VIP · ${diaTxt}${baseJugar ? ` (de ${baseJugar} JUGAR de BTTS)` : ""}${nivelesTxt(selVipVista)}${selEnvAntes.length ? ` · ${selEnvAntes.length} ya enviados antes del ${fechaObs} (su grupo ya no se envía)` : ""}${selObs.length ? ` · 🔬 ${selObs.length} más en observación (no se envían)` : ""}</div></div>
     <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:0 0 12px;">Esta lista se recalcula cada hora con la cuota y las reglas de ese momento: un partido puede entrar o salir <b>hasta que se envíe</b>. Lo que ya salió al Telegram se queda aquí, con su cuota de envío.</p>
-    ${notaNucleo}
+    ${notaNucleo}${notaFiltroO25}
     ${comparadorHtml()}
     ${notaSeguimiento}
     ${confNota()}
