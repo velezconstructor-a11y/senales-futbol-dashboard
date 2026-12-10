@@ -4757,6 +4757,10 @@ function vipApagadosO25Html(G){
       } else {
         est = '<b style="color:var(--win);">🟢 Encendido, vigilado</b>';
         sub = `lleva ${vipN(au.n || 0)} de ${vipN(au.min_picks || 30)} picks desde el ${vipFechaCorta(au.desde)}${au.n ? ` (${vipPct(au.roi)})` : ""}. Si al llegar a ${vipN(au.min_picks || 30)} queda en negativo, se apaga solo`;
+        // 10 dic 2026: subida automatica a 1 unidad (solo lo enviado)
+        const su = (((((typeof DATA !== "undefined" && DATA) || {}).vip_goles || {}).politica || {}).subida_auto || {}).o25 || {};
+        const s_ = su[String(k)];
+        if(s_) sub += s_.subido ? ` · 🟢 <b>subió sola a 1 unidad</b> (${vipN(s_.n)} enviados, ROI ${vipPct(s_.roi)})` : ` · sube sola a 1 unidad con ${vipN(s_.min_picks || 30)} enviados y ROI de +${Number(s_.roi_min || 5)}% o más (lleva ${vipN(s_.n || 0)} enviados${s_.n ? ", ROI " + vipPct(s_.roi) : ""})`;
       }
     } else {
       est = a.recuperado
@@ -4870,7 +4874,9 @@ function renderVipGoles(data, picks, modo){
     const o = OBSGC[String(g)], pr = (o && o.prueba) || {};
     if((pol.combo_grupos_telegram || []).includes(Number(g))){      // 5 dic 2026: 🦊 Foxtrot se envía
       const au = (pol.combo_auto || {})[String(g)];
-      return `<span style="font-size:12px;color:var(--win);">📨 se envía al Telegram · en prueba a ½ unidad${au ? ` · se apaga solo si a los ${vipN(au.min_picks || 30)} picks desde el ${vipFechaCorta(au.desde)} pierde (lleva ${vipN(au.n || 0)}${au.n ? ", ROI " + vipPct(au.roi) : ""})${au.apagada ? " · ⛔ APAGADO" : ""}` : ""}</span>`;
+      const su = ((pol.subida_auto || {}).combo || {})[String(g)];      // 10 dic 2026: subida automatica a 1 unidad
+      const suTxt = su ? (su.subido ? ` · 🟢 <b>subió sola a 1 unidad</b> (${vipN(su.n)} enviados, ROI ${vipPct(su.roi)})` : ` · sube sola a 1 unidad con ${vipN(su.min_picks || 30)} enviados y ROI de +${Number(su.roi_min || 5)}% o más (lleva ${vipN(su.n || 0)}${su.n ? ", ROI " + vipPct(su.roi) : ""})`) : "";
+      return `<span style="font-size:12px;color:var(--win);">📨 se envía al Telegram · ${su && su.subido ? "a 1 unidad" : "en prueba a ½ unidad"}${suTxt}${au ? ` · se apaga solo si a los ${vipN(au.min_picks || 30)} picks desde el ${vipFechaCorta(au.desde)} pierde (lleva ${vipN(au.n || 0)}${au.n ? ", ROI " + vipPct(au.roi) : ""})${au.apagada ? " · ⛔ APAGADO" : ""}` : ""}</span>`;
     }
     return comboObs ? `<span style="font-size:12px;color:var(--amber);">🔬 en observación desde el ${fechaObs} · no se envía · ${vipN(pr.n || 0)} de ${vipN(pol.observacion_meta || 60)} jugados</span>` : "";
   };
