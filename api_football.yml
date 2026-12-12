@@ -1,0 +1,59 @@
+# 12 dic 2026 (pedido del usuario): el MISMO sistema con datos de API-Football, en una pagina aparte (dashboard/api.html).
+# NO envia nada al Telegram (main_api.py lo bloquea) y NO toca el sistema de Footy: escribe solo en salidas_api/ y en
+# dashboard_data_api.json (junto al index.html de la pagina). Necesita el secreto APIFOOTBALL_KEY (Settings -> Secrets and variables -> Actions).
+name: API-Football (pagina aparte)
+on:
+  schedule:
+    - cron: "37 * * * *"      # cada hora, al minuto 37
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: api-football
+  cancel-in-progress: false
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests pandas numpy openpyxl python-dotenv scikit-learn
+      - name: Recuperar la cache de API-Football
+        uses: actions/cache/restore@v4
+        with:
+          path: cache_api
+          key: api-football-${{ github.run_id }}
+          restore-keys: api-football-
+      - name: Correr el sistema con API-Football (sin Telegram)
+        env:
+          APIFOOTBALL_KEY: ${{ secrets.APIFOOTBALL_KEY }}
+          OUTPUT_DIR: salidas_api
+          TIMEZONE: America/Bogota
+        run: python main_api.py
+      - name: Guardar la cache de API-Football
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: cache_api
+          key: api-football-${{ github.run_id }}
+      - name: Publicar en la pagina aparte
+        if: always()
+        run: |
+          # la pagina vive donde este el index.html del sistema (raiz, dashboard/, docs/...): el archivo va al lado
+          DEST=$(dirname "$(grep -l "dashboard_data.json" $(git ls-files | grep -E '(^|/)index\.html$') 2>/dev/null | head -1)")
+          if [ -z "$DEST" ] || [ "$DEST" = "." -a ! -f index.html ]; then DEST="."; fi
+          echo "La pagina esta en: $DEST"
+          if [ -f salidas_api/dashboard_data.json ]; then cp salidas_api/dashboard_data.json "$DEST/dashboard_data_api.json"; fi
+          if [ ! -f "$DEST/api.html" ]; then echo "::warning::Falta api.html junto a $DEST/index.html: subelo a esa misma carpeta"; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f salidas_api/historial_predicciones.csv salidas_api/*.json "$DEST/dashboard_data_api.json" || true
+          git commit -m "API-Football: actualizar pagina aparte" || exit 0
+          for i in 1 2 3 4 5; do
+            git pull --rebase -X theirs && git push && break
+            sleep 15
+          done
