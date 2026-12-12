@@ -508,6 +508,10 @@
   }
 .sen-prueba summary::-webkit-details-marker{display:none;}
 .sen-prueba[open] summary{color:var(--amber);}
+.fuente-bar{max-width:1100px;margin:6px auto 0;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--pitch-900);color:var(--chalk-dim);font-size:13px;text-align:center;}
+.fuente-bar a{color:var(--amber);font-weight:600;text-decoration:none;margin-left:6px;}
+.fuente-bar.api{border-color:var(--amber-dim);color:var(--chalk);}
+.fuente-bar b{color:var(--chalk);}
 </style>
 </head>
 <body>
@@ -518,6 +522,8 @@
   <p class="tagline">El Rey de Ambos Marcan</p>
   <p class="updated" id="updatedTxt"><span class="dot"></span>Cargando…</p>
 </header>
+
+<div class="fuente-bar">Datos: <b>FootyStats</b> <a href="./api.html">🧪 Ver el mismo sistema con API-Football →</a></div>
 
 <div class="hero-pick" id="heroPick"></div>
 
