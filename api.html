@@ -6571,8 +6571,12 @@ function render(data){
 }
 
 function cargarDatos(){
+  // 12 dic 2026: primero junto a la pagina; si la publicacion de la pagina todavia no lo trae (404), se lee directo
+  // del repositorio en GitHub (lo deja ahi el workflow «API-Football (pagina aparte)»).
   const url = "./dashboard_data_api.json?t=" + Date.now();
+  const urlRepo = "https://raw.githubusercontent.com/velezconstructor-a11y/senales-futbol/main/dashboard_data_api.json?t=" + Date.now();
   fetch(url, {cache:"no-store"})
+    .then(r => r.ok ? r : fetch(urlRepo, {cache:"no-store"}))
     .then(r => { if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(render)
     .catch(err => {
