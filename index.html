@@ -1949,7 +1949,22 @@ function senalPrincipalTxt(p, mercadoKey){
   if(!m || !m[0] || /^ninguno|^candado_sin_cuota/.test(String(m[0]))) return "";
   const mk = {btts: "BTTS", o25: "Over 2.5", o15: "Over 1.5", ht05: "HT05", combo: "Combinada"}[mercadoKey];
   const cu = mercadoKey === "ht05" ? p.cuota_ht_over05 : ccCuotaMercado(p, mk);
-  return `<div class="tarj-senal">Señal: <b>${vipEsc(nombreCortoSenal(m[1], m[0]))}</b></div>`;
+  return `<div class="tarj-senal">Señal: <b>${vipEsc(nombreCortoSenal(m[1], m[0]))}</b>${mercadoKey === "btts" ? confiabSenalHtml(m[0]) : ""}</div>`;
+}
+// 13 dic 2026 (pedido del usuario): ¿la señal de Ambos Marcan se sostiene desde que existe? Llega calculada en
+// dashboard_data.json -> "confiabilidad_btts" (backtest.confiabilidad_senales_btts). Solo informa: no cambia el envío.
+const CONFIAB_TXT = {A: ["✅", "se sostiene", "var(--win)"], B: ["⚠️", "dudosa", "#e0b040"], C: ["❌", "no se sostiene", "var(--loss)"],
+                     P: ["⏳", "pocos datos", "var(--muted, #888)"]};
+function confiabSenalHtml(tag){
+  const C = (DATA && DATA.confiabilidad_btts) || {};
+  const x = C[tag];
+  if(!x || !CONFIAB_TXT[x.c]) return "";
+  const [ic, txt, col] = CONFIAB_TXT[x.c];
+  const f = (v) => (v == null || !isFinite(v)) ? "—" : `${v > 0 ? "+" : ""}${Number(v).toFixed(1)}%`;
+  const tip = `Desde el ${x.desde}: ${x.n} partidos, ${x.acierto}% de acierto, ROI ${f(x.roi)} (1ª mitad ${f(x.r1)}, 2ª mitad ${f(x.r2)}; `
+    + `últimos 30 días ${x.n30 ? f(x.r30) + " en " + x.n30 : "sin partidos"}). A la cuota de referencia de cada partido.`;
+  return ` <span class="confiab" title="${vipEsc(tip)}" style="font-size:11px;white-space:nowrap;color:${col};margin-left:6px;">${ic} ${txt}`
+    + `${x.c !== "P" ? ` <span style="opacity:.8;">· ${f(x.roi)} en ${x.n}</span>` : ""}</span>`;
 }
 // 2 dic 2026 (pedido del usuario: "en el VIP se muestra con cuantas caracteristicas se cumple de las 9; para los que no entran
 // al VIP no seria bueno ver tambien eso?"). Una linea por partido de Ambos Marcan: cuantas de las 9 condiciones de la formula
@@ -2923,7 +2938,7 @@ function ccTablaHtml(data){
         <td style="font-size:12px;">${r.se_mantuvo ? "✓ sí · lleva etiqueta" : '<span class="vip-dim">✗ no</span>'}</td></tr>`;
     };
     const nCand = filas.filter(f => veredicto(mk, f.s, f.j, f.e).k === "si").length;
-    return `<details class="vip-det"><summary>${mk} · ${filas.length} señales con rango · prueba justa: ✅ ${cnt("ok")} aguantan · ⏳ ${cnt("poca")} con poca muestra · ❌ ${cnt("no")} no aguantan · ⭐ ${nCand} candidata${nCand === 1 ? "" : "s"} al VIP${sin ? ` · ${sin} sin ningún rango que gane` : ""}</summary>
+    return `<div class="vip-det vip-det-fijo"><p style="margin:14px 0 4px;font-weight:600;color:var(--chalk);">${mk} · ${filas.length} señales con rango · prueba justa: ✅ ${cnt("ok")} aguantan · ⏳ ${cnt("poca")} con poca muestra · ❌ ${cnt("no")} no aguantan · ⭐ ${nCand} candidata${nCand === 1 ? "" : "s"} al VIP${sin ? ` · ${sin} sin ningún rango que gane` : ""}</p>
       <p class="vip-dim" style="font-size:12px;margin:8px 0 6px;">Medido con la cuota de ${CC_PRECIO_TXT[mk] || mk}. Primero las que aguantan la prueba justa.</p>
       <div class="vip-scroll rango-tabla"><table class="cmp-table"><thead><tr>
         <th>Señal · rango de hoy</th>
@@ -2932,7 +2947,7 @@ function ccTablaHtml(data){
         <th>¿Merece el VIP?<div class="vip-dim" style="font-size:10px;text-transform:none;white-space:normal;">mira lo que agregaría: sus partidos que no están ya en el VIP</div></th>
         <th class="num">Para no perder<div class="vip-dim" style="font-size:10px;text-transform:none;white-space:normal;">acierto mínimo</div></th>
         <th class="num">Últimos 30 días</th><th class="num">Señal completa<div class="vip-dim" style="font-size:10px;text-transform:none;">todas las cuotas</div></th><th>¿Se mantuvo?</th>
-      </tr></thead><tbody>${filas.map(fila).join("")}</tbody></table></div></details>`;
+      </tr></thead><tbody>${filas.map(fila).join("")}</tbody></table></div></div>`;      // 13 dic 2026: fija, sin desplegable (pedido del usuario)
   }).join("");
   return `<section><p class="section-title">🎯 Cuota de mayor confianza por señal · atrás vs prueba justa</p>
     <div class="vip-verdict" style="margin:0 0 12px;font-size:13px;">
