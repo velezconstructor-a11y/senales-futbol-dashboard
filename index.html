@@ -601,6 +601,7 @@ function puntajeEstable(s){
 // se confia en la evidencia retrospectiva. Misma regla que
 // reglas_activas.es_estable() (la usa el bot de Telegram).
 let ESTADISTICAS_MOTIVOS = {};
+let MOTIVOS_MK = {};      // 13 dic 2026: {mercado: {señal: cifras}} (veredictoSenalHtml)
 const MIN_CASOS_ESTABLE = 25;
 function esEstable(motivo){
   const s = ESTADISTICAS_MOTIVOS[motivo];
@@ -1949,22 +1950,49 @@ function senalPrincipalTxt(p, mercadoKey){
   if(!m || !m[0] || /^ninguno|^candado_sin_cuota/.test(String(m[0]))) return "";
   const mk = {btts: "BTTS", o25: "Over 2.5", o15: "Over 1.5", ht05: "HT05", combo: "Combinada"}[mercadoKey];
   const cu = mercadoKey === "ht05" ? p.cuota_ht_over05 : ccCuotaMercado(p, mk);
-  return `<div class="tarj-senal">Señal: <b>${vipEsc(nombreCortoSenal(m[1], m[0]))}</b>${mercadoKey === "btts" ? confiabSenalHtml(m[0]) : ""}</div>`;
+  return `<div class="tarj-senal">Señal: <b>${vipEsc(nombreCortoSenal(m[1], m[0]))}</b>${veredictoSenalHtml(m[0], mercadoKey)}</div>`;
 }
-// 13 dic 2026 (pedido del usuario): ¿la señal de Ambos Marcan se sostiene desde que existe? Llega calculada en
-// dashboard_data.json -> "confiabilidad_btts" (backtest.confiabilidad_senales_btts). Solo informa: no cambia el envío.
-const CONFIAB_TXT = {A: ["✅", "se sostiene", "var(--win)"], B: ["⚠️", "dudosa", "#e0b040"], C: ["❌", "no se sostiene", "var(--loss)"],
-                     P: ["⏳", "pocos datos", "var(--muted, #888)"]};
-function confiabSenalHtml(tag){
-  const C = (DATA && DATA.confiabilidad_btts) || {};
-  const x = C[tag];
-  if(!x || !CONFIAB_TXT[x.c]) return "";
-  const [ic, txt, col] = CONFIAB_TXT[x.c];
-  const f = (v) => (v == null || !isFinite(v)) ? "—" : `${v > 0 ? "+" : ""}${Number(v).toFixed(1)}%`;
-  const tip = `Desde el ${x.desde}: ${x.n} partidos, ${x.acierto}% de acierto, ROI ${f(x.roi)} (1ª mitad ${f(x.r1)}, 2ª mitad ${f(x.r2)}; `
-    + `últimos 30 días ${x.n30 ? f(x.r30) + " en " + x.n30 : "sin partidos"}). A la cuota de referencia de cada partido.`;
-  return ` <span class="confiab" title="${vipEsc(tip)}" style="font-size:11px;white-space:nowrap;color:${col};margin-left:6px;">${ic} ${txt}`
-    + `${x.c !== "P" ? ` <span style="opacity:.8;">· ${f(x.roi)} en ${x.n}</span>` : ""}</span>`;
+// 13 dic 2026 (pedido del usuario: "esa informacion deberia ser clara en cada uno de los partidos para saber si la señal
+// gana o pierde"). UNA sola fuente para todos los mercados: las cifras de «Por qué se activó JUGAR» (backtest._motivo_stats,
+// auditadas contra un recalculo independiente del historial: mismas cifras en las 183 señales de los 5 mercados). Cada
+// señal se mide en TODOS los partidos donde apareció (enviada o no), a la cuota de referencia del partido, 1 unidad.
+//   ✅ gana        : 30+ partidos, ROI > 0, las dos mitades de su historia > 0 y los últimos 60 días ≥ 0 (si tiene 20+)
+//   🟡 gana, dudosa: ROI > 0 pero alguna mitad en negativo, o los últimos 60 días en negativo (20+ partidos), o por debajo
+//                    de −10% con menos de 20, o sin partidos en 60 días (su récord es viejo)
+//   ❌ pierde      : ROI ≤ 0 con 30+ partidos
+//   ⏳ pocos datos : menos de 30 partidos con resultado y cuota
+const VEREDICTO_MIN = 30;
+function veredictoSenal(st){
+  const n = nOf(st);
+  if(!st || !n) return {k: "sin"};
+  const roi = (st.profit_u ?? 0) / n * 100, ac = st.acierto_pct;
+  if(n < VEREDICTO_MIN) return {k: "poca", n, roi, ac};
+  if(roi <= 0) return {k: "pierde", n, roi, ac};
+  const m1 = st.roi_mitad1, m2 = st.roi_mitad2, nr = st.n_reciente || 0, rr = st.roi_reciente;
+  const malas = [];
+  if(m1 != null && m1 <= 0) malas.push(`1ª mitad ${m1.toFixed(0)}%`);
+  if(m2 != null && m2 <= 0) malas.push(`2ª mitad ${m2.toFixed(0)}%`);
+  if(nr >= 20 && rr != null && rr < 0) malas.push(`últimos 60 días ${rr.toFixed(0)}%`);
+  else if(nr > 0 && nr < 20 && rr != null && rr < -10) malas.push(`últimos 60 días ${rr.toFixed(0)}% en ${nr}`);
+  else if(!nr) malas.push("sin partidos en los últimos 60 días");
+  return {k: malas.length ? "dudosa" : "gana", n, roi, ac, malas};
+}
+function veredictoSenalHtml(motivo, mercadoKey){
+  const st = (MOTIVOS_MK[mercadoKey] || {})[motivo];
+  const v = veredictoSenal(st);
+  if(v.k === "sin") return ` <span class="veredicto" style="font-size:11px;color:var(--chalk-dim);margin-left:6px;">⏳ sin partidos jugados todavía</span>`;
+  const pct = (x) => `${x > 0 ? "+" : ""}${x.toFixed(1)}%`;
+  const T = {gana: ["✅ GANA", "var(--win)"], dudosa: ["🟡 GANA, PERO DUDOSA", "#e0b040"], pierde: ["❌ PIERDE", "var(--loss)"],
+             poca: ["⏳ POCOS DATOS", "var(--chalk-dim)"]}[v.k];
+  const m1 = st.roi_mitad1, m2 = st.roi_mitad2;
+  const tip = `Esta señal, en TODOS los partidos donde apareció (enviada o no), a la cuota de referencia y 1 unidad: `
+    + `${v.n} partidos, ${st.ganados} ganados (${v.ac != null ? v.ac.toFixed(1) : "—"}%), ${(st.profit_u ?? 0) >= 0 ? "+" : ""}${(st.profit_u ?? 0).toFixed(1)} u, ROI ${pct(v.roi)}.`
+    + (m1 != null && m2 != null ? ` 1ª mitad ${pct(m1)} · 2ª mitad ${pct(m2)}${st.mitad2_desde ? ` (desde ${st.mitad2_desde})` : ""}.` : "")
+    + ((st.n_reciente || 0) ? ` Últimos 60 días: ${pct(st.roi_reciente)} en ${st.n_reciente}.` : " Últimos 60 días: sin partidos.")
+    + (st.sin_cuota ? ` ${st.sin_cuota} jugados sin cuota no cuentan.` : "");
+  return ` <span class="veredicto" title="${vipEsc(tip)}" style="font-size:11px;color:${T[1]};margin-left:6px;white-space:nowrap;"><b>${T[0]}</b>`
+    + ` <span style="color:var(--chalk-dim);">· ${v.ac != null ? v.ac.toFixed(0) : "—"}% de acierto · ROI <span style="color:${v.roi > 0 ? "var(--win)" : "var(--loss)"};">${pct(v.roi)}</span> en ${v.n}`
+    + `${v.k === "dudosa" ? ` · ${vipEsc(v.malas.join(", "))}` : ""}</span></span>`;
 }
 // 2 dic 2026 (pedido del usuario: "en el VIP se muestra con cuantas caracteristicas se cumple de las 9; para los que no entran
 // al VIP no seria bueno ver tambien eso?"). Una linea por partido de Ambos Marcan: cuantas de las 9 condiciones de la formula
@@ -2177,6 +2205,7 @@ function renderMercado(picks, probKey, senalKey, tierKey, cuotaKey, resultadoDes
     </section>
     <section>
       <p class="section-title">Todos los partidos analizados — ${resultadoDeseado}</p>
+      <p class="vip-dim" style="font-size:12px;margin:0 0 8px;line-height:1.5;">Junto a cada señal: <b style="color:var(--win);">✅ gana</b> · <b style="color:#e0b040;">🟡 gana, pero dudosa</b> (una mitad de su historia o los últimos 60 días en negativo, o no sale hace 60 días) · <b style="color:var(--loss);">❌ pierde</b> · <b>⏳ pocos datos</b> (menos de ${VEREDICTO_MIN} partidos). Medido en todos los partidos donde apareció la señal, a la cuota de referencia y 1 unidad. Pasa el mouse para ver el detalle.</p>
       ${mercadoKey === "btts"      // 13 dic 2026 (pedido del usuario): en Ambos Marcan la lista va fija, sin desplegable
         ? `<p class="vip-dim" style="font-size:12px;margin:0 0 8px;">${picksOrdenados.length} partidos analizados (ordenados por ROI real de su señal)</p>${todosHtml}`
         : `<details class="lista-todos"><summary>Ver los ${picksOrdenados.length} partidos analizados (ordenados por ROI real de su señal)</summary>${todosHtml}</details>`}
@@ -6482,6 +6511,9 @@ function render(data){
   REGLAS_ACTIVAS_REAL = data.comparativo?.historico?.reglas_activas_actuales || {};
   const _h = data.comparativo?.historico || {};
   ESTADISTICAS_MOTIVOS = {...(_h.motivos || {}), ...(_h.motivos_o15 || {}), ...(_h.motivos_o25 || {}), ...(_h.motivos_combo || {}), ...(_h.motivos_ht05 || {})};
+  // 13 dic 2026: las mismas cifras, separadas por mercado (para el veredicto de cada tarjeta: una etiqueta puede repetirse
+  // en dos mercados y el diccionario de arriba se quedaria con la ultima)
+  MOTIVOS_MK = {btts: _h.motivos || {}, o15: _h.motivos_o15 || {}, o25: _h.motivos_o25 || {}, combo: _h.motivos_combo || {}, ht05: _h.motivos_ht05 || {}};
   const totalHist = data.comparativo.historico.total_partidos_evaluados;
   const picksTodas = data.picks_hoy || [];
 
