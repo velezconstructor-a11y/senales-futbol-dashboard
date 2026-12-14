@@ -2177,7 +2177,9 @@ function renderMercado(picks, probKey, senalKey, tierKey, cuotaKey, resultadoDes
     </section>
     <section>
       <p class="section-title">Todos los partidos analizados — ${resultadoDeseado}</p>
-      <details class="lista-todos"><summary>Ver los ${picksOrdenados.length} partidos analizados (ordenados por ROI real de su señal)</summary>${todosHtml}</details>
+      ${mercadoKey === "btts"      // 13 dic 2026 (pedido del usuario): en Ambos Marcan la lista va fija, sin desplegable
+        ? `<p class="vip-dim" style="font-size:12px;margin:0 0 8px;">${picksOrdenados.length} partidos analizados (ordenados por ROI real de su señal)</p>${todosHtml}`
+        : `<details class="lista-todos"><summary>Ver los ${picksOrdenados.length} partidos analizados (ordenados por ROI real de su señal)</summary>${todosHtml}</details>`}
     </section>`;
 }
 
@@ -2603,8 +2605,11 @@ function renderBars(dictHist, orden, etiquetas){
     const apagada = (nombre in REGLAS_ACTIVAS_REAL) && REGLAS_ACTIVAS_REAL[nombre] === false;
     const textoLabel = (etiquetas[nombre] || nombre) + (apagada ? ' <span style="color:var(--loss);font-size:0.85em;">· apagada</span>' : '');
     const totalDetectado = st.total_detectado ?? nOf(st);
-    const pendientes = totalDetectado - nOf(st);
-    const notaPend = pendientes > 0 ? ` <span style="color:var(--chalk-dim);">(+${pendientes} pend.)</span>` : "";
+    // 13 dic 2026: «pend.» = solo partidos sin jugar; los ya jugados sin cuota van aparte (antes se mezclaban)
+    const pendientes = (st.pendientes != null) ? st.pendientes : totalDetectado - nOf(st);
+    const sinCuota = st.sin_cuota || 0;
+    const notaPend = (pendientes > 0 ? ` <span style="color:var(--chalk-dim);">(+${pendientes} pend.)</span>` : "")
+      + (sinCuota > 0 ? ` <span style="color:var(--chalk-dim);" title="Partidos ya jugados en que la señal apareció pero no había cuota: no cuentan en el acierto ni en el ROI.">(${sinCuota} sin cuota)</span>` : "");
     if(nOf(st) === 0){
       return `<div class="bar-row"><span class="bar-label">${textoLabel}</span><div class="bar-track"></div><span class="bar-num">sin resultado${notaPend}</span></div>`;
     }
@@ -2620,7 +2625,8 @@ function renderBars(dictHist, orden, etiquetas){
       ? ` · <span style="color:${st.profit_u >= 0 ? 'var(--win)' : 'var(--loss)'};">${st.profit_u >= 0 ? '+' : ''}${st.profit_u.toFixed(1)}u (${(st.profit_u/nOf(st)*100).toFixed(0)}%)</span>`
       : "";
     const recTxt = (st.roi_mitad2 != null && !isNaN(st.roi_mitad2))
-      ? ` · <span title="ROI de la mitad MÁS RECIENTE de las apuestas de esta señal (la otra mitad es la más antigua). Es descriptivo: en la prueba del 30 oct no sirvió para predecir los resultados siguientes." style="color:${st.roi_mitad2 >= 0 ? 'var(--win)' : 'var(--loss)'};opacity:0.85;">reciente ${st.roi_mitad2 >= 0 ? '+' : ''}${st.roi_mitad2.toFixed(0)}%</span>`
+      ? ` · <span title="ROI de la mitad MÁS RECIENTE de las apuestas de esta señal (la otra mitad es la más antigua). Es descriptivo: en la prueba del 30 oct no sirvió para predecir los resultados siguientes." style="color:${st.roi_mitad2 >= 0 ? 'var(--win)' : 'var(--loss)'};opacity:0.85;">reciente ${st.roi_mitad2 >= 0 ? '+' : ''}${st.roi_mitad2.toFixed(0)}%${st.mitad2_desde ? ` <span style="color:var(--chalk-dim);">(desde ${vipFechaCorta(st.mitad2_desde)})</span>` : ""}</span>`
+      + ((st.ultimo_pick && (Date.now() - new Date(st.ultimo_pick + "T12:00:00")) / 864e5 > 30) ? ` <span style="color:var(--chalk-dim);">· sin picks desde ${vipFechaCorta(st.ultimo_pick)}</span>` : "")
       : "";
     return `<div class="bar-row"><span class="bar-label">${textoLabel}</span><div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div><span class="bar-num">${pctTxt(st, true)}${roiTxt}${recTxt}${notaPend}</span></div>`;
   }).join("") + '</div>';
@@ -2938,7 +2944,7 @@ function ccTablaHtml(data){
         <td style="font-size:12px;">${r.se_mantuvo ? "✓ sí · lleva etiqueta" : '<span class="vip-dim">✗ no</span>'}</td></tr>`;
     };
     const nCand = filas.filter(f => veredicto(mk, f.s, f.j, f.e).k === "si").length;
-    return `<div class="vip-det vip-det-fijo"><p style="margin:14px 0 4px;font-weight:600;color:var(--chalk);">${mk} · ${filas.length} señales con rango · prueba justa: ✅ ${cnt("ok")} aguantan · ⏳ ${cnt("poca")} con poca muestra · ❌ ${cnt("no")} no aguantan · ⭐ ${nCand} candidata${nCand === 1 ? "" : "s"} al VIP${sin ? ` · ${sin} sin ningún rango que gane` : ""}</p>
+    return `<details class="vip-det"><summary>${mk} · ${filas.length} señales con rango · prueba justa: ✅ ${cnt("ok")} aguantan · ⏳ ${cnt("poca")} con poca muestra · ❌ ${cnt("no")} no aguantan · ⭐ ${nCand} candidata${nCand === 1 ? "" : "s"} al VIP${sin ? ` · ${sin} sin ningún rango que gane` : ""}</summary>
       <p class="vip-dim" style="font-size:12px;margin:8px 0 6px;">Medido con la cuota de ${CC_PRECIO_TXT[mk] || mk}. Primero las que aguantan la prueba justa.</p>
       <div class="vip-scroll rango-tabla"><table class="cmp-table"><thead><tr>
         <th>Señal · rango de hoy</th>
@@ -2947,7 +2953,7 @@ function ccTablaHtml(data){
         <th>¿Merece el VIP?<div class="vip-dim" style="font-size:10px;text-transform:none;white-space:normal;">mira lo que agregaría: sus partidos que no están ya en el VIP</div></th>
         <th class="num">Para no perder<div class="vip-dim" style="font-size:10px;text-transform:none;white-space:normal;">acierto mínimo</div></th>
         <th class="num">Últimos 30 días</th><th class="num">Señal completa<div class="vip-dim" style="font-size:10px;text-transform:none;">todas las cuotas</div></th><th>¿Se mantuvo?</th>
-      </tr></thead><tbody>${filas.map(fila).join("")}</tbody></table></div></div>`;      // 13 dic 2026: fija, sin desplegable (pedido del usuario)
+      </tr></thead><tbody>${filas.map(fila).join("")}</tbody></table></div></details>`;
   }).join("");
   return `<section><p class="section-title">🎯 Cuota de mayor confianza por señal · atrás vs prueba justa</p>
     <div class="vip-verdict" style="margin:0 0 12px;font-size:13px;">
