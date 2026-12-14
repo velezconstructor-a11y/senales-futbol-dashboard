@@ -1955,7 +1955,45 @@ function senalPrincipalTxt(p, mercadoKey){
   }
   const mk = {btts: "BTTS", o25: "Over 2.5", o15: "Over 1.5", ht05: "HT05", combo: "Combinada"}[mercadoKey];
   const cu = mercadoKey === "ht05" ? p.cuota_ht_over05 : ccCuotaMercado(p, mk);
-  return `<div class="tarj-senal">Señal: <b>${vipEsc(nombreCortoSenal(m[1], m[0]))}</b>${veredictoSenalHtml(m[0], mercadoKey)}</div>`;
+  return `<div class="tarj-senal">Señal: <b>${vipEsc(nombreCortoSenal(m[1], m[0]))}</b>${veredictoSenalHtml(m[0], mercadoKey)}</div>${rentabSenalHtml(p, mercadoKey)}`;
+}
+// 14 dic 2026 (pedido del usuario: "que incluya la informacion de la señal desde que cuota es rentable"). Para la señal
+// principal del partido: (1) la cuota desde la que gana con SU acierto en partidos de cuota parecida (data.cuota_minima;
+// si no hay tabla, 100 / su acierto total), y si la cuota de hoy llega; (2) su rango de cuota que más ganó
+// (data.cuota_confianza) con la prueba justa, y si la cuota de hoy cae dentro.
+const MK_NOMBRE = {btts: "BTTS", o25: "Over 2.5", o15: "Over 1.5", combo: "Combinada", ht05: "HT05"};
+function cuotaMercadoDe(p, mk){ const c = Number(mk === "ht05" ? p.cuota_ht_over05 : ccCuotaMercado(p, MK_NOMBRE[mk])); return isFinite(c) && c > 1 ? c : null; }
+function rentabSenal(p, mk){
+  const mo = motivoMercado(p, mk);
+  if(!mo || /^ninguno|^candado_sin_cuota/.test(String(mo))) return null;
+  const st = (MOTIVOS_MK[mk] || {})[mo];
+  const cuota = cuotaMercadoDe(p, mk), MK = MK_NOMBRE[mk];
+  let cmin = null, acierto = null, deTabla = false;
+  const f = cuota ? ccMinFila(MK, mo, cuota) : null;
+  if(f && !f.fuera && isFinite(f.cmin)){ cmin = f.cmin; acierto = f.acierto; deTabla = true; }
+  else if(st && st.acierto_pct > 0 && nOf(st) >= 20){ acierto = st.acierto_pct; cmin = Math.ceil(10000 / acierto) / 100; }
+  const cc = (((DATA && DATA.cuota_confianza) || {})[MK] || {})[mo];
+  const rango = cc && Array.isArray(cc.rango) ? cc.rango : null;
+  const j = ccJusta(MK, mo), jd = j && j.dia;
+  return {mo, cuota, cmin, acierto, deTabla, rango, justa: jd && jd.n ? jd : null,
+          llega: (cuota && cmin) ? cuota >= cmin - 1e-9 : null,
+          enRango: (cuota && rango) ? (cuota >= rango[0] - 1e-9 && cuota <= rango[1] + 1e-9) : null};
+}
+function rentabSenalHtml(p, mk){
+  const r = rentabSenal(p, mk);
+  if(!r || (!r.cmin && !r.rango)) return "";
+  const partes = [];
+  if(r.cmin){
+    const hoy = r.cuota == null ? " · hoy sin cuota"
+      : (r.llega ? ` · hoy ${r.cuota.toFixed(2)}: <b style="color:var(--win);">✅ llega</b>` : ` · hoy ${r.cuota.toFixed(2)}: <b style="color:var(--loss);">❌ no llega</b>`);
+    partes.push(`💵 Rentable desde cuota <b>${r.cmin.toFixed(2)}</b> <span style="color:var(--chalk-dim);">(acierta ${vipFmt(r.acierto, 0, false)}%${r.deTabla ? " en sus partidos de cuota parecida" : " en total"})</span>${hoy}`);
+  }
+  if(r.rango){
+    const jt = r.justa ? ` <span style="color:var(--chalk-dim);">(prueba justa ${vipPct(r.justa.roi)} en ${vipN(r.justa.n)})</span>` : "";
+    const dentro = r.cuota == null ? "" : (r.enRango ? ` · <b style="color:var(--win);">hoy dentro</b>` : ` · <span style="color:var(--amber);">hoy fuera</span>`);
+    partes.push(`🎯 Su mejor rango: <b>${r.rango[0].toFixed(2)}–${r.rango[1].toFixed(2)}</b>${jt}${dentro}`);
+  }
+  return `<div class="tarj-formula">${partes.join(" · ")}</div>`;
 }
 // 13 dic 2026 (pedido del usuario: "esa informacion deberia ser clara en cada uno de los partidos para saber si la señal
 // gana o pierde"). UNA sola fuente para todos los mercados: las cifras de «Por qué se activó JUGAR» (backtest._motivo_stats,
@@ -1976,12 +2014,19 @@ function ordenPorVeredicto(mk, desempate){
     const st = mo ? (MOTIVOS_MK[mk] || {})[mo] : null;
     const v = veredictoSenal(st);
     const sinSenal = !mo || /^ninguno|^candado_sin_cuota/.test(String(mo));
-    return [sinSenal ? (st ? 4.5 : 5) : VEREDICTO_ORDEN[v.k], v.roi != null ? -v.roi : 0];
+    // 14 dic 2026: dentro de cada veredicto, primero los partidos cuya cuota de hoy LLEGA a la cuota rentable de su señal
+    // (despues sin cuota, al final los que no llegan); luego el ROI «prudente» = ROI − 75/√partidos (a igual ROI, más
+    // partidos = más confiable; 75 ≈ dispersión de 1 unidad a cuota ~1.6); luego cuántas de las 9 de la fórmula cumple.
+    const r = sinSenal ? null : rentabSenal(p, mk);
+    const llega = !r || r.llega == null ? 1 : (r.llega ? 0 : 2);
+    const n = v.n || 0, prud = (v.roi != null && n) ? v.roi - 75 / Math.sqrt(n) : -999;
+    const f9 = mk === "btts" ? (formulaConteoDe(p) ?? -1) : 0;
+    return [sinSenal ? (st ? 4.5 : 5) : VEREDICTO_ORDEN[v.k], llega, -prud, -f9];
   };
-  return (a, b) => { const A = clave(a), B = clave(b); return (A[0] - B[0]) || (A[1] - B[1]) || desempate(a, b); };
+  return (a, b) => { const A = clave(a), B = clave(b); return (A[0] - B[0]) || (A[1] - B[1]) || (A[2] - B[2]) || (A[3] - B[3]) || desempate(a, b); };
 }
 const LEYENDA_VEREDICTO = `<p class="vip-dim" style="font-size:12px;margin:0 0 8px;line-height:1.5;">Junto a cada señal: <b style="color:var(--win);">✅ gana</b> · <b style="color:#e0b040;">🟡 gana, pero dudosa</b> (una mitad de su historia o los últimos 60 días en negativo, o no sale hace 60 días) · <b style="color:var(--loss);">❌ pierde</b> · <b>⏳ pocos datos</b> (menos de ${VEREDICTO_MIN} partidos). Medido en todos los partidos donde apareció la señal, a la cuota de referencia y 1 unidad. Pasa el mouse para ver el detalle.</p>`;
-const NOTA_ORDEN_LISTA = "ordenados: primero las señales que ganan, después las dudosas, las de pocos datos, las que pierden y al final los partidos sin señal";
+const NOTA_ORDEN_LISTA = "ordenados de mayor a menor confianza: primero las señales que ganan, después las dudosas, las de pocos datos, las que pierden y al final los partidos sin señal. Dentro de cada grupo: primero los que su cuota de hoy llega a la cuota rentable, después por ROI de la señal ajustado por cantidad de partidos, y después por cuántas de las 9 de la fórmula VIP+ cumple";
 function veredictoSenal(st){
   const n = nOf(st);
   if(!st || !n) return {k: "sin"};
@@ -2030,14 +2075,16 @@ function formulaFallas(p){
   return f.concat(s.length ? ["sin dato: " + s.join(", ")] : []).join(" · ");
 }
 function formulaConteoTxt(p){
-  const n = formulaConteoDe(p);
-  if(n == null) return "";
+  const c0 = p && p.chk;      // 14 dic 2026: tambien Pilares («de 7») y partidos sin cuota
+  if(!c0 || !Array.isArray(c0.i) || !c0.i.length) return "";
+  const n = c0.i.filter(x => x[3] === true).length;
   const CT = ((DATA && DATA.fuera_vip) || {}).conteo || {};
-  const fila = (CT.filas || []).find(x => x.ok === n);
-  const fallas = n < 9 ? formulaFallas(p) : "";
+  const tot = p.chk.i.length;
+  const fila = tot === 9 ? (CT.filas || []).find(x => x.ok === n) : null;
+  const fallas = n < tot ? formulaFallas(p) : "";
   const rec = fila && fila.n >= 30 && n >= 7
     ? ` · los de ${n} de 9 en el historial (${vipN(fila.n)}): aciertan <b>${vipFmt(fila.acierto, 0, false)}%</b>, la cuota pedía ${vipFmt(fila.pide, 0, false)}% · ROI <b style="color:${vipCol(fila.roi)};">${vipPct(fila.roi)}</b>` : "";
-  return `<div class="tarj-formula">🧮 Fórmula VIP+: cumple <b>${n} de 9</b>${fallas ? ` · le falla: ${vipEsc(fallas)}` : ""}${rec}</div>`;
+  return `<div class="tarj-formula">🧮 Fórmula ${tot === 9 ? "VIP+" : "Pilares"}: cumple <b>${n} de ${tot}</b>${fallas ? ` · le falla: ${vipEsc(fallas)}` : ""}${rec}</div>`;
 }
 function notasTarjeta(p, mercadoKey, jugar, clase, prefijo){
   const linea1 = `${prefijo || ""}${p.liga || ""} · ${diaBadge(p)}${mercadoKey === 'btts' && p.america ? ' · <a href="#" onclick="switchTab(\'america\');return false;" style="color:var(--amber);" title="Partido de América: también sale en la pestaña 🌎 América">🌎 América</a>' : ''}${ccChip(p, mercadoKey, jugar)}${mercadoKey === 'btts' ? vipNotaBtts(p) : ''}${confirmacionCuotaBadge(p, mercadoKey)}${notaLigaConfianza(p)}`;
