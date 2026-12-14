@@ -1947,7 +1947,12 @@ const MOTIVOS_VALIDADOS = new Set([
 function senalPrincipalTxt(p, mercadoKey){
   const m = {btts: [p.motivo_btts, ETIQUETAS_BTTS], o25: [p.motivo_o25, ETIQUETAS_O25], o15: [p.motivo_o15, ETIQUETAS_O15],
              ht05: [p.motivo_ht05, ETIQUETAS_HT05], combo: [p.motivo_combo, ETIQUETAS_COMBO]}[mercadoKey];
-  if(!m || !m[0] || /^ninguno|^candado_sin_cuota/.test(String(m[0]))) return "";
+  if(!m) return "";
+  if(!m[0] || /^ninguno|^candado_sin_cuota/.test(String(m[0]))){      // 14 dic 2026: tambien se ve cuando no hay señal
+    const st0 = m[0] ? (MOTIVOS_MK[mercadoKey] || {})[m[0]] : null;
+    return `<div class="tarj-senal">Señal: <b>ninguna</b>${st0 ? veredictoSenalHtml(m[0], mercadoKey)
+      : ` <span class="veredicto" style="font-size:11px;color:var(--chalk-dim);margin-left:6px;"><b>⚪ SIN SEÑAL</b> · ningún criterio del sistema se activó: no hay récord que medir</span>`}</div>`;
+  }
   const mk = {btts: "BTTS", o25: "Over 2.5", o15: "Over 1.5", ht05: "HT05", combo: "Combinada"}[mercadoKey];
   const cu = mercadoKey === "ht05" ? p.cuota_ht_over05 : ccCuotaMercado(p, mk);
   return `<div class="tarj-senal">Señal: <b>${vipEsc(nombreCortoSenal(m[1], m[0]))}</b>${veredictoSenalHtml(m[0], mercadoKey)}</div>`;
@@ -1962,6 +1967,21 @@ function senalPrincipalTxt(p, mercadoKey){
 //   ❌ pierde      : ROI ≤ 0 con 30+ partidos
 //   ⏳ pocos datos : menos de 30 partidos con resultado y cuota
 const VEREDICTO_MIN = 30;
+// 14 dic 2026: orden de las listas «Todos los partidos analizados»: primero las señales que ganan, al final las que pierden
+const VEREDICTO_ORDEN = {gana: 0, dudosa: 1, poca: 2, pierde: 3, sin: 4};
+function motivoMercado(p, mk){ return {btts: p.motivo_btts, o25: p.motivo_o25, o15: p.motivo_o15, ht05: p.motivo_ht05, combo: p.motivo_combo}[mk]; }
+function ordenPorVeredicto(mk, desempate){
+  const clave = (p) => {
+    const mo = motivoMercado(p, mk);
+    const st = mo ? (MOTIVOS_MK[mk] || {})[mo] : null;
+    const v = veredictoSenal(st);
+    const sinSenal = !mo || /^ninguno|^candado_sin_cuota/.test(String(mo));
+    return [sinSenal ? (st ? 4.5 : 5) : VEREDICTO_ORDEN[v.k], v.roi != null ? -v.roi : 0];
+  };
+  return (a, b) => { const A = clave(a), B = clave(b); return (A[0] - B[0]) || (A[1] - B[1]) || desempate(a, b); };
+}
+const LEYENDA_VEREDICTO = `<p class="vip-dim" style="font-size:12px;margin:0 0 8px;line-height:1.5;">Junto a cada señal: <b style="color:var(--win);">✅ gana</b> · <b style="color:#e0b040;">🟡 gana, pero dudosa</b> (una mitad de su historia o los últimos 60 días en negativo, o no sale hace 60 días) · <b style="color:var(--loss);">❌ pierde</b> · <b>⏳ pocos datos</b> (menos de ${VEREDICTO_MIN} partidos). Medido en todos los partidos donde apareció la señal, a la cuota de referencia y 1 unidad. Pasa el mouse para ver el detalle.</p>`;
+const NOTA_ORDEN_LISTA = "ordenados: primero las señales que ganan, después las dudosas, las de pocos datos, las que pierden y al final los partidos sin señal";
 function veredictoSenal(st){
   const n = nOf(st);
   if(!st || !n) return {k: "sin"};
@@ -2145,11 +2165,11 @@ function renderMercado(picks, probKey, senalKey, tierKey, cuotaKey, resultadoDes
 
   // Ordenados de MAYOR a MENOR probabilidad. Los que no tienen
   // probabilidad calculada (s/d) van al final, no revueltos en el medio.
-  const picksOrdenados = [...picks].sort((a, b) => {
+  const picksOrdenados = [...picks].sort(ordenPorVeredicto(mercadoKey, (a, b) => {      // 14 dic 2026
     const pa = P(a), pb = P(b);
     if((pa == null) !== (pb == null)) return pa == null ? 1 : -1;
     return ordP(a, b);
-  });
+  }));
 
   const todosHtml = picksOrdenados.length === 0
     ? '<div class="empty">Todavía no hay partidos analizados hoy.</div>'
@@ -2205,10 +2225,8 @@ function renderMercado(picks, probKey, senalKey, tierKey, cuotaKey, resultadoDes
     </section>
     <section>
       <p class="section-title">Todos los partidos analizados — ${resultadoDeseado}</p>
-      <p class="vip-dim" style="font-size:12px;margin:0 0 8px;line-height:1.5;">Junto a cada señal: <b style="color:var(--win);">✅ gana</b> · <b style="color:#e0b040;">🟡 gana, pero dudosa</b> (una mitad de su historia o los últimos 60 días en negativo, o no sale hace 60 días) · <b style="color:var(--loss);">❌ pierde</b> · <b>⏳ pocos datos</b> (menos de ${VEREDICTO_MIN} partidos). Medido en todos los partidos donde apareció la señal, a la cuota de referencia y 1 unidad. Pasa el mouse para ver el detalle.</p>
-      ${mercadoKey === "btts"      // 13 dic 2026 (pedido del usuario): en Ambos Marcan la lista va fija, sin desplegable
-        ? `<p class="vip-dim" style="font-size:12px;margin:0 0 8px;">${picksOrdenados.length} partidos analizados (ordenados por ROI real de su señal)</p>${todosHtml}`
-        : `<details class="lista-todos"><summary>Ver los ${picksOrdenados.length} partidos analizados (ordenados por ROI real de su señal)</summary>${todosHtml}</details>`}
+      ${LEYENDA_VEREDICTO}
+      <p class="vip-dim" style="font-size:12px;margin:0 0 8px;">${picksOrdenados.length} partidos analizados (${NOTA_ORDEN_LISTA})</p>${todosHtml}
     </section>`;
 }
 
@@ -2439,11 +2457,11 @@ function renderCombo(picks){
   // "Todos los partidos analizados": TODOS los picks, elegibles o no,
   // ordenados de mayor a menor probabilidad (mismo criterio que los
   // demas mercados) - los sin probabilidad calculada van al final.
-  const picksOrdenados = [...picks].sort((a, b) => {
+  const picksOrdenados = [...picks].sort(ordenPorVeredicto("combo", (a, b) => {      // 14 dic 2026
     const pa = probDe(a), pb = probDe(b);
     if((pa == null) !== (pb == null)) return pa == null ? 1 : -1;
     return ordCombo(a, b);
-  });
+  }));
   const todosHtml = bloque(picksOrdenados, "Todavía no hay partidos analizados hoy.");
 
   return `
@@ -2459,7 +2477,8 @@ function renderCombo(picks){
     </section>
     <section>
       <p class="section-title">Todos los partidos analizados — ¿BTTS + Over 2.5 a la vez?</p>
-      <details class="lista-todos"><summary>Ver los ${picksOrdenados.length} partidos analizados (ordenados por ROI real de su señal)</summary>${todosHtml}</details>
+      ${LEYENDA_VEREDICTO}
+      <p class="vip-dim" style="font-size:12px;margin:0 0 8px;">${picksOrdenados.length} partidos analizados (${NOTA_ORDEN_LISTA})</p>${todosHtml}
     </section>`;
 }
 
