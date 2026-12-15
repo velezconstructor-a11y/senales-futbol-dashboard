@@ -1979,6 +1979,36 @@ function rentabSenal(p, mk){
           llega: (cuota && cmin) ? cuota >= cmin - 1e-9 : null,
           enRango: (cuota && rango) ? (cuota >= rango[0] - 1e-9 && cuota <= rango[1] + 1e-9) : null};
 }
+// 14 dic 2026 (aprobado por el usuario): «el mercado se aleja». Si la cuota de ambos marcan subió 6% o más desde la
+// primera que vio el sistema, en el historial (29 oct–14 dic, 5.760 partidos) acertaron 45.7% con ROI −23% (los JUGAR:
+// 39%, −37%). El VIP ya tiene su propio freno desde el 25 nov: no envía si subió 2% o más.
+const ALZA_ALEJA_PCT = 6;
+function alzaCuotaBtts(p){
+  if(!p || p.resultado_btts === true || p.resultado_btts === false) return null;
+  const ini = Number(p.cuota_btts_inicial), ah = cuotaMercadoDe(p, "btts");
+  if(!(ini > 1) || !(ah > 1)) return null;
+  return {pct: (ah / ini - 1) * 100, ini, ah};
+}
+function alzaCuotaHtml(p){
+  const a = alzaCuotaBtts(p);
+  if(!a || a.pct < ALZA_ALEJA_PCT - 1e-9) return "";
+  return `<div class="tarj-formula" style="color:var(--loss);" title="Cuando la cuota de ambos marcan sube 6% o más desde que el sistema la vio, en el historial acertaron 45.7% con ROI −23% (29 oct–14 dic, 243 partidos). El VIP no envía un pick si su cuota ya subió 2% o más.">⚠️ <b>El mercado se aleja:</b> la cuota subió ${vipPct(a.pct)} desde que el sistema la vio (${a.ini.toFixed(2)} → ${a.ah.toFixed(2)})</div>`;
+}
+// 14 dic 2026: datos extra de API-Football (p.api_extra), solo informativos
+function extraApiHtml(p){
+  const x = p && p.api_extra;
+  if(!x) return "";
+  const pr = (c) => (c > 1 ? `${Math.round(100 / c)}%` : null);
+  const partes = [];
+  const ml = pr(x.api_marca_local), mv = pr(x.api_marca_visit);
+  if(ml || mv) partes.push(`el mercado da que marque el local <b>${ml || "—"}</b> · el visitante <b>${mv || "—"}</b>`);
+  if(x.les_goleador_local || x.les_goleador_visit)
+    partes.push(`<span style="color:var(--loss);">🚑 falta goleador: ${vipEsc([x.les_goleador_local ? "local " + x.les_goleador_local : "", x.les_goleador_visit ? "visitante " + x.les_goleador_visit : ""].filter(Boolean).join(" · "))}</span>`);
+  else if((x.les_local_n || 0) + (x.les_visit_n || 0) > 0) partes.push(`🚑 bajas: local ${x.les_local_n || 0} · visitante ${x.les_visit_n || 0}`);
+  if(x.pred_pct_local != null) partes.push(`predicción API: ${x.pred_pct_local}% / ${x.pred_pct_visit}%${x.comp_ataque_local != null ? ` · ataque ${x.comp_ataque_local}%–${x.comp_ataque_visit}%` : ""}`);
+  if(x.h2h_n) partes.push(`H2H: ambos marcaron en ${x.h2h_btts} de ${x.h2h_n}`);
+  return partes.length ? `<div class="tarj-formula" title="Datos de API-Football que se guardan desde el 14 dic solo para analizar: todavía no deciden ninguna señal.">📡 ${partes.join(" · ")}</div>` : "";
+}
 function rentabSenalHtml(p, mk){
   const r = rentabSenal(p, mk);
   if(!r || (!r.cmin && !r.rango)) return "";
@@ -2018,7 +2048,8 @@ function ordenPorVeredicto(mk, desempate){
     // (despues sin cuota, al final los que no llegan); luego el ROI «prudente» = ROI − 75/√partidos (a igual ROI, más
     // partidos = más confiable; 75 ≈ dispersión de 1 unidad a cuota ~1.6); luego cuántas de las 9 de la fórmula cumple.
     const r = sinSenal ? null : rentabSenal(p, mk);
-    const llega = !r || r.llega == null ? 1 : (r.llega ? 0 : 2);
+    let llega = !r || r.llega == null ? 1 : (r.llega ? 0 : 2);
+    if(mk === "btts"){ const a = alzaCuotaBtts(p); if(a && a.pct >= ALZA_ALEJA_PCT - 1e-9) llega = 3; }      // el mercado se aleja: al final de su grupo
     const n = v.n || 0, prud = (v.roi != null && n) ? v.roi - 75 / Math.sqrt(n) : -999;
     const f9 = mk === "btts" ? (formulaConteoDe(p) ?? -1) : 0;
     return [sinSenal ? (st ? 4.5 : 5) : VEREDICTO_ORDEN[v.k], llega, -prud, -f9];
@@ -2026,7 +2057,7 @@ function ordenPorVeredicto(mk, desempate){
   return (a, b) => { const A = clave(a), B = clave(b); return (A[0] - B[0]) || (A[1] - B[1]) || (A[2] - B[2]) || (A[3] - B[3]) || desempate(a, b); };
 }
 const LEYENDA_VEREDICTO = `<p class="vip-dim" style="font-size:12px;margin:0 0 8px;line-height:1.5;">Junto a cada señal: <b style="color:var(--win);">✅ gana</b> · <b style="color:#e0b040;">🟡 gana, pero dudosa</b> (una mitad de su historia o los últimos 60 días en negativo, o no sale hace 60 días) · <b style="color:var(--loss);">❌ pierde</b> · <b>⏳ pocos datos</b> (menos de ${VEREDICTO_MIN} partidos). Medido en todos los partidos donde apareció la señal, a la cuota de referencia y 1 unidad. Pasa el mouse para ver el detalle.</p>`;
-const NOTA_ORDEN_LISTA = "ordenados de mayor a menor confianza: primero las señales que ganan, después las dudosas, las de pocos datos, las que pierden y al final los partidos sin señal. Dentro de cada grupo: primero los que su cuota de hoy llega a la cuota rentable, después por ROI de la señal ajustado por cantidad de partidos, y después por cuántas de las 9 de la fórmula VIP+ cumple";
+const NOTA_ORDEN_LISTA = "ordenados de mayor a menor confianza: primero las señales que ganan, después las dudosas, las de pocos datos, las que pierden y al final los partidos sin señal. Dentro de cada grupo: primero los que su cuota de hoy llega a la cuota rentable (al final, aquellos cuya cuota subió 6% o más: «el mercado se aleja»), después por ROI de la señal ajustado por cantidad de partidos, y después por cuántas de las 9 de la fórmula VIP+ cumple";
 function veredictoSenal(st){
   const n = nOf(st);
   if(!st || !n) return {k: "sin"};
@@ -2090,7 +2121,7 @@ function notasTarjeta(p, mercadoKey, jugar, clase, prefijo){
   const linea1 = `${prefijo || ""}${p.liga || ""} · ${diaBadge(p)}${mercadoKey === 'btts' && p.america ? ' · <a href="#" onclick="switchTab(\'america\');return false;" style="color:var(--amber);" title="Partido de América: también sale en la pestaña 🌎 América">🌎 América</a>' : ''}${ccChip(p, mercadoKey, jugar)}${mercadoKey === 'btts' ? vipNotaBtts(p) : ''}${confirmacionCuotaBadge(p, mercadoKey)}${notaLigaConfianza(p)}`;
   const det = (`${respaldoBadge(p)}${mercadoKey === 'ht05' ? notaOver15Ht(p) : ''}${mercadoKey === 'btts' ? notaRescateBtts(p) : ''}${mercadoKey === 'o25' ? notaRescateO25(p) : ''}${mercadoKey === 'o15' ? notaRescateO15(p) : ''}${mercadoKey === 'ht05' ? notaRescateHt05(p) : ''}${mercadoKey === 'btts' ? notaBttsMinAlto(p) : ''}`).replace(/^\s*·\s*/, "");
   const extra = badgesExtra(p);
-  return `<div class="${clase || "conf-liga"}">${linea1}</div>${senalPrincipalTxt(p, mercadoKey)}${mercadoKey === 'btts' ? formulaConteoTxt(p) : ''}${copaLigaTxt(p)}${cminLinea(p, mercadoKey)}${(det || extra) ? `<details class="tarj-det"><summary>ver detalle</summary><div class="${clase || "conf-liga"}">${det}</div>${extra}</details>` : ""}`;
+  return `<div class="${clase || "conf-liga"}">${linea1}</div>${senalPrincipalTxt(p, mercadoKey)}${mercadoKey === 'btts' ? formulaConteoTxt(p) + alzaCuotaHtml(p) + extraApiHtml(p) : ''}${copaLigaTxt(p)}${cminLinea(p, mercadoKey)}${(det || extra) ? `<details class="tarj-det"><summary>ver detalle</summary><div class="${clase || "conf-liga"}">${det}</div>${extra}</details>` : ""}`;
 }
 
 function renderMercado(picks, probKey, senalKey, tierKey, cuotaKey, resultadoDeseado, resultKey, mercadoKey, motivoKey){
