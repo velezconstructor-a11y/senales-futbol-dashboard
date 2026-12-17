@@ -2004,15 +2004,24 @@ const XG_FUENTE_TXT = {
 function extraApiHtml(p){
   const x = (p && p.api_extra) || {};
   const xf = p && XG_FUENTE_TXT[p.xg_fuente];
-  if(!(p && p.api_extra) && !xf) return "";
+  if(!(p && p.api_extra) && !xf && !(p && p.error_cuota && (p.error_cuota.btts || p.error_cuota.o25))) return "";
   const pr = (c) => (c > 1 ? `${Math.round(100 / c)}%` : null);
   const partes = [];
   if(xf) partes.push(`<span title="${xf[1]}"${p.xg_fuente === "estimado" ? ' style="color:var(--loss);"' : ""}>${xf[0]}</span>`);
+  // 17 dic 2026: ⚡ una casa paga por encima de la cuota justa (mediana de las casas sin margen)
+  const ec = (p && p.error_cuota) || {};
+  [["btts","BTTS"],["o25","Over 2.5"]].forEach(([k,t]) => { const e = ec[k];
+    if(e && e.length >= 4) partes.push(`<span style="color:var(--win);font-weight:600;" title="Cuota justa = mediana de ${e[4]} casas sin el margen. Esta casa paga ${(e[2]*100).toFixed(1)}% más: ganancia a largo plazo aunque las estadísticas no digan nada.">⚡ ${t}: ${e[0]} ${Number(e[1]).toFixed(2)} (justa ${Number(e[3]).toFixed(2)}, +${(e[2]*100).toFixed(1)}%)</span>`); });
   const ml = pr(x.api_marca_local), mv = pr(x.api_marca_visit);
   if(ml || mv) partes.push(`el mercado da que marque el local <b>${ml || "—"}</b> · el visitante <b>${mv || "—"}</b>`);
   if(x.les_goleador_local || x.les_goleador_visit)
     partes.push(`<span style="color:var(--loss);">🚑 falta goleador: ${vipEsc([x.les_goleador_local ? "local " + x.les_goleador_local : "", x.les_goleador_visit ? "visitante " + x.les_goleador_visit : ""].filter(Boolean).join(" · "))}</span>`);
   else if((x.les_local_n || 0) + (x.les_visit_n || 0) > 0) partes.push(`🚑 bajas: local ${x.les_local_n || 0} · visitante ${x.les_visit_n || 0}`);
+  if(x.comp_forma_local != null && x.comp_forma_visit != null){      // 17 dic 2026: forma según la predicción de API
+    const fm = Math.min(Number(x.comp_forma_local), Number(x.comp_forma_visit));
+    if(fm >= 48) partes.push(`<span style="color:var(--win);" title="Con API-Football (12-17 dic, 148 partidos): forma pareja -> ambos marcan 61.5% cuando la cuota esperaba 53.5%. En medición (🤝 Observación).">🤝 forma pareja ${x.comp_forma_local}%–${x.comp_forma_visit}%</span>`);
+    else if(fm <= 25) partes.push(`<span style="color:var(--loss);" title="Con API-Football (12-17 dic, 295 partidos): un equipo en mucha peor forma -> ambos marcan 48.1% cuando la cuota esperaba 52.7% (ROI -15.6%).">⚠️ forma muy dispareja ${x.comp_forma_local}%–${x.comp_forma_visit}%</span>`);
+  }
   if(x.pred_pct_local != null) partes.push(`predicción API: ${x.pred_pct_local}% / ${x.pred_pct_visit}%${x.comp_ataque_local != null ? ` · ataque ${x.comp_ataque_local}%–${x.comp_ataque_visit}%` : ""}`);
   if(x.h2h_n) partes.push(`H2H: ambos marcaron en ${x.h2h_btts} de ${x.h2h_n}`);
   return partes.length ? `<div class="tarj-formula" title="Datos de API-Football que se guardan desde el 14 dic solo para analizar: todavía no deciden ninguna señal.">📡 ${partes.join(" · ")}</div>` : "";
