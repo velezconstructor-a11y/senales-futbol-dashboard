@@ -1995,11 +1995,19 @@ function alzaCuotaHtml(p){
   return `<div class="tarj-formula" style="color:var(--loss);" title="Cuando la cuota de ambos marcan sube 6% o más desde que el sistema la vio, en el historial acertaron 45.7% con ROI −23% (29 oct–14 dic, 243 partidos). El VIP no envía un pick si su cuota ya subió 2% o más.">⚠️ <b>El mercado se aleja:</b> la cuota subió ${vipPct(a.pct)} desde que el sistema la vio (${a.ini.toFixed(2)} → ${a.ah.toFixed(2)})</div>`;
 }
 // 14 dic 2026: datos extra de API-Football (p.api_extra), solo informativos
+// 17 dic 2026: de donde sale el xG del partido (solo informativo)
+const XG_FUENTE_TXT = {
+  footy: ["xG de Footy", "La liga no tiene estadísticas en API-Football: el xG y los tiros vienen de FootyStats."],
+  api: ["xG y tiros de API-Football", "API-Football tiene estadísticas de esta liga."],
+  estimado: ["⚠️ xG estimado con goles, sin tiros", "Liga sin estadísticas en API-Football y sin Footy: el xG se estima con los goles y no hay tiros al arco. Las señales que piden xG o tiros (Fuerte, VIP, VIP+) son menos fiables aquí."]
+};
 function extraApiHtml(p){
-  const x = p && p.api_extra;
-  if(!x) return "";
+  const x = (p && p.api_extra) || {};
+  const xf = p && XG_FUENTE_TXT[p.xg_fuente];
+  if(!(p && p.api_extra) && !xf) return "";
   const pr = (c) => (c > 1 ? `${Math.round(100 / c)}%` : null);
   const partes = [];
+  if(xf) partes.push(`<span title="${xf[1]}"${p.xg_fuente === "estimado" ? ' style="color:var(--loss);"' : ""}>${xf[0]}</span>`);
   const ml = pr(x.api_marca_local), mv = pr(x.api_marca_visit);
   if(ml || mv) partes.push(`el mercado da que marque el local <b>${ml || "—"}</b> · el visitante <b>${mv || "—"}</b>`);
   if(x.les_goleador_local || x.les_goleador_visit)
@@ -2635,7 +2643,7 @@ function renderMarcadorExacto(picks, stats){
 }
 
 const MERCADO_ORDEN = ["BTTS", "Over 1.5", "Over 2.5", "BTTS + Over 2.5 (VIP)", "Over 0.5 1er tiempo"];
-const CATEGORIA_ORDEN = ["Stake10","VIP+","VIP","Fuerte","ORO_FUERTE","ORO_BTTS","ÉLITE","PLATA","BRONCE","VIP ELITE"];
+const CATEGORIA_ORDEN = ["Stake10","VIP+","VIP","Fuerte","Fuerte · xG estimado","ORO_FUERTE","ORO_BTTS","ÉLITE","PLATA","BRONCE","VIP ELITE"];   // 17 dic 2026: Fuerte y BRONCE solo con xG real; el estimado, aparte
 
 function renderTickets(comparativo){
   // CAMBIADO 24 ago 2026 a peticion explicita del usuario: antes leia
