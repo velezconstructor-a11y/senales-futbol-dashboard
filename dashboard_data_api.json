@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-18T01:04:41.828860-05:00",
+  "actualizado": "2026-12-18T02:05:11.517161-05:00",
   "hoy_referencia": "2026-12-18",
   "manana_referencia": "2026-12-19",
   "pasado_manana_referencia": "2026-12-20",
@@ -21439,7 +21439,7 @@
           "marcados": 0,
           "a_jugar": 0,
           "entrenado_con": 16469,
-          "hora": "2026-12-18 01:01",
+          "hora": "2026-12-18 02:01",
           "en_franja": 153,
           "ev_min": 0.15,
           "mejores": [
@@ -23575,7 +23575,7 @@
     }
   },
   "comparador_cuotas": {
-    "actualizado": "2026-12-18 01:02",
+    "actualizado": "2026-12-18 02:01",
     "dia": "2026-12-18",
     "consultas_hoy": 1,
     "ultima_consulta": "2026-12-18 00:01",
@@ -32111,7 +32111,7 @@
           "uds": -2.44,
           "cuota_media": 1.57
         },
-        "pendientes": 41,
+        "pendientes": 63,
         "historial": {
           "n": 5,
           "ganados": 2,
@@ -87467,7 +87467,7 @@
         "api_btts_1t": 2.8,
         "api_btts_2t": 2.12,
         "les_local_n": 2.0,
-        "les_visit_n": 4.0
+        "les_visit_n": 3.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -87875,7 +87875,7 @@
         "api_cs_visit": 2.25,
         "api_btts_1t": 3.92,
         "api_btts_2t": 2.93,
-        "les_local_n": 5.0,
+        "les_local_n": 4.0,
         "les_visit_n": 4.0,
         "pred_pct_local": 10.0,
         "pred_pct_visit": 45.0,
@@ -88089,7 +88089,17 @@
         "api_btts_1t": 4.3,
         "api_btts_2t": 3.14,
         "les_local_n": 5.0,
-        "les_visit_n": 2.0
+        "les_visit_n": 2.0,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 40.0,
+        "comp_ataque_visit": 60.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 3.0,
+        "comp_forma_local": 57.0,
+        "comp_forma_visit": 43.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -91695,6 +91705,14 @@
       "cuota_confianza": {
         "BTTS": [
           {
+            "senal": "premium",
+            "rango": [
+              1.65,
+              1.84
+            ],
+            "roi": 9.7
+          },
+          {
             "senal": "franja1.65-1.80_base",
             "rango": [
               1.65,
@@ -91709,14 +91727,6 @@
               1.79
             ],
             "roi": 13.3
-          },
-          {
-            "senal": "premium",
-            "rango": [
-              1.65,
-              1.84
-            ],
-            "roi": 9.7
           }
         ]
       },
@@ -94673,20 +94683,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "perfil_avg2h_o25btts",
-            "rango": [
-              1.35,
-              1.44
-            ],
-            "roi": 1.8
-          },
-          {
             "senal": "avg2h_parejo_15",
             "rango": [
               1.35,
               1.44
             ],
             "roi": 6.8
+          },
+          {
+            "senal": "perfil_avg2h_o25btts",
+            "rango": [
+              1.35,
+              1.44
+            ],
+            "roi": 1.8
           }
         ]
       },
@@ -95722,20 +95732,20 @@
         ],
         "Combinada": [
           {
-            "senal": "combo_ppg_gf_xga",
-            "rango": [
-              1.55,
-              1.65
-            ],
-            "roi": 4.5
-          },
-          {
             "senal": "idx_combo_top20",
             "rango": [
               1.45,
               1.6
             ],
             "roi": 5.3
+          },
+          {
+            "senal": "combo_ppg_gf_xga",
+            "rango": [
+              1.55,
+              1.65
+            ],
+            "roi": 4.5
           }
         ]
       },
@@ -99813,7 +99823,17 @@
         "api_cs_local": 3.75,
         "api_cs_visit": 6.5,
         "api_btts_1t": 3.04,
-        "api_btts_2t": 2.35
+        "api_btts_2t": 2.35,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 42.0,
+        "comp_ataque_visit": 58.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 5.0,
+        "comp_forma_local": 40.0,
+        "comp_forma_visit": 60.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -99910,7 +99930,9 @@
       "vip_btts": null,
       "vip_nivel": null,
       "candidatas_vip": [],
-      "obs_senales": [],
+      "obs_senales": [
+        "obs_forma_pareja_btts"
+      ],
       "casi_vip": false,
       "no_btts": [],
       "cuota_btts_no": 2.16,
@@ -100010,7 +100032,17 @@
         "api_cs_local": 2.75,
         "api_cs_visit": 5.5,
         "api_btts_1t": 3.75,
-        "api_btts_2t": 2.84
+        "api_btts_2t": 2.84,
+        "pred_pct_local": 35.0,
+        "pred_pct_visit": 30.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -3.5,
+        "comp_ataque_local": 29.0,
+        "comp_ataque_visit": 71.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 6.0,
+        "comp_forma_local": 50.0,
+        "comp_forma_visit": 50.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -100214,7 +100246,17 @@
         "api_cs_local": 2.62,
         "api_cs_visit": 5.5,
         "api_btts_1t": 3.94,
-        "api_btts_2t": 2.96
+        "api_btts_2t": 2.96,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 56.0,
+        "comp_ataque_visit": 44.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 8.0,
+        "comp_forma_local": 57.0,
+        "comp_forma_visit": 43.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -100622,7 +100664,17 @@
         "api_cs_local": 3.4,
         "api_cs_visit": 4.33,
         "api_btts_1t": 3.84,
-        "api_btts_2t": 2.84
+        "api_btts_2t": 2.84,
+        "pred_pct_local": 35.0,
+        "pred_pct_visit": 30.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 67.0,
+        "comp_ataque_visit": 33.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 6.0,
+        "comp_forma_local": 55.0,
+        "comp_forma_visit": 45.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -100719,7 +100771,9 @@
       "vip_btts": null,
       "vip_nivel": null,
       "candidatas_vip": [],
-      "obs_senales": [],
+      "obs_senales": [
+        "obs_forma_pareja_btts"
+      ],
       "casi_vip": false,
       "no_btts": [
         "no_muro",
@@ -100826,7 +100880,17 @@
         "api_cs_local": 3.0,
         "api_cs_visit": 3.5,
         "api_btts_1t": 4.53,
-        "api_btts_2t": 3.28
+        "api_btts_2t": 3.28,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 53.0,
+        "comp_ataque_visit": 47.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 0.0,
+        "comp_forma_local": 48.0,
+        "comp_forma_visit": 52.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -101026,7 +101090,17 @@
         "api_cs_local": 3.25,
         "api_cs_visit": 3.5,
         "api_btts_1t": 4.3,
-        "api_btts_2t": 3.14
+        "api_btts_2t": 3.14,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 44.0,
+        "comp_ataque_visit": 56.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 7.0,
+        "comp_forma_local": 40.0,
+        "comp_forma_visit": 60.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -101231,7 +101305,17 @@
         "api_cs_local": 2.2,
         "api_cs_visit": 6.0,
         "api_btts_1t": 4.4,
-        "api_btts_2t": 3.23
+        "api_btts_2t": 3.23,
+        "pred_pct_local": 50.0,
+        "pred_pct_visit": 0.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 65.0,
+        "comp_ataque_visit": 35.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 3.0,
+        "comp_forma_local": 65.0,
+        "comp_forma_visit": 35.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -101644,7 +101728,17 @@
         "api_cs_local": 4.33,
         "api_cs_visit": 2.1,
         "api_btts_1t": 5.0,
-        "api_btts_2t": 3.65
+        "api_btts_2t": 3.65,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 47.0,
+        "comp_ataque_visit": 53.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 6.0,
+        "comp_forma_local": 43.0,
+        "comp_forma_visit": 57.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -101741,7 +101835,9 @@
       "vip_btts": null,
       "vip_nivel": null,
       "candidatas_vip": [],
-      "obs_senales": [],
+      "obs_senales": [
+        "obs_forma_pareja_btts"
+      ],
       "casi_vip": false,
       "no_btts": [
         "no_muro"
@@ -101845,7 +101941,17 @@
         "api_cs_local": 6.0,
         "api_cs_visit": 2.75,
         "api_btts_1t": 3.48,
-        "api_btts_2t": 2.61
+        "api_btts_2t": 2.61,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -3.5,
+        "comp_ataque_local": 39.0,
+        "comp_ataque_visit": 61.0,
+        "h2h_n": 8.0,
+        "h2h_btts": 4.0,
+        "comp_forma_local": 50.0,
+        "comp_forma_visit": 50.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -102048,7 +102154,17 @@
         "api_cs_local": 4.0,
         "api_cs_visit": 3.4,
         "api_btts_1t": 4.25,
-        "api_btts_2t": 3.14
+        "api_btts_2t": 3.14,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 25.0,
+        "comp_ataque_visit": 75.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 6.0,
+        "comp_forma_local": 46.0,
+        "comp_forma_visit": 54.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -102247,7 +102363,17 @@
         "api_cs_local": 2.38,
         "api_cs_visit": 6.5,
         "api_btts_1t": 4.1,
-        "api_btts_2t": 3.04
+        "api_btts_2t": 3.04,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 42.0,
+        "comp_ataque_visit": 58.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 3.0,
+        "comp_forma_local": 83.0,
+        "comp_forma_visit": 17.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -102445,7 +102571,17 @@
         "api_cs_local": 6.5,
         "api_cs_visit": 3.25,
         "api_btts_1t": 3.37,
-        "api_btts_2t": 2.51
+        "api_btts_2t": 2.51,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 23.0,
+        "comp_ataque_visit": 77.0,
+        "h2h_n": 2.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 17.0,
+        "comp_forma_visit": 83.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -102644,7 +102780,17 @@
         "api_cs_local": 3.75,
         "api_cs_visit": 3.75,
         "api_btts_1t": 3.96,
-        "api_btts_2t": 2.93
+        "api_btts_2t": 2.93,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 67.0,
+        "comp_ataque_visit": 33.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 4.0,
+        "comp_forma_local": 33.0,
+        "comp_forma_visit": 67.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -103443,7 +103589,17 @@
         "api_marca_local": 1.78,
         "api_marca_visit": 1.01,
         "api_btts_1t": 4.5,
-        "api_btts_2t": 3.42
+        "api_btts_2t": 3.42,
+        "pred_pct_local": 0.0,
+        "pred_pct_visit": 50.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -3.5,
+        "comp_ataque_local": 14.0,
+        "comp_ataque_visit": 86.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 3.0,
+        "comp_forma_local": 11.0,
+        "comp_forma_visit": 89.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -103853,7 +104009,17 @@
         "api_btts_1t": 4.2,
         "api_btts_2t": 3.1,
         "les_local_n": 3.0,
-        "les_visit_n": 3.0
+        "les_visit_n": 3.0,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 45.0,
+        "comp_ataque_visit": 55.0,
+        "h2h_n": 6.0,
+        "h2h_btts": 3.0,
+        "comp_forma_local": 54.0,
+        "comp_forma_visit": 46.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -104488,7 +104654,17 @@
         "api_btts_1t": 4.65,
         "api_btts_2t": 3.4,
         "les_local_n": 4.0,
-        "les_visit_n": 6.0
+        "les_visit_n": 6.0,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 64.0,
+        "comp_ataque_visit": 36.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 5.0,
+        "comp_forma_local": 77.0,
+        "comp_forma_visit": 23.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -104898,7 +105074,17 @@
         "api_btts_2t": 3.14,
         "les_local_n": 1.0,
         "les_visit_n": 8.0,
-        "les_goleador_visit": "O. McBurnie (7 goles)"
+        "les_goleador_visit": "O. McBurnie (7 goles)",
+        "pred_pct_local": 35.0,
+        "pred_pct_visit": 30.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 47.0,
+        "comp_ataque_visit": 53.0,
+        "h2h_n": 7.0,
+        "h2h_btts": 4.0,
+        "comp_forma_local": 35.0,
+        "comp_forma_visit": 65.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -105523,7 +105709,17 @@
         "api_cs_local": 4.5,
         "api_cs_visit": 2.62,
         "api_btts_1t": 4.1,
-        "api_btts_2t": 2.99
+        "api_btts_2t": 2.99,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -4.5,
+        "comp_ataque_local": 44.0,
+        "comp_ataque_visit": 56.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 4.0,
+        "comp_forma_local": 35.0,
+        "comp_forma_visit": 65.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -105720,7 +105916,17 @@
         "api_cs_local": 3.75,
         "api_cs_visit": 4.33,
         "api_btts_1t": 3.56,
-        "api_btts_2t": 2.64
+        "api_btts_2t": 2.64,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 27.0,
+        "comp_ataque_visit": 73.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 8.0,
+        "comp_forma_local": 40.0,
+        "comp_forma_visit": 60.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -105916,7 +106122,17 @@
         "api_cs_local": 4.0,
         "api_cs_visit": 4.33,
         "api_btts_1t": 3.42,
-        "api_btts_2t": 2.57
+        "api_btts_2t": 2.57,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 54.0,
+        "comp_ataque_visit": 46.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 7.0,
+        "comp_forma_local": 56.0,
+        "comp_forma_visit": 44.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -106353,7 +106569,17 @@
         "api_cs_local": 3.75,
         "api_cs_visit": 4.33,
         "api_btts_1t": 3.56,
-        "api_btts_2t": 2.64
+        "api_btts_2t": 2.64,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 47.0,
+        "comp_ataque_visit": 53.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 6.0,
+        "comp_forma_local": 43.0,
+        "comp_forma_visit": 57.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -106766,7 +106992,17 @@
         "api_cs_local": 3.25,
         "api_cs_visit": 5.0,
         "api_btts_1t": 3.74,
-        "api_btts_2t": 2.84
+        "api_btts_2t": 2.84,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 50.0,
+        "comp_ataque_visit": 50.0,
+        "h2h_n": 9.0,
+        "h2h_btts": 5.0,
+        "comp_forma_local": 70.0,
+        "comp_forma_visit": 30.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -109008,7 +109244,17 @@
         "api_cs_local": 4.33,
         "api_cs_visit": 4.33,
         "api_btts_1t": 3.34,
-        "api_btts_2t": 2.6
+        "api_btts_2t": 2.6,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 47.0,
+        "comp_ataque_visit": 53.0,
+        "h2h_n": 4.0,
+        "h2h_btts": 2.0,
+        "comp_forma_local": 31.0,
+        "comp_forma_visit": 69.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -111040,7 +111286,17 @@
         "api_cs_local": 1.67,
         "api_cs_visit": 8.5,
         "api_btts_1t": 4.9,
-        "api_btts_2t": 3.87
+        "api_btts_2t": 3.87,
+        "pred_pct_local": 50.0,
+        "pred_pct_visit": 0.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 72.0,
+        "comp_ataque_visit": 28.0,
+        "h2h_n": 6.0,
+        "h2h_btts": 3.0,
+        "comp_forma_local": 75.0,
+        "comp_forma_visit": 25.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -111241,7 +111497,17 @@
         "api_cs_local": 6.0,
         "api_cs_visit": 2.38,
         "api_btts_1t": 4.05,
-        "api_btts_2t": 3.04
+        "api_btts_2t": 3.04,
+        "pred_pct_local": 0.0,
+        "pred_pct_visit": 50.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 23.0,
+        "comp_ataque_visit": 77.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 6.0,
+        "comp_forma_local": 20.0,
+        "comp_forma_visit": 80.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -111349,12 +111615,12 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "camino_normal_VIP+",
+            "senal": "camino_normal_VIP+_refinada",
             "rango": [
               1.45,
               1.69
             ],
-            "roi": 8.8
+            "roi": 5.8
           },
           {
             "senal": "pilares_cuota_1.40-1.55",
@@ -111365,12 +111631,12 @@
             "roi": 4.2
           },
           {
-            "senal": "camino_normal_VIP+_refinada",
+            "senal": "camino_normal_VIP+",
             "rango": [
               1.45,
               1.69
             ],
-            "roi": 5.8
+            "roi": 8.8
           },
           {
             "senal": "s1_vip_valor",
@@ -111694,7 +111960,17 @@
         "api_cs_local": 7.5,
         "api_cs_visit": 1.83,
         "api_btts_1t": 5.0,
-        "api_btts_2t": 3.7
+        "api_btts_2t": 3.7,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -3.5,
+        "comp_ataque_local": 40.0,
+        "comp_ataque_visit": 60.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 4.0,
+        "comp_forma_local": 47.0,
+        "comp_forma_visit": 53.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -111898,7 +112174,17 @@
         "api_cs_local": 2.1,
         "api_cs_visit": 6.0,
         "api_btts_1t": 4.45,
-        "api_btts_2t": 3.37
+        "api_btts_2t": 3.37,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 67.0,
+        "comp_ataque_visit": 33.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 5.0,
+        "comp_forma_local": 68.0,
+        "comp_forma_visit": 32.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -112098,7 +112384,17 @@
         "api_cs_local": 5.5,
         "api_cs_visit": 3.0,
         "api_btts_1t": 3.56,
-        "api_btts_2t": 2.67
+        "api_btts_2t": 2.67,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 13.0,
+        "comp_ataque_visit": 88.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 5.0,
+        "comp_forma_local": 17.0,
+        "comp_forma_visit": 83.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -112744,7 +113040,17 @@
         "api_btts_1t": 4.25,
         "api_btts_2t": 3.08,
         "les_local_n": 2.0,
-        "les_visit_n": 0.0
+        "les_visit_n": 0.0,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 43.0,
+        "comp_ataque_visit": 57.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 2.0,
+        "comp_forma_local": 36.0,
+        "comp_forma_visit": 64.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -112947,7 +113253,17 @@
         "api_btts_1t": 4.5,
         "api_btts_2t": 3.26,
         "les_local_n": 1.0,
-        "les_visit_n": 1.0
+        "les_visit_n": 1.0,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 45.0,
+        "comp_ataque_visit": 55.0,
+        "h2h_n": 6.0,
+        "h2h_btts": 3.0,
+        "comp_forma_local": 62.0,
+        "comp_forma_visit": 38.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -113154,7 +113470,17 @@
         "api_btts_2t": 3.38,
         "les_local_n": 1.0,
         "les_visit_n": 1.0,
-        "les_goleador_local": "W. Lankshear (16 goles)"
+        "les_goleador_local": "W. Lankshear (16 goles)",
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 80.0,
+        "comp_ataque_visit": 20.0,
+        "h2h_n": 6.0,
+        "h2h_btts": 4.0,
+        "comp_forma_local": 63.0,
+        "comp_forma_visit": 38.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -113567,7 +113893,17 @@
         "api_btts_1t": 3.94,
         "api_btts_2t": 2.88,
         "les_local_n": 0.0,
-        "les_visit_n": 1.0
+        "les_visit_n": 1.0,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 44.0,
+        "comp_ataque_visit": 56.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 5.0,
+        "comp_forma_local": 31.0,
+        "comp_forma_visit": 69.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -113768,7 +114104,17 @@
         "api_btts_1t": 3.64,
         "api_btts_2t": 2.75,
         "les_local_n": 2.0,
-        "les_visit_n": 2.0
+        "les_visit_n": 2.0,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 55.0,
+        "comp_ataque_visit": 45.0,
+        "h2h_n": 4.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 42.0,
+        "comp_forma_visit": 58.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -114610,7 +114956,17 @@
         "api_btts_1t": 4.75,
         "api_btts_2t": 3.48,
         "les_local_n": 4.0,
-        "les_visit_n": 1.0
+        "les_visit_n": 1.0,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 50.0,
+        "comp_ataque_visit": 50.0,
+        "h2h_n": 2.0,
+        "h2h_btts": 2.0,
+        "comp_forma_local": 62.0,
+        "comp_forma_visit": 38.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -114809,7 +115165,17 @@
         "api_cs_local": 5.0,
         "api_cs_visit": 2.75,
         "api_btts_1t": 4.1,
-        "api_btts_2t": 3.07
+        "api_btts_2t": 3.07,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 38.0,
+        "comp_ataque_visit": 63.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 5.0,
+        "comp_forma_local": 25.0,
+        "comp_forma_visit": 75.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -115206,7 +115572,17 @@
         "api_cs_local": 2.5,
         "api_cs_visit": 4.5,
         "api_btts_1t": 4.33,
-        "api_btts_2t": 3.26
+        "api_btts_2t": 3.26,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 47.0,
+        "comp_ataque_visit": 53.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 7.0,
+        "comp_forma_local": 54.0,
+        "comp_forma_visit": 46.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -115303,7 +115679,9 @@
       "vip_btts": null,
       "vip_nivel": null,
       "candidatas_vip": [],
-      "obs_senales": [],
+      "obs_senales": [
+        "obs_forma_pareja_btts"
+      ],
       "casi_vip": false,
       "no_btts": [],
       "cuota_btts_no": 2.5,
@@ -115403,7 +115781,17 @@
         "api_cs_local": 3.75,
         "api_cs_visit": 5.0,
         "api_btts_1t": 3.37,
-        "api_btts_2t": 2.63
+        "api_btts_2t": 2.63,
+        "pred_pct_local": 35.0,
+        "pred_pct_visit": 30.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 56.0,
+        "comp_ataque_visit": 44.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 7.0,
+        "comp_forma_local": 50.0,
+        "comp_forma_visit": 50.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -115604,7 +115992,17 @@
         "api_cs_local": 3.0,
         "api_cs_visit": 3.75,
         "api_btts_1t": 4.45,
-        "api_btts_2t": 3.34
+        "api_btts_2t": 3.34,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 67.0,
+        "comp_ataque_visit": 33.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 4.0,
+        "comp_forma_local": 55.0,
+        "comp_forma_visit": 45.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -116022,7 +116420,17 @@
         "api_cs_local": 2.25,
         "api_cs_visit": 5.5,
         "api_btts_1t": 4.45,
-        "api_btts_2t": 3.4
+        "api_btts_2t": 3.4,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 65.0,
+        "comp_ataque_visit": 35.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 5.0,
+        "comp_forma_local": 71.0,
+        "comp_forma_visit": 29.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -116223,7 +116631,17 @@
         "api_cs_local": 4.33,
         "api_cs_visit": 3.0,
         "api_btts_1t": 4.05,
-        "api_btts_2t": 3.04
+        "api_btts_2t": 3.04,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 67.0,
+        "comp_ataque_visit": 33.0,
+        "h2h_n": 9.0,
+        "h2h_btts": 6.0,
+        "comp_forma_local": 60.0,
+        "comp_forma_visit": 40.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -116421,7 +116839,17 @@
         "api_cs_local": 4.33,
         "api_cs_visit": 3.75,
         "api_btts_1t": 3.64,
-        "api_btts_2t": 2.77
+        "api_btts_2t": 2.77,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 9.0,
+        "comp_ataque_visit": 91.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 6.0,
+        "comp_forma_local": 0.0,
+        "comp_forma_visit": 100.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -116621,7 +117049,17 @@
         "api_cs_local": 3.0,
         "api_cs_visit": 5.0,
         "api_btts_1t": 3.84,
-        "api_btts_2t": 2.93
+        "api_btts_2t": 2.93,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 50.0,
+        "comp_ataque_visit": 50.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 5.0,
+        "comp_forma_local": 73.0,
+        "comp_forma_visit": 27.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -116823,7 +117261,17 @@
         "api_cs_local": 2.5,
         "api_cs_visit": 9.0,
         "api_btts_1t": 3.64,
-        "api_btts_2t": 2.84
+        "api_btts_2t": 2.84,
+        "pred_pct_local": 35.0,
+        "pred_pct_visit": 30.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 64.0,
+        "comp_ataque_visit": 36.0,
+        "h2h_n": 3.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 54.0,
+        "comp_forma_visit": 46.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -117030,7 +117478,17 @@
         "api_btts_1t": 4.03,
         "api_btts_2t": 2.98,
         "les_local_n": 6.0,
-        "les_visit_n": 5.0
+        "les_visit_n": 5.0,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 43.0,
+        "comp_ataque_visit": 57.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 5.0,
+        "comp_forma_local": 47.0,
+        "comp_forma_visit": 53.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -117437,7 +117895,17 @@
         "api_btts_1t": 3.64,
         "api_btts_2t": 2.75,
         "les_local_n": 7.0,
-        "les_visit_n": 5.0
+        "les_visit_n": 5.0,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 25.0,
+        "comp_ataque_visit": 75.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 4.0,
+        "comp_forma_local": 33.0,
+        "comp_forma_visit": 67.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -117645,7 +118113,17 @@
         "api_btts_1t": 4.3,
         "api_btts_2t": 3.3,
         "les_local_n": 4.0,
-        "les_visit_n": 5.0
+        "les_visit_n": 5.0,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 33.0,
+        "comp_ataque_visit": 67.0,
+        "h2h_n": 2.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 40.0,
+        "comp_forma_visit": 60.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -118059,7 +118537,17 @@
         "api_btts_1t": 4.15,
         "api_btts_2t": 3.04,
         "les_local_n": 5.0,
-        "les_visit_n": 8.0
+        "les_visit_n": 8.0,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 65.0,
+        "comp_ataque_visit": 35.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 7.0,
+        "comp_forma_local": 60.0,
+        "comp_forma_visit": 40.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -118156,7 +118644,9 @@
       "vip_btts": null,
       "vip_nivel": null,
       "candidatas_vip": [],
-      "obs_senales": [],
+      "obs_senales": [
+        "obs_forma_pareja_btts"
+      ],
       "casi_vip": false,
       "no_btts": [],
       "cuota_btts_no": 2.39,
@@ -118260,7 +118750,17 @@
         "api_btts_1t": 3.56,
         "api_btts_2t": 2.68,
         "les_local_n": 4.0,
-        "les_visit_n": 2.0
+        "les_visit_n": 2.0,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 75.0,
+        "comp_ataque_visit": 25.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 4.0,
+        "comp_forma_local": 50.0,
+        "comp_forma_visit": 50.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -118878,7 +119378,17 @@
         "api_btts_1t": 3.75,
         "api_btts_2t": 2.83,
         "les_local_n": 2.0,
-        "les_visit_n": 6.0
+        "les_visit_n": 6.0,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 59.0,
+        "comp_ataque_visit": 41.0,
+        "h2h_n": 2.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 59.0,
+        "comp_forma_visit": 41.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -119079,7 +119589,17 @@
         "api_btts_1t": 3.64,
         "api_btts_2t": 2.68,
         "les_local_n": 6.0,
-        "les_visit_n": 6.0
+        "les_visit_n": 6.0,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 69.0,
+        "comp_ataque_visit": 31.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 5.0,
+        "comp_forma_local": 85.0,
+        "comp_forma_visit": 15.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -119187,20 +119707,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "rescate_oro_fuerte",
-            "rango": [
-              1.47,
-              1.62
-            ],
-            "roi": 15.4
-          },
-          {
             "senal": "rescate_elite",
             "rango": [
               1.46,
               1.66
             ],
             "roi": 10.7
+          },
+          {
+            "senal": "rescate_oro_fuerte",
+            "rango": [
+              1.47,
+              1.62
+            ],
+            "roi": 15.4
           }
         ]
       },
@@ -119298,7 +119818,17 @@
         "api_btts_1t": 3.49,
         "api_btts_2t": 2.62,
         "les_local_n": 2.0,
-        "les_visit_n": 2.0
+        "les_visit_n": 2.0,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 53.0,
+        "comp_ataque_visit": 47.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 5.0,
+        "comp_forma_local": 43.0,
+        "comp_forma_visit": 57.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -119498,7 +120028,17 @@
         "api_cs_local": 4.5,
         "api_cs_visit": 3.0,
         "api_btts_1t": 3.66,
-        "api_btts_2t": 2.83
+        "api_btts_2t": 2.83,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 33.0,
+        "comp_ataque_visit": 67.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 6.0,
+        "comp_forma_local": 44.0,
+        "comp_forma_visit": 56.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -120079,7 +120619,17 @@
         "api_cs_local": 4.0,
         "api_cs_visit": 4.33,
         "api_btts_1t": 3.34,
-        "api_btts_2t": 2.53
+        "api_btts_2t": 2.53,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 31.0,
+        "comp_ataque_visit": 69.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 7.0,
+        "comp_forma_local": 33.0,
+        "comp_forma_visit": 67.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -120268,7 +120818,18 @@
         "btts": null,
         "o25": null
       },
-      "api_extra": null,
+      "api_extra": {
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 64.0,
+        "comp_ataque_visit": 36.0,
+        "h2h_n": 1.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 71.0,
+        "comp_forma_visit": 29.0
+      },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
       "resultado_btts": null,
@@ -120456,7 +121017,18 @@
         "btts": null,
         "o25": null
       },
-      "api_extra": null,
+      "api_extra": {
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -3.5,
+        "comp_ataque_local": 30.0,
+        "comp_ataque_visit": 70.0,
+        "h2h_n": 6.0,
+        "h2h_btts": 4.0,
+        "comp_forma_local": 29.0,
+        "comp_forma_visit": 71.0
+      },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
       "resultado_btts": null,
@@ -121173,6 +121745,22 @@
       "cuota_confianza": {
         "BTTS": [
           {
+            "senal": "idx_btts_top05",
+            "rango": [
+              1.75,
+              1.84
+            ],
+            "roi": 14.3
+          },
+          {
+            "senal": "idx_btts_top10",
+            "rango": [
+              1.75,
+              1.84
+            ],
+            "roi": 12.4
+          },
+          {
             "senal": "franja1.65-1.80_base",
             "rango": [
               1.65,
@@ -121187,22 +121775,6 @@
               1.79
             ],
             "roi": 13.3
-          },
-          {
-            "senal": "idx_btts_top10",
-            "rango": [
-              1.75,
-              1.84
-            ],
-            "roi": 12.4
-          },
-          {
-            "senal": "idx_btts_top05",
-            "rango": [
-              1.75,
-              1.84
-            ],
-            "roi": 14.3
           }
         ]
       },
@@ -121919,7 +122491,17 @@
         "api_cs_local": 2.5,
         "api_cs_visit": 5.0,
         "api_btts_1t": 4.25,
-        "api_btts_2t": 3.2
+        "api_btts_2t": 3.2,
+        "pred_pct_local": 35.0,
+        "pred_pct_visit": 30.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 33.0,
+        "comp_ataque_visit": 67.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 3.0,
+        "comp_forma_local": 75.0,
+        "comp_forma_visit": 25.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -124193,22 +124775,6 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "franja1.65-1.80_base",
-            "rango": [
-              1.65,
-              1.79
-            ],
-            "roi": 3.1
-          },
-          {
-            "senal": "franja_reforzada",
-            "rango": [
-              1.65,
-              1.79
-            ],
-            "roi": 13.3
-          },
-          {
             "senal": "apuesta_top_btts",
             "rango": [
               1.65,
@@ -124223,6 +124789,22 @@
               1.84
             ],
             "roi": 9.7
+          },
+          {
+            "senal": "franja1.65-1.80_base",
+            "rango": [
+              1.65,
+              1.79
+            ],
+            "roi": 3.1
+          },
+          {
+            "senal": "franja_reforzada",
+            "rango": [
+              1.65,
+              1.79
+            ],
+            "roi": 13.3
           }
         ],
         "Combinada": [
@@ -126085,12 +126667,12 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "s1_vip_valor",
+            "senal": "camino_normal_VIP+",
             "rango": [
               1.45,
-              1.64
+              1.69
             ],
-            "roi": 5.9
+            "roi": 8.8
           },
           {
             "senal": "estable_gc_fallo_plus",
@@ -126101,12 +126683,12 @@
             "roi": 10.3
           },
           {
-            "senal": "camino_normal_VIP+",
+            "senal": "s1_vip_valor",
             "rango": [
               1.45,
-              1.69
+              1.64
             ],
-            "roi": 8.8
+            "roi": 5.9
           },
           {
             "senal": "centinela_plus",
@@ -126119,20 +126701,20 @@
         ],
         "Combinada": [
           {
-            "senal": "combo_ppg_gf_xga",
-            "rango": [
-              1.55,
-              1.65
-            ],
-            "roi": 4.5
-          },
-          {
             "senal": "idx_combo_top20",
             "rango": [
               1.45,
               1.6
             ],
             "roi": 5.3
+          },
+          {
+            "senal": "combo_ppg_gf_xga",
+            "rango": [
+              1.55,
+              1.65
+            ],
+            "roi": 4.5
           }
         ]
       },
@@ -126562,20 +127144,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "franja_reforzada",
-            "rango": [
-              1.65,
-              1.79
-            ],
-            "roi": 13.3
-          },
-          {
             "senal": "franja1.65-1.80_base",
             "rango": [
               1.65,
               1.79
             ],
             "roi": 3.1
+          },
+          {
+            "senal": "franja_reforzada",
+            "rango": [
+              1.65,
+              1.79
+            ],
+            "roi": 13.3
           }
         ],
         "Over 2.5": [
@@ -130261,20 +130843,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "rescate_oro_fuerte",
-            "rango": [
-              1.47,
-              1.62
-            ],
-            "roi": 15.4
-          },
-          {
             "senal": "rescate_elite",
             "rango": [
               1.46,
               1.66
             ],
             "roi": 10.7
+          },
+          {
+            "senal": "rescate_oro_fuerte",
+            "rango": [
+              1.47,
+              1.62
+            ],
+            "roi": 15.4
           }
         ]
       },
@@ -132807,7 +133389,16 @@
         "api_marca_local": 1.25,
         "api_marca_visit": 1.16,
         "api_btts_1t": 3.74,
-        "api_btts_2t": 2.79
+        "api_btts_2t": 2.79,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 55.0,
+        "comp_ataque_visit": 45.0,
+        "h2h_n": 0.0,
+        "comp_forma_local": 46.0,
+        "comp_forma_visit": 54.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -133210,7 +133801,17 @@
         "api_marca_local": 1.22,
         "api_marca_visit": 1.44,
         "api_btts_1t": 5.1,
-        "api_btts_2t": 3.74
+        "api_btts_2t": 3.74,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 55.0,
+        "comp_ataque_visit": 45.0,
+        "h2h_n": 4.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 67.0,
+        "comp_forma_visit": 33.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -134009,7 +134610,16 @@
         "api_marca_local": 1.16,
         "api_marca_visit": 1.51,
         "api_btts_1t": 5.25,
-        "api_btts_2t": 3.74
+        "api_btts_2t": 3.74,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 53.0,
+        "comp_ataque_visit": 47.0,
+        "h2h_n": 0.0,
+        "comp_forma_local": 53.0,
+        "comp_forma_visit": 47.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -134420,7 +135030,17 @@
         "api_marca_local": 1.12,
         "api_marca_visit": 1.44,
         "api_btts_1t": 4.45,
-        "api_btts_2t": 3.28
+        "api_btts_2t": 3.28,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 42.0,
+        "comp_ataque_visit": 58.0,
+        "h2h_n": 6.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 54.0,
+        "comp_forma_visit": 46.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -137672,7 +138292,17 @@
         "api_marca_local": 1.12,
         "api_marca_visit": 1.58,
         "api_btts_1t": 4.85,
-        "api_btts_2t": 3.64
+        "api_btts_2t": 3.64,
+        "pred_pct_local": 50.0,
+        "pred_pct_visit": 0.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 69.0,
+        "comp_ataque_visit": 31.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 3.0,
+        "comp_forma_local": 73.0,
+        "comp_forma_visit": 27.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -141049,9 +141679,8 @@
         "api_cs_visit": 13.0,
         "api_btts_1t": 3.1,
         "api_btts_2t": 2.41,
-        "les_local_n": 9.0,
+        "les_local_n": 7.0,
         "les_visit_n": 10.0,
-        "les_goleador_local": "M. Olise (7 goles)",
         "pred_pct_local": 45.0,
         "pred_pct_visit": 10.0,
         "pred_goles_local": -3.5,
@@ -141602,20 +142231,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "estable_gc_fallo_plus",
-            "rango": [
-              1.45,
-              1.59
-            ],
-            "roi": 10.3
-          },
-          {
             "senal": "bastion_plus",
             "rango": [
               1.45,
               1.54
             ],
             "roi": 2.8
+          },
+          {
+            "senal": "estable_gc_fallo_plus",
+            "rango": [
+              1.45,
+              1.59
+            ],
+            "roi": 10.3
           },
           {
             "senal": "estable_btts_fallo_plus",
@@ -141930,7 +142559,17 @@
         "api_btts_1t": 3.02,
         "api_btts_2t": 2.36,
         "les_local_n": 2.0,
-        "les_visit_n": 2.0
+        "les_visit_n": 2.0,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 54.0,
+        "comp_ataque_visit": 46.0,
+        "h2h_n": 4.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 69.0,
+        "comp_forma_visit": 31.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -142539,7 +143178,17 @@
         "api_btts_1t": 3.4,
         "api_btts_2t": 2.63,
         "les_local_n": 0.0,
-        "les_visit_n": 4.0
+        "les_visit_n": 4.0,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 63.0,
+        "comp_ataque_visit": 38.0,
+        "h2h_n": 4.0,
+        "h2h_btts": 2.0,
+        "comp_forma_local": 46.0,
+        "comp_forma_visit": 54.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -142737,7 +143386,17 @@
         "api_btts_1t": 3.4,
         "api_btts_2t": 2.62,
         "les_local_n": 3.0,
-        "les_visit_n": 8.0
+        "les_visit_n": 8.0,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 42.0,
+        "comp_ataque_visit": 58.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 6.0,
+        "comp_forma_local": 46.0,
+        "comp_forma_visit": 54.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -147690,7 +148349,17 @@
         "api_cs_local": 2.62,
         "api_cs_visit": 3.5,
         "api_btts_1t": 5.2,
-        "api_btts_2t": 3.74
+        "api_btts_2t": 3.74,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 46.0,
+        "comp_ataque_visit": 54.0,
+        "h2h_n": 1.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 60.0,
+        "comp_forma_visit": 40.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -151046,7 +151715,17 @@
         "btts": null,
         "o25": null
       },
-      "api_extra": null,
+      "api_extra": {
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 56.0,
+        "comp_ataque_visit": 44.0,
+        "h2h_n": 0.0,
+        "comp_forma_local": 33.0,
+        "comp_forma_visit": 67.0
+      },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
       "resultado_btts": null,
@@ -152913,7 +153592,17 @@
       "api_extra": {
         "api_marca_visit": 2.01,
         "api_btts_1t": 4.55,
-        "api_btts_2t": 3.58
+        "api_btts_2t": 3.58,
+        "pred_pct_local": 50.0,
+        "pred_pct_visit": 0.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 73.0,
+        "comp_ataque_visit": 27.0,
+        "h2h_n": 1.0,
+        "h2h_btts": 0.0,
+        "comp_forma_local": 100.0,
+        "comp_forma_visit": 0.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -153216,7 +153905,9 @@
       "vip_btts": null,
       "vip_nivel": null,
       "candidatas_vip": [],
-      "obs_senales": [],
+      "obs_senales": [
+        "obs_forma_pareja_btts"
+      ],
       "casi_vip": false,
       "no_btts": [
         "no_ataque_seco"
@@ -153314,7 +154005,17 @@
         "api_marca_local": 1.06,
         "api_marca_visit": 1.21,
         "api_btts_1t": 3.14,
-        "api_btts_2t": 2.41
+        "api_btts_2t": 2.41,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 50.0,
+        "comp_ataque_visit": 50.0,
+        "h2h_n": 1.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 50.0,
+        "comp_forma_visit": 50.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -153411,7 +154112,9 @@
       "vip_btts": null,
       "vip_nivel": null,
       "candidatas_vip": [],
-      "obs_senales": [],
+      "obs_senales": [
+        "obs_forma_pareja_btts"
+      ],
       "casi_vip": false,
       "no_btts": [
         "no_ataque_seco",
@@ -153514,7 +154217,17 @@
       "api_extra": {
         "api_marca_visit": 1.48,
         "api_btts_1t": 3.66,
-        "api_btts_2t": 2.79
+        "api_btts_2t": 2.79,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 50.0,
+        "comp_ataque_visit": 50.0,
+        "h2h_n": 8.0,
+        "h2h_btts": 5.0,
+        "comp_forma_local": 50.0,
+        "comp_forma_visit": 50.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -155146,7 +155859,17 @@
         "api_marca_local": 1.26,
         "api_marca_visit": 1.03,
         "api_btts_1t": 3.12,
-        "api_btts_2t": 2.41
+        "api_btts_2t": 2.41,
+        "pred_pct_local": 0.0,
+        "pred_pct_visit": 50.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -4.5,
+        "comp_ataque_local": 39.0,
+        "comp_ataque_visit": 61.0,
+        "h2h_n": 2.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 37.0,
+        "comp_forma_visit": 63.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -160060,20 +160783,20 @@
       "cuota_confianza": {
         "Combinada": [
           {
-            "senal": "combo_banda_media_gf_max",
-            "rango": [
-              2.1,
-              2.16
-            ],
-            "roi": 7.4
-          },
-          {
             "senal": "idx_combo_top10",
             "rango": [
               2.11,
               2.24
             ],
             "roi": 19.8
+          },
+          {
+            "senal": "combo_banda_media_gf_max",
+            "rango": [
+              2.1,
+              2.16
+            ],
+            "roi": 7.4
           }
         ]
       },
@@ -160502,20 +161225,20 @@
       "cuota_confianza": {
         "Over 2.5": [
           {
-            "senal": "o25_favorito_fallo_bajo",
-            "rango": [
-              1.35,
-              1.4
-            ],
-            "roi": 14.8
-          },
-          {
             "senal": "o25_gf_max_btts_xg",
             "rango": [
               1.3,
               1.39
             ],
             "roi": 1.7
+          },
+          {
+            "senal": "o25_favorito_fallo_bajo",
+            "rango": [
+              1.35,
+              1.4
+            ],
+            "roi": 14.8
           }
         ]
       },
@@ -160732,12 +161455,12 @@
             "roi": 10.1
           },
           {
-            "senal": "avg2h_edge",
+            "senal": "idx_btts_top05",
             "rango": [
-              1.4,
-              1.89
+              1.75,
+              1.84
             ],
-            "roi": 13.9
+            "roi": 14.3
           },
           {
             "senal": "idx_btts_top10",
@@ -160748,20 +161471,20 @@
             "roi": 12.4
           },
           {
-            "senal": "idx_btts_top05",
-            "rango": [
-              1.75,
-              1.84
-            ],
-            "roi": 14.3
-          },
-          {
             "senal": "premium",
             "rango": [
               1.65,
               1.84
             ],
             "roi": 9.7
+          },
+          {
+            "senal": "avg2h_edge",
+            "rango": [
+              1.4,
+              1.89
+            ],
+            "roi": 13.9
           }
         ],
         "Over 2.5": [
@@ -162068,20 +162791,20 @@
         ],
         "Combinada": [
           {
-            "senal": "combo_ppg_gf_xga",
-            "rango": [
-              1.55,
-              1.65
-            ],
-            "roi": 4.5
-          },
-          {
             "senal": "idx_combo_top20",
             "rango": [
               1.45,
               1.6
             ],
             "roi": 5.3
+          },
+          {
+            "senal": "combo_ppg_gf_xga",
+            "rango": [
+              1.55,
+              1.65
+            ],
+            "roi": 4.5
           }
         ]
       },
@@ -163727,22 +164450,6 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "s1_vip_valor",
-            "rango": [
-              1.45,
-              1.64
-            ],
-            "roi": 5.9
-          },
-          {
-            "senal": "estable_gc_fallo_plus",
-            "rango": [
-              1.45,
-              1.59
-            ],
-            "roi": 10.3
-          },
-          {
             "senal": "bastion_plus",
             "rango": [
               1.45,
@@ -163759,20 +164466,12 @@
             "roi": 8.8
           },
           {
-            "senal": "pilares_cuota_1.40-1.55",
+            "senal": "estable_gc_fallo_plus",
             "rango": [
               1.45,
-              1.55
+              1.59
             ],
-            "roi": 4.2
-          },
-          {
-            "senal": "stake9_fallo_gc",
-            "rango": [
-              1.45,
-              1.54
-            ],
-            "roi": 10.2
+            "roi": 10.3
           },
           {
             "senal": "centinela_plus",
@@ -163783,20 +164482,44 @@
             "roi": 4.5
           },
           {
-            "senal": "VIP_reforzado",
-            "rango": [
-              1.45,
-              1.54
-            ],
-            "roi": 16.5
-          },
-          {
             "senal": "corona",
             "rango": [
               1.45,
               1.55
             ],
             "roi": 22.8
+          },
+          {
+            "senal": "stake9_fallo_gc",
+            "rango": [
+              1.45,
+              1.54
+            ],
+            "roi": 10.2
+          },
+          {
+            "senal": "pilares_cuota_1.40-1.55",
+            "rango": [
+              1.45,
+              1.55
+            ],
+            "roi": 4.2
+          },
+          {
+            "senal": "s1_vip_valor",
+            "rango": [
+              1.45,
+              1.64
+            ],
+            "roi": 5.9
+          },
+          {
+            "senal": "VIP_reforzado",
+            "rango": [
+              1.45,
+              1.54
+            ],
+            "roi": 16.5
           }
         ]
       },
@@ -166778,7 +167501,17 @@
         "api_cs_local": 3.75,
         "api_cs_visit": 4.5,
         "api_btts_1t": 3.48,
-        "api_btts_2t": 2.6
+        "api_btts_2t": 2.6,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 54.0,
+        "comp_ataque_visit": 46.0,
+        "h2h_n": 5.0,
+        "h2h_btts": 5.0,
+        "comp_forma_local": 65.0,
+        "comp_forma_visit": 35.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -166978,7 +167711,17 @@
         "api_cs_local": 2.75,
         "api_cs_visit": 6.5,
         "api_btts_1t": 3.65,
-        "api_btts_2t": 2.75
+        "api_btts_2t": 2.75,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 50.0,
+        "comp_ataque_visit": 50.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 7.0,
+        "comp_forma_local": 38.0,
+        "comp_forma_visit": 63.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -167425,7 +168168,17 @@
         "api_cs_local": 3.5,
         "api_cs_visit": 5.0,
         "api_btts_1t": 3.34,
-        "api_btts_2t": 2.51
+        "api_btts_2t": 2.51,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 57.0,
+        "comp_ataque_visit": 43.0,
+        "h2h_n": 3.0,
+        "h2h_btts": 2.0,
+        "comp_forma_local": 82.0,
+        "comp_forma_visit": 18.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -167622,7 +168375,17 @@
         "api_cs_local": 3.75,
         "api_cs_visit": 3.75,
         "api_btts_1t": 3.74,
-        "api_btts_2t": 2.84
+        "api_btts_2t": 2.84,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 29.0,
+        "comp_ataque_visit": 71.0,
+        "h2h_n": 1.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 33.0,
+        "comp_forma_visit": 67.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -167824,7 +168587,17 @@
         "api_cs_local": 3.75,
         "api_cs_visit": 3.0,
         "api_btts_1t": 4.2,
-        "api_btts_2t": 3.08
+        "api_btts_2t": 3.08,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 24.0,
+        "comp_ataque_visit": 76.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 3.0,
+        "comp_forma_local": 31.0,
+        "comp_forma_visit": 69.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -168025,7 +168798,17 @@
         "api_cs_local": 4.33,
         "api_cs_visit": 3.5,
         "api_btts_1t": 3.56,
-        "api_btts_2t": 2.67
+        "api_btts_2t": 2.67,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 53.0,
+        "comp_ataque_visit": 47.0,
+        "h2h_n": 5.0,
+        "h2h_btts": 2.0,
+        "comp_forma_local": 47.0,
+        "comp_forma_visit": 53.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -168122,7 +168905,9 @@
       "vip_btts": null,
       "vip_nivel": null,
       "candidatas_vip": [],
-      "obs_senales": [],
+      "obs_senales": [
+        "obs_forma_pareja_btts"
+      ],
       "casi_vip": false,
       "no_btts": [
         "no_ataque_seco"
@@ -168224,7 +169009,17 @@
         "api_cs_local": 3.4,
         "api_cs_visit": 5.5,
         "api_btts_1t": 3.34,
-        "api_btts_2t": 2.5
+        "api_btts_2t": 2.5,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 44.0,
+        "comp_ataque_visit": 56.0,
+        "h2h_n": 3.0,
+        "h2h_btts": 3.0,
+        "comp_forma_local": 50.0,
+        "comp_forma_visit": 50.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -168427,7 +169222,17 @@
         "api_cs_local": 3.0,
         "api_cs_visit": 5.5,
         "api_btts_1t": 3.48,
-        "api_btts_2t": 2.64
+        "api_btts_2t": 2.64,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 59.0,
+        "comp_ataque_visit": 41.0,
+        "h2h_n": 1.0,
+        "h2h_btts": 0.0,
+        "comp_forma_local": 62.0,
+        "comp_forma_visit": 38.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -168626,7 +169431,17 @@
         "api_cs_local": 2.62,
         "api_cs_visit": 5.0,
         "api_btts_1t": 4.15,
-        "api_btts_2t": 3.04
+        "api_btts_2t": 3.04,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 31.0,
+        "comp_ataque_visit": 69.0,
+        "h2h_n": 1.0,
+        "h2h_btts": 0.0,
+        "comp_forma_local": 47.0,
+        "comp_forma_visit": 53.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -168827,7 +169642,17 @@
         "api_cs_local": 6.5,
         "api_cs_visit": 3.0,
         "api_btts_1t": 3.34,
-        "api_btts_2t": 2.57
+        "api_btts_2t": 2.57,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 38.0,
+        "comp_ataque_visit": 63.0,
+        "h2h_n": 5.0,
+        "h2h_btts": 4.0,
+        "comp_forma_local": 11.0,
+        "comp_forma_visit": 89.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -169027,7 +169852,17 @@
         "api_cs_local": 4.0,
         "api_cs_visit": 2.75,
         "api_btts_1t": 4.15,
-        "api_btts_2t": 3.04
+        "api_btts_2t": 3.04,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 50.0,
+        "comp_ataque_visit": 50.0,
+        "h2h_n": 1.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 41.0,
+        "comp_forma_visit": 59.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -169223,7 +170058,17 @@
         "api_cs_local": 2.75,
         "api_cs_visit": 7.0,
         "api_btts_1t": 3.34,
-        "api_btts_2t": 2.57
+        "api_btts_2t": 2.57,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 59.0,
+        "comp_ataque_visit": 41.0,
+        "h2h_n": 1.0,
+        "h2h_btts": 0.0,
+        "comp_forma_local": 69.0,
+        "comp_forma_visit": 31.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -169320,7 +170165,9 @@
       "vip_btts": null,
       "vip_nivel": null,
       "candidatas_vip": [],
-      "obs_senales": [],
+      "obs_senales": [
+        "obs_forma_pareja_btts"
+      ],
       "casi_vip": false,
       "no_btts": [],
       "cuota_btts_no": 2.5,
@@ -169420,7 +170267,15 @@
         "api_cs_local": 3.4,
         "api_cs_visit": 5.5,
         "api_btts_1t": 3.34,
-        "api_btts_2t": 2.54
+        "api_btts_2t": 2.54,
+        "pred_pct_local": 33.0,
+        "pred_pct_visit": 33.0,
+        "comp_ataque_local": 50.0,
+        "comp_ataque_visit": 50.0,
+        "h2h_n": 3.0,
+        "h2h_btts": 2.0,
+        "comp_forma_local": 50.0,
+        "comp_forma_visit": 50.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -169616,7 +170471,17 @@
         "api_cs_local": 3.0,
         "api_cs_visit": 7.5,
         "api_btts_1t": 3.2,
-        "api_btts_2t": 2.45
+        "api_btts_2t": 2.45,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 58.0,
+        "comp_ataque_visit": 42.0,
+        "h2h_n": 9.0,
+        "h2h_btts": 3.0,
+        "comp_forma_local": 91.0,
+        "comp_forma_visit": 9.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -169819,7 +170684,17 @@
         "api_cs_local": 4.33,
         "api_cs_visit": 4.0,
         "api_btts_1t": 3.42,
-        "api_btts_2t": 2.54
+        "api_btts_2t": 2.54,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 47.0,
+        "comp_ataque_visit": 53.0,
+        "h2h_n": 1.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 47.0,
+        "comp_forma_visit": 53.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -170016,7 +170891,17 @@
         "api_cs_local": 5.5,
         "api_cs_visit": 3.0,
         "api_btts_1t": 3.84,
-        "api_btts_2t": 2.84
+        "api_btts_2t": 2.84,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 40.0,
+        "comp_ataque_visit": 60.0,
+        "h2h_n": 2.0,
+        "h2h_btts": 0.0,
+        "comp_forma_local": 21.0,
+        "comp_forma_visit": 79.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -170215,7 +171100,17 @@
         "api_cs_local": 4.33,
         "api_cs_visit": 3.25,
         "api_btts_1t": 3.84,
-        "api_btts_2t": 2.84
+        "api_btts_2t": 2.84,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 22.0,
+        "comp_ataque_visit": 78.0,
+        "h2h_n": 7.0,
+        "h2h_btts": 3.0,
+        "comp_forma_local": 22.0,
+        "comp_forma_visit": 78.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -170312,7 +171207,9 @@
       "vip_btts": null,
       "vip_nivel": null,
       "candidatas_vip": [],
-      "obs_senales": [],
+      "obs_senales": [
+        "obs_forma_pareja_btts"
+      ],
       "casi_vip": false,
       "no_btts": [],
       "cuota_btts_no": 2.53,
@@ -170412,7 +171309,17 @@
         "api_cs_local": 3.75,
         "api_cs_visit": 4.5,
         "api_btts_1t": 3.34,
-        "api_btts_2t": 2.54
+        "api_btts_2t": 2.54,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 31.0,
+        "comp_ataque_visit": 69.0,
+        "h2h_n": 9.0,
+        "h2h_btts": 5.0,
+        "comp_forma_local": 50.0,
+        "comp_forma_visit": 50.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -170608,7 +171515,17 @@
         "api_cs_local": 2.2,
         "api_cs_visit": 8.5,
         "api_btts_1t": 3.48,
-        "api_btts_2t": 2.71
+        "api_btts_2t": 2.71,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 50.0,
+        "comp_ataque_visit": 50.0,
+        "h2h_n": 2.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 70.0,
+        "comp_forma_visit": 30.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -170808,7 +171725,17 @@
         "api_cs_local": 3.4,
         "api_cs_visit": 4.33,
         "api_btts_1t": 3.84,
-        "api_btts_2t": 2.84
+        "api_btts_2t": 2.84,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 62.0,
+        "comp_ataque_visit": 38.0,
+        "h2h_n": 3.0,
+        "h2h_btts": 2.0,
+        "comp_forma_local": 60.0,
+        "comp_forma_visit": 40.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -171324,7 +172251,8 @@
       "vip_nivel": null,
       "candidatas_vip": [],
       "obs_senales": [
-        "obs_o25_gctotal"
+        "obs_o25_gctotal",
+        "obs_forma_pareja_btts"
       ],
       "casi_vip": false,
       "no_btts": [
@@ -171428,7 +172356,17 @@
         "api_cs_local": 2.62,
         "api_cs_visit": 5.0,
         "api_btts_1t": 4.05,
-        "api_btts_2t": 2.93
+        "api_btts_2t": 2.93,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 58.0,
+        "comp_ataque_visit": 42.0,
+        "h2h_n": 5.0,
+        "h2h_btts": 3.0,
+        "comp_forma_local": 48.0,
+        "comp_forma_visit": 52.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -172237,7 +173175,17 @@
         "api_marca_local": 1.26,
         "api_marca_visit": 1.35,
         "api_btts_1t": 5.1,
-        "api_btts_2t": 3.66
+        "api_btts_2t": 3.66,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 33.0,
+        "comp_ataque_visit": 67.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 4.0,
+        "comp_forma_local": 44.0,
+        "comp_forma_visit": 56.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -179822,7 +180770,17 @@
         "api_marca_local": 1.13,
         "api_marca_visit": 1.28,
         "api_btts_1t": 3.75,
-        "api_btts_2t": 2.83
+        "api_btts_2t": 2.83,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 44.0,
+        "comp_ataque_visit": 56.0,
+        "h2h_n": 3.0,
+        "h2h_btts": 0.0,
+        "comp_forma_local": 43.0,
+        "comp_forma_visit": 57.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -180219,7 +181177,17 @@
         "api_marca_local": 1.54,
         "api_marca_visit": 1.05,
         "api_btts_1t": 4.25,
-        "api_btts_2t": 3.2
+        "api_btts_2t": 3.2,
+        "pred_pct_local": 0.0,
+        "pred_pct_visit": 50.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -3.5,
+        "comp_ataque_local": 29.0,
+        "comp_ataque_visit": 71.0,
+        "h2h_n": 7.0,
+        "h2h_btts": 5.0,
+        "comp_forma_local": 32.0,
+        "comp_forma_visit": 68.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -180618,7 +181586,17 @@
         "api_marca_local": 1.1,
         "api_marca_visit": 1.39,
         "api_btts_1t": 4.2,
-        "api_btts_2t": 3.12
+        "api_btts_2t": 3.12,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 53.0,
+        "comp_ataque_visit": 47.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 7.0,
+        "comp_forma_local": 60.0,
+        "comp_forma_visit": 40.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -180818,7 +181796,17 @@
         "api_marca_local": 1.24,
         "api_marca_visit": 1.18,
         "api_btts_1t": 3.88,
-        "api_btts_2t": 2.92
+        "api_btts_2t": 2.92,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 25.0,
+        "comp_ataque_visit": 75.0,
+        "h2h_n": 5.0,
+        "h2h_btts": 2.0,
+        "comp_forma_local": 33.0,
+        "comp_forma_visit": 67.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -180915,7 +181903,9 @@
       "vip_btts": null,
       "vip_nivel": null,
       "candidatas_vip": [],
-      "obs_senales": [],
+      "obs_senales": [
+        "obs_forma_pareja_btts"
+      ],
       "casi_vip": false,
       "no_btts": [
         "no_ataque_seco"
@@ -181016,7 +182006,17 @@
         "api_marca_local": 1.13,
         "api_marca_visit": 1.42,
         "api_btts_1t": 4.5,
-        "api_btts_2t": 3.28
+        "api_btts_2t": 3.28,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 38.0,
+        "comp_ataque_visit": 63.0,
+        "h2h_n": 9.0,
+        "h2h_btts": 5.0,
+        "comp_forma_local": 50.0,
+        "comp_forma_visit": 50.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -181212,7 +182212,17 @@
         "api_marca_local": 1.28,
         "api_marca_visit": 1.12,
         "api_btts_1t": 3.98,
-        "api_btts_2t": 2.92
+        "api_btts_2t": 2.92,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 58.0,
+        "comp_ataque_visit": 42.0,
+        "h2h_n": 1.0,
+        "h2h_btts": 0.0,
+        "comp_forma_local": 27.0,
+        "comp_forma_visit": 73.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -181418,7 +182428,17 @@
         "api_marca_local": 1.15,
         "api_marca_visit": 1.37,
         "api_btts_1t": 4.4,
-        "api_btts_2t": 3.28
+        "api_btts_2t": 3.28,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 70.0,
+        "comp_ataque_visit": 30.0,
+        "h2h_n": 1.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 56.0,
+        "comp_forma_visit": 44.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -185743,7 +186763,17 @@
         "api_cs_local": 3.25,
         "api_cs_visit": 2.75,
         "api_btts_1t": 4.95,
-        "api_btts_2t": 3.56
+        "api_btts_2t": 3.56,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 20.0,
+        "comp_ataque_visit": 80.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 6.0,
+        "comp_forma_local": 33.0,
+        "comp_forma_visit": 67.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -185943,13 +186973,14 @@
       },
       "api_extra": {
         "api_marca_local": 1.1,
-        "api_marca_visit": 1.44,
+        "api_marca_visit": 1.46,
         "api_cs_local": 2.5,
-        "api_cs_visit": 5.5,
-        "api_btts_1t": 4.15,
+        "api_cs_visit": 6.0,
+        "api_btts_1t": 4.1,
         "api_btts_2t": 3.14,
         "les_local_n": 3.0,
-        "les_visit_n": 8.0,
+        "les_visit_n": 9.0,
+        "les_goleador_visit": "J. Kucharski (3 goles)",
         "pred_pct_local": 45.0,
         "pred_pct_visit": 10.0,
         "pred_goles_local": -2.5,
@@ -188020,7 +189051,17 @@
         "api_marca_local": 1.1,
         "api_marca_visit": 1.14,
         "api_btts_1t": 3.12,
-        "api_btts_2t": 2.39
+        "api_btts_2t": 2.39,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -3.5,
+        "comp_ataque_local": 56.0,
+        "comp_ataque_visit": 44.0,
+        "h2h_n": 5.0,
+        "h2h_btts": 3.0,
+        "comp_forma_local": 57.0,
+        "comp_forma_visit": 43.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -188215,7 +189256,17 @@
         "api_marca_local": 1.1,
         "api_marca_visit": 1.18,
         "api_btts_1t": 3.5,
-        "api_btts_2t": 2.63
+        "api_btts_2t": 2.63,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 50.0,
+        "comp_ataque_visit": 50.0,
+        "h2h_n": 2.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 73.0,
+        "comp_forma_visit": 27.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -188414,7 +189465,17 @@
         "api_marca_local": 1.01,
         "api_marca_visit": 1.32,
         "api_btts_1t": 3.34,
-        "api_btts_2t": 2.53
+        "api_btts_2t": 2.53,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 75.0,
+        "comp_ataque_visit": 25.0,
+        "h2h_n": 6.0,
+        "h2h_btts": 3.0,
+        "comp_forma_local": 75.0,
+        "comp_forma_visit": 25.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -188612,7 +189673,16 @@
         "api_marca_local": 1.02,
         "api_marca_visit": 1.37,
         "api_btts_1t": 3.55,
-        "api_btts_2t": 2.71
+        "api_btts_2t": 2.71,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 69.0,
+        "comp_ataque_visit": 31.0,
+        "h2h_n": 0.0,
+        "comp_forma_local": 43.0,
+        "comp_forma_visit": 57.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -189039,7 +190109,16 @@
         "api_marca_local": 1.07,
         "api_marca_visit": 1.26,
         "api_btts_1t": 3.42,
-        "api_btts_2t": 2.6
+        "api_btts_2t": 2.6,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 48.0,
+        "comp_ataque_visit": 52.0,
+        "h2h_n": 0.0,
+        "comp_forma_local": 39.0,
+        "comp_forma_visit": 61.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -189460,7 +190539,16 @@
         "api_marca_local": 1.07,
         "api_marca_visit": 1.18,
         "api_btts_1t": 3.28,
-        "api_btts_2t": 2.5
+        "api_btts_2t": 2.5,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 79.0,
+        "comp_ataque_visit": 21.0,
+        "h2h_n": 0.0,
+        "comp_forma_local": 100.0,
+        "comp_forma_visit": 0.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -190079,7 +191167,17 @@
         "api_marca_local": 1.02,
         "api_marca_visit": 1.24,
         "api_btts_1t": 3.2,
-        "api_btts_2t": 2.44
+        "api_btts_2t": 2.44,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 59.0,
+        "comp_ataque_visit": 41.0,
+        "h2h_n": 1.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 56.0,
+        "comp_forma_visit": 44.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -190273,7 +191371,16 @@
         "api_marca_local": 1.33,
         "api_marca_visit": 1.03,
         "api_btts_1t": 3.5,
-        "api_btts_2t": 2.67
+        "api_btts_2t": 2.67,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 22.0,
+        "comp_ataque_visit": 78.0,
+        "h2h_n": 0.0,
+        "comp_forma_local": 0.0,
+        "comp_forma_visit": 100.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -190471,7 +191578,17 @@
         "api_marca_local": 1.16,
         "api_marca_visit": 1.16,
         "api_btts_1t": 3.42,
-        "api_btts_2t": 2.63
+        "api_btts_2t": 2.63,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 45.0,
+        "comp_ataque_visit": 55.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 4.0,
+        "comp_forma_local": 43.0,
+        "comp_forma_visit": 57.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -190881,7 +191998,17 @@
         "api_marca_local": 1.12,
         "api_marca_visit": 1.21,
         "api_btts_1t": 3.55,
-        "api_btts_2t": 2.67
+        "api_btts_2t": 2.67,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 50.0,
+        "comp_ataque_visit": 50.0,
+        "h2h_n": 6.0,
+        "h2h_btts": 3.0,
+        "comp_forma_local": 0.0,
+        "comp_forma_visit": 0.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -190988,20 +192115,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "idx_btts_top10",
-            "rango": [
-              1.75,
-              1.84
-            ],
-            "roi": 12.4
-          },
-          {
             "senal": "idx_btts_top05",
             "rango": [
               1.75,
               1.84
             ],
             "roi": 14.3
+          },
+          {
+            "senal": "idx_btts_top10",
+            "rango": [
+              1.75,
+              1.84
+            ],
+            "roi": 12.4
           }
         ],
         "Over 2.5": [
@@ -191419,7 +192546,9 @@
       "vip_btts": null,
       "vip_nivel": null,
       "candidatas_vip": [],
-      "obs_senales": [],
+      "obs_senales": [
+        "obs_forma_pareja_btts"
+      ],
       "casi_vip": false,
       "no_btts": [
         "no_ataque_seco"
@@ -191521,7 +192650,17 @@
         "api_marca_local": 1.01,
         "api_marca_visit": 1.57,
         "api_btts_1t": 3.84,
-        "api_btts_2t": 2.92
+        "api_btts_2t": 2.92,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -4.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 59.0,
+        "comp_ataque_visit": 41.0,
+        "h2h_n": 8.0,
+        "h2h_btts": 6.0,
+        "comp_forma_local": 52.0,
+        "comp_forma_visit": 48.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -192364,7 +193503,16 @@
         "api_marca_local": 1.24,
         "api_marca_visit": 1.06,
         "api_btts_1t": 3.2,
-        "api_btts_2t": 2.47
+        "api_btts_2t": 2.47,
+        "pred_pct_local": 0.0,
+        "pred_pct_visit": 50.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -3.5,
+        "comp_ataque_local": 41.0,
+        "comp_ataque_visit": 59.0,
+        "h2h_n": 0.0,
+        "comp_forma_local": 8.0,
+        "comp_forma_visit": 92.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -192564,7 +193712,17 @@
         "api_marca_local": 1.09,
         "api_marca_visit": 1.25,
         "api_btts_1t": 3.55,
-        "api_btts_2t": 2.67
+        "api_btts_2t": 2.67,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 39.0,
+        "comp_ataque_visit": 61.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 7.0,
+        "comp_forma_local": 33.0,
+        "comp_forma_visit": 67.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -192661,7 +193819,9 @@
       "vip_btts": null,
       "vip_nivel": null,
       "candidatas_vip": [],
-      "obs_senales": [],
+      "obs_senales": [
+        "obs_forma_pareja_btts"
+      ],
       "casi_vip": false,
       "no_btts": [],
       "cuota_btts_no": 2.13,
@@ -192758,7 +193918,17 @@
         "api_marca_local": 1.21,
         "api_marca_visit": 1.18,
         "api_btts_1t": 4.05,
-        "api_btts_2t": 2.97
+        "api_btts_2t": 2.97,
+        "pred_pct_local": 35.0,
+        "pred_pct_visit": 30.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 40.0,
+        "comp_ataque_visit": 60.0,
+        "h2h_n": 5.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 50.0,
+        "comp_forma_visit": 50.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -192953,7 +194123,17 @@
         "api_marca_local": 1.19,
         "api_marca_visit": 1.14,
         "api_btts_1t": 3.42,
-        "api_btts_2t": 2.63
+        "api_btts_2t": 2.63,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 52.0,
+        "comp_ataque_visit": 48.0,
+        "h2h_n": 2.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 37.0,
+        "comp_forma_visit": 63.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -193150,7 +194330,17 @@
       "api_extra": {
         "api_marca_visit": 1.83,
         "api_btts_1t": 4.5,
-        "api_btts_2t": 3.34
+        "api_btts_2t": 3.34,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 71.0,
+        "comp_ataque_visit": 29.0,
+        "h2h_n": 7.0,
+        "h2h_btts": 4.0,
+        "comp_forma_local": 71.0,
+        "comp_forma_visit": 29.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -193546,7 +194736,17 @@
         "api_marca_local": 1.15,
         "api_marca_visit": 1.14,
         "api_btts_1t": 3.34,
-        "api_btts_2t": 2.56
+        "api_btts_2t": 2.56,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 31.0,
+        "comp_ataque_visit": 69.0,
+        "h2h_n": 3.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 55.0,
+        "comp_forma_visit": 45.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -193743,7 +194943,17 @@
         "api_marca_local": 1.11,
         "api_marca_visit": 1.22,
         "api_btts_1t": 3.34,
-        "api_btts_2t": 2.56
+        "api_btts_2t": 2.56,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 41.0,
+        "comp_ataque_visit": 59.0,
+        "h2h_n": 3.0,
+        "h2h_btts": 2.0,
+        "comp_forma_local": 44.0,
+        "comp_forma_visit": 56.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -193840,7 +195050,9 @@
       "vip_btts": null,
       "vip_nivel": null,
       "candidatas_vip": [],
-      "obs_senales": [],
+      "obs_senales": [
+        "obs_forma_pareja_btts"
+      ],
       "casi_vip": false,
       "no_btts": [],
       "cuota_btts_no": 2.47,
@@ -193936,7 +195148,17 @@
         "api_marca_local": 1.08,
         "api_marca_visit": 1.19,
         "api_btts_1t": 3.42,
-        "api_btts_2t": 2.56
+        "api_btts_2t": 2.56,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 45.0,
+        "comp_ataque_visit": 55.0,
+        "h2h_n": 5.0,
+        "h2h_btts": 2.0,
+        "comp_forma_local": 50.0,
+        "comp_forma_visit": 50.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -194143,7 +195365,17 @@
         "api_marca_local": 1.04,
         "api_marca_visit": 1.26,
         "api_btts_1t": 3.42,
-        "api_btts_2t": 2.56
+        "api_btts_2t": 2.56,
+        "pred_pct_local": 35.0,
+        "pred_pct_visit": 30.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -3.5,
+        "comp_ataque_local": 24.0,
+        "comp_ataque_visit": 76.0,
+        "h2h_n": 1.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 36.0,
+        "comp_forma_visit": 64.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -194340,7 +195572,17 @@
         "api_marca_local": 1.15,
         "api_marca_visit": 1.16,
         "api_btts_1t": 3.66,
-        "api_btts_2t": 2.75
+        "api_btts_2t": 2.75,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 44.0,
+        "comp_ataque_visit": 56.0,
+        "h2h_n": 1.0,
+        "h2h_btts": 0.0,
+        "comp_forma_local": 73.0,
+        "comp_forma_visit": 27.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -194751,7 +195993,17 @@
         "api_marca_local": 1.08,
         "api_marca_visit": 1.21,
         "api_btts_1t": 3.5,
-        "api_btts_2t": 2.63
+        "api_btts_2t": 2.63,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 64.0,
+        "comp_ataque_visit": 36.0,
+        "h2h_n": 1.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 79.0,
+        "comp_forma_visit": 21.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -195068,60 +196320,12 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "s1_vip_valor",
-            "rango": [
-              1.45,
-              1.64
-            ],
-            "roi": 5.9
-          },
-          {
             "senal": "cumbre",
             "rango": [
               1.45,
               1.54
             ],
             "roi": 5.0
-          },
-          {
-            "senal": "estable_gc_fallo_plus",
-            "rango": [
-              1.45,
-              1.59
-            ],
-            "roi": 10.3
-          },
-          {
-            "senal": "bastion_plus",
-            "rango": [
-              1.45,
-              1.54
-            ],
-            "roi": 2.8
-          },
-          {
-            "senal": "camino_normal_VIP+",
-            "rango": [
-              1.45,
-              1.69
-            ],
-            "roi": 8.8
-          },
-          {
-            "senal": "pilares_cuota_1.40-1.55",
-            "rango": [
-              1.45,
-              1.55
-            ],
-            "roi": 4.2
-          },
-          {
-            "senal": "stake9_fallo_gc",
-            "rango": [
-              1.45,
-              1.54
-            ],
-            "roi": 10.2
           },
           {
             "senal": "camino_normal_VIP+_refinada",
@@ -195132,6 +196336,14 @@
             "roi": 5.8
           },
           {
+            "senal": "bastion_plus",
+            "rango": [
+              1.45,
+              1.54
+            ],
+            "roi": 2.8
+          },
+          {
             "senal": "diamante_elite",
             "rango": [
               1.45,
@@ -195140,12 +196352,20 @@
             "roi": 5.5
           },
           {
-            "senal": "VIP_reforzado",
+            "senal": "camino_normal_VIP+",
             "rango": [
               1.45,
-              1.54
+              1.69
             ],
-            "roi": 16.5
+            "roi": 8.8
+          },
+          {
+            "senal": "estable_gc_fallo_plus",
+            "rango": [
+              1.45,
+              1.59
+            ],
+            "roi": 10.3
           },
           {
             "senal": "corona",
@@ -195156,12 +196376,44 @@
             "roi": 22.8
           },
           {
+            "senal": "stake9_fallo_gc",
+            "rango": [
+              1.45,
+              1.54
+            ],
+            "roi": 10.2
+          },
+          {
+            "senal": "pilares_cuota_1.40-1.55",
+            "rango": [
+              1.45,
+              1.55
+            ],
+            "roi": 4.2
+          },
+          {
+            "senal": "s1_vip_valor",
+            "rango": [
+              1.45,
+              1.64
+            ],
+            "roi": 5.9
+          },
+          {
             "senal": "estable_btts_fallo_plus",
             "rango": [
               1.45,
               1.49
             ],
             "roi": 9.5
+          },
+          {
+            "senal": "VIP_reforzado",
+            "rango": [
+              1.45,
+              1.54
+            ],
+            "roi": 16.5
           }
         ]
       },
@@ -195564,7 +196816,9 @@
       "vip_btts": null,
       "vip_nivel": null,
       "candidatas_vip": [],
-      "obs_senales": [],
+      "obs_senales": [
+        "obs_forma_pareja_btts"
+      ],
       "casi_vip": false,
       "no_btts": [
         "no_ataque_seco"
@@ -195665,7 +196919,17 @@
         "api_marca_local": 1.07,
         "api_marca_visit": 1.26,
         "api_btts_1t": 3.58,
-        "api_btts_2t": 2.71
+        "api_btts_2t": 2.71,
+        "pred_pct_local": 35.0,
+        "pred_pct_visit": 30.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 38.0,
+        "comp_ataque_visit": 63.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 8.0,
+        "comp_forma_local": 50.0,
+        "comp_forma_visit": 50.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -195861,7 +197125,17 @@
         "api_marca_local": 1.1,
         "api_marca_visit": 1.17,
         "api_btts_1t": 3.42,
-        "api_btts_2t": 2.6
+        "api_btts_2t": 2.6,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 52.0,
+        "comp_ataque_visit": 48.0,
+        "h2h_n": 7.0,
+        "h2h_btts": 6.0,
+        "comp_forma_local": 53.0,
+        "comp_forma_visit": 47.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -196056,7 +197330,17 @@
         "api_marca_local": 1.05,
         "api_marca_visit": 1.39,
         "api_btts_1t": 3.66,
-        "api_btts_2t": 2.79
+        "api_btts_2t": 2.79,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 70.0,
+        "comp_ataque_visit": 30.0,
+        "h2h_n": 2.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 83.0,
+        "comp_forma_visit": 17.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -196252,7 +197536,17 @@
         "api_marca_local": 1.15,
         "api_marca_visit": 1.19,
         "api_btts_1t": 3.82,
-        "api_btts_2t": 2.83
+        "api_btts_2t": 2.83,
+        "pred_pct_local": 35.0,
+        "pred_pct_visit": 30.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 53.0,
+        "comp_ataque_visit": 47.0,
+        "h2h_n": 5.0,
+        "h2h_btts": 4.0,
+        "comp_forma_local": 64.0,
+        "comp_forma_visit": 36.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -196447,7 +197741,17 @@
         "api_marca_local": 1.03,
         "api_marca_visit": 1.33,
         "api_btts_1t": 3.34,
-        "api_btts_2t": 2.56
+        "api_btts_2t": 2.56,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 62.0,
+        "comp_ataque_visit": 38.0,
+        "h2h_n": 6.0,
+        "h2h_btts": 5.0,
+        "comp_forma_local": 64.0,
+        "comp_forma_visit": 36.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -196544,7 +197848,9 @@
       "vip_btts": null,
       "vip_nivel": null,
       "candidatas_vip": [],
-      "obs_senales": [],
+      "obs_senales": [
+        "obs_forma_pareja_btts"
+      ],
       "casi_vip": false,
       "no_btts": [
         "no_muro",
@@ -196661,7 +197967,17 @@
         "api_marca_local": 1.13,
         "api_marca_visit": 1.31,
         "api_btts_1t": 4.05,
-        "api_btts_2t": 2.97
+        "api_btts_2t": 2.97,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 38.0,
+        "comp_ataque_visit": 62.0,
+        "h2h_n": 8.0,
+        "h2h_btts": 4.0,
+        "comp_forma_local": 50.0,
+        "comp_forma_visit": 50.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -196868,7 +198184,16 @@
         "api_marca_local": 1.18,
         "api_marca_visit": 1.13,
         "api_btts_1t": 3.5,
-        "api_btts_2t": 2.63
+        "api_btts_2t": 2.63,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -3.5,
+        "comp_ataque_local": 22.0,
+        "comp_ataque_visit": 78.0,
+        "h2h_n": 0.0,
+        "comp_forma_local": 21.0,
+        "comp_forma_visit": 79.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -203644,7 +204969,17 @@
         "api_cs_local": 3.25,
         "api_cs_visit": 3.75,
         "api_btts_1t": 4.15,
-        "api_btts_2t": 3.04
+        "api_btts_2t": 3.04,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 71.0,
+        "comp_ataque_visit": 29.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 2.0,
+        "comp_forma_local": 58.0,
+        "comp_forma_visit": 42.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -203844,7 +205179,17 @@
         "api_cs_local": 2.75,
         "api_cs_visit": 3.75,
         "api_btts_1t": 4.25,
-        "api_btts_2t": 3.17
+        "api_btts_2t": 3.17,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 59.0,
+        "comp_ataque_visit": 41.0,
+        "h2h_n": 2.0,
+        "h2h_btts": 2.0,
+        "comp_forma_local": 65.0,
+        "comp_forma_visit": 35.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -204442,7 +205787,17 @@
         "api_cs_local": 4.33,
         "api_cs_visit": 3.5,
         "api_btts_1t": 3.74,
-        "api_btts_2t": 2.76
+        "api_btts_2t": 2.76,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -3.5,
+        "comp_ataque_local": 43.0,
+        "comp_ataque_visit": 57.0,
+        "h2h_n": 5.0,
+        "h2h_btts": 3.0,
+        "comp_forma_local": 39.0,
+        "comp_forma_visit": 61.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -204641,7 +205996,17 @@
         "api_cs_local": 3.0,
         "api_cs_visit": 3.25,
         "api_btts_1t": 4.55,
-        "api_btts_2t": 3.26
+        "api_btts_2t": 3.26,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 44.0,
+        "comp_ataque_visit": 56.0,
+        "h2h_n": 5.0,
+        "h2h_btts": 2.0,
+        "comp_forma_local": 22.0,
+        "comp_forma_visit": 78.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -204840,7 +206205,17 @@
         "api_cs_local": 3.75,
         "api_cs_visit": 3.25,
         "api_btts_1t": 4.1,
-        "api_btts_2t": 2.99
+        "api_btts_2t": 2.99,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 36.0,
+        "comp_ataque_visit": 64.0,
+        "h2h_n": 7.0,
+        "h2h_btts": 4.0,
+        "comp_forma_local": 20.0,
+        "comp_forma_visit": 80.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -218299,12 +219674,12 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "s1_vip_valor",
+            "senal": "camino_normal_VIP+_refinada",
             "rango": [
               1.45,
-              1.64
+              1.69
             ],
-            "roi": 5.9
+            "roi": 5.8
           },
           {
             "senal": "camino_normal_VIP+",
@@ -218315,12 +219690,12 @@
             "roi": 8.8
           },
           {
-            "senal": "camino_normal_VIP+_refinada",
+            "senal": "s1_vip_valor",
             "rango": [
               1.45,
-              1.69
+              1.64
             ],
-            "roi": 5.8
+            "roi": 5.9
           }
         ],
         "Combinada": [
@@ -229885,7 +231260,9 @@
       "vip_btts": null,
       "vip_nivel": null,
       "candidatas_vip": [],
-      "obs_senales": [],
+      "obs_senales": [
+        "obs_forma_pareja_btts"
+      ],
       "casi_vip": false,
       "no_btts": [
         "no_ataque_seco",
@@ -229988,7 +231365,16 @@
         "api_marca_local": 1.11,
         "api_marca_visit": 1.73,
         "api_btts_1t": 5.3,
-        "api_btts_2t": 3.98
+        "api_btts_2t": 3.98,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 50.0,
+        "comp_ataque_visit": 50.0,
+        "h2h_n": 0.0,
+        "comp_forma_local": 50.0,
+        "comp_forma_visit": 50.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -232341,7 +233727,17 @@
         "api_marca_local": 1.73,
         "api_marca_visit": 1.09,
         "api_btts_1t": 5.1,
-        "api_btts_2t": 3.84
+        "api_btts_2t": 3.84,
+        "pred_pct_local": 0.0,
+        "pred_pct_visit": 50.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 14.0,
+        "comp_ataque_visit": 86.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 4.0,
+        "comp_forma_local": 0.0,
+        "comp_forma_visit": 100.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -240407,7 +241803,14 @@
         "api_marca_local": 1.09,
         "api_marca_visit": 1.36,
         "api_btts_1t": 4.05,
-        "api_btts_2t": 2.97
+        "api_btts_2t": 2.97,
+        "pred_pct_local": 33.0,
+        "pred_pct_visit": 33.0,
+        "comp_ataque_local": 58.0,
+        "comp_ataque_visit": 42.0,
+        "h2h_n": 0.0,
+        "comp_forma_local": 54.0,
+        "comp_forma_visit": 46.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -242178,7 +243581,17 @@
         "api_marca_local": 1.14,
         "api_marca_visit": 1.47,
         "api_btts_1t": 4.75,
-        "api_btts_2t": 3.5
+        "api_btts_2t": 3.5,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 60.0,
+        "comp_ataque_visit": 40.0,
+        "h2h_n": 8.0,
+        "h2h_btts": 3.0,
+        "comp_forma_local": 33.0,
+        "comp_forma_visit": 67.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -248877,20 +250290,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "camino_normal_VIP_Fuerte_edge_ok",
-            "rango": [
-              1.75,
-              1.99
-            ],
-            "roi": 7.8
-          },
-          {
             "senal": "idx_btts_top05",
             "rango": [
               1.75,
               1.84
             ],
             "roi": 14.3
+          },
+          {
+            "senal": "camino_normal_VIP_Fuerte_edge_ok",
+            "rango": [
+              1.75,
+              1.99
+            ],
+            "roi": 7.8
           },
           {
             "senal": "idx_btts_top10",
@@ -254254,7 +255667,17 @@
         "api_marca_local": 1.13,
         "api_marca_visit": 1.42,
         "api_btts_1t": 4.7,
-        "api_btts_2t": 3.42
+        "api_btts_2t": 3.42,
+        "pred_pct_local": 35.0,
+        "pred_pct_visit": 30.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 55.0,
+        "comp_ataque_visit": 45.0,
+        "h2h_n": 8.0,
+        "h2h_btts": 4.0,
+        "comp_forma_local": 47.0,
+        "comp_forma_visit": 53.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -276106,7 +277529,17 @@
         "api_marca_local": 1.07,
         "api_marca_visit": 1.23,
         "api_btts_1t": 3.5,
-        "api_btts_2t": 2.63
+        "api_btts_2t": 2.63,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 43.0,
+        "comp_ataque_visit": 57.0,
+        "h2h_n": 4.0,
+        "h2h_btts": 2.0,
+        "comp_forma_local": 73.0,
+        "comp_forma_visit": 27.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -276620,7 +278053,9 @@
       "vip_btts": null,
       "vip_nivel": null,
       "candidatas_vip": [],
-      "obs_senales": [],
+      "obs_senales": [
+        "obs_forma_pareja_btts"
+      ],
       "casi_vip": false,
       "no_btts": [
         "no_muro",
@@ -276724,7 +278159,17 @@
         "api_marca_local": 1.08,
         "api_marca_visit": 1.42,
         "api_btts_1t": 3.98,
-        "api_btts_2t": 2.97
+        "api_btts_2t": 2.97,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 47.0,
+        "comp_ataque_visit": 53.0,
+        "h2h_n": 2.0,
+        "h2h_btts": 0.0,
+        "comp_forma_local": 50.0,
+        "comp_forma_visit": 50.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -277421,20 +278866,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "rescate_oro_fuerte",
-            "rango": [
-              1.47,
-              1.62
-            ],
-            "roi": 15.4
-          },
-          {
             "senal": "rescate_elite",
             "rango": [
               1.46,
               1.66
             ],
             "roi": 10.7
+          },
+          {
+            "senal": "rescate_oro_fuerte",
+            "rango": [
+              1.47,
+              1.62
+            ],
+            "roi": 15.4
           }
         ]
       },
@@ -278350,7 +279795,17 @@
         "api_marca_local": 1.06,
         "api_marca_visit": 1.43,
         "api_btts_1t": 3.88,
-        "api_btts_2t": 2.92
+        "api_btts_2t": 2.92,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 50.0,
+        "comp_ataque_visit": 50.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 8.0,
+        "comp_forma_local": 60.0,
+        "comp_forma_visit": 40.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -287449,7 +288904,17 @@
         "btts": null,
         "o25": null
       },
-      "api_extra": null,
+      "api_extra": {
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 33.0,
+        "comp_ataque_visit": 67.0,
+        "h2h_n": 0.0,
+        "comp_forma_local": 38.0,
+        "comp_forma_visit": 63.0
+      },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
       "resultado_btts": null,
@@ -323199,7 +324664,17 @@
         "api_marca_local": 1.31,
         "api_marca_visit": 1.53,
         "api_btts_1t": 5.6,
-        "api_btts_2t": 4.2
+        "api_btts_2t": 4.2,
+        "pred_pct_local": 35.0,
+        "pred_pct_visit": 30.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 43.0,
+        "comp_ataque_visit": 57.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 5.0,
+        "comp_forma_local": 33.0,
+        "comp_forma_visit": 67.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -323397,7 +324872,17 @@
         "api_marca_local": 1.38,
         "api_marca_visit": 1.45,
         "api_btts_1t": 6.25,
-        "api_btts_2t": 4.5
+        "api_btts_2t": 4.5,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 67.0,
+        "comp_ataque_visit": 33.0,
+        "h2h_n": 2.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 62.0,
+        "comp_forma_visit": 38.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -324389,7 +325874,17 @@
         "api_marca_local": 1.31,
         "api_marca_visit": 1.43,
         "api_btts_1t": 5.45,
-        "api_btts_2t": 4.0
+        "api_btts_2t": 4.0,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 64.0,
+        "comp_ataque_visit": 36.0,
+        "h2h_n": 2.0,
+        "h2h_btts": 2.0,
+        "comp_forma_local": 65.0,
+        "comp_forma_visit": 35.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -349703,7 +351198,9 @@
       "vip_btts": null,
       "vip_nivel": null,
       "candidatas_vip": [],
-      "obs_senales": [],
+      "obs_senales": [
+        "obs_forma_pareja_btts"
+      ],
       "casi_vip": false,
       "no_btts": [
         "no_ataque_seco"
@@ -349817,7 +351314,17 @@
         "api_cs_local": 2.5,
         "api_cs_visit": 4.0,
         "api_btts_1t": 4.55,
-        "api_btts_2t": 3.34
+        "api_btts_2t": 3.34,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -3.5,
+        "comp_ataque_local": 44.0,
+        "comp_ataque_visit": 56.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 5.0,
+        "comp_forma_local": 50.0,
+        "comp_forma_visit": 50.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -351094,6 +352601,7 @@
       "vip_nivel": null,
       "candidatas_vip": [],
       "obs_senales": [
+        "obs_forma_pareja_btts",
         "obs_btts150_gc165_combo"
       ],
       "casi_vip": false,
@@ -351217,7 +352725,16 @@
         "api_cs_local": 5.5,
         "api_cs_visit": 2.62,
         "api_btts_1t": 4.15,
-        "api_btts_2t": 3.08
+        "api_btts_2t": 3.08,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -3.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 55.0,
+        "comp_ataque_visit": 45.0,
+        "h2h_n": 0.0,
+        "comp_forma_local": 50.0,
+        "comp_forma_visit": 50.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -351704,20 +353221,20 @@
       "cuota_confianza": {
         "Combinada": [
           {
-            "senal": "combo_banda_media_gf_max",
-            "rango": [
-              2.1,
-              2.16
-            ],
-            "roi": 7.4
-          },
-          {
             "senal": "idx_combo_top10",
             "rango": [
               2.11,
               2.24
             ],
             "roi": 19.8
+          },
+          {
+            "senal": "combo_banda_media_gf_max",
+            "rango": [
+              2.1,
+              2.16
+            ],
+            "roi": 7.4
           }
         ]
       },
@@ -352225,11 +353742,11 @@
       },
       "api_extra": {
         "api_marca_local": 1.27,
-        "api_marca_visit": 1.29,
+        "api_marca_visit": 1.27,
         "api_cs_local": 3.4,
         "api_cs_visit": 3.4,
         "api_btts_1t": 4.33,
-        "api_btts_2t": 3.2,
+        "api_btts_2t": 3.23,
         "pred_pct_local": 45.0,
         "pred_pct_visit": 10.0,
         "pred_goles_local": -2.5,
@@ -354279,7 +355796,9 @@
       "vip_btts": null,
       "vip_nivel": null,
       "candidatas_vip": [],
-      "obs_senales": [],
+      "obs_senales": [
+        "obs_forma_pareja_btts"
+      ],
       "casi_vip": false,
       "no_btts": [],
       "cuota_btts_no": 1.83,
@@ -354380,7 +355899,17 @@
         "api_cs_local": 5.5,
         "api_cs_visit": 1.91,
         "api_btts_1t": 4.7,
-        "api_btts_2t": 3.56
+        "api_btts_2t": 3.56,
+        "pred_pct_local": 35.0,
+        "pred_pct_visit": 30.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -3.5,
+        "comp_ataque_local": 45.0,
+        "comp_ataque_visit": 55.0,
+        "h2h_n": 2.0,
+        "h2h_btts": 1.0,
+        "comp_forma_local": 50.0,
+        "comp_forma_visit": 50.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -354579,10 +356108,10 @@
         "o25": null
       },
       "api_extra": {
-        "api_marca_local": 2.1,
+        "api_marca_local": 2.05,
         "api_marca_visit": 1.03,
-        "api_btts_1t": 5.7,
-        "api_btts_2t": 4.25
+        "api_btts_1t": 5.55,
+        "api_btts_2t": 4.15
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -363918,20 +365447,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "s2_rescate_valor",
-            "rango": [
-              1.65,
-              1.78
-            ],
-            "roi": 13.9
-          },
-          {
             "senal": "rescate_ataque_balanceado_alta_gf_btts",
             "rango": [
               1.55,
               1.79
             ],
             "roi": 8.2
+          },
+          {
+            "senal": "s2_rescate_valor",
+            "rango": [
+              1.65,
+              1.78
+            ],
+            "roi": 13.9
           }
         ]
       },
@@ -364922,6 +366451,30 @@
       "cuota_confianza": {
         "BTTS": [
           {
+            "senal": "idx_btts_top05",
+            "rango": [
+              1.75,
+              1.84
+            ],
+            "roi": 14.3
+          },
+          {
+            "senal": "idx_btts_top10",
+            "rango": [
+              1.75,
+              1.84
+            ],
+            "roi": 12.4
+          },
+          {
+            "senal": "premium",
+            "rango": [
+              1.65,
+              1.84
+            ],
+            "roi": 9.7
+          },
+          {
             "senal": "franja1.65-1.80_base",
             "rango": [
               1.65,
@@ -364936,30 +366489,6 @@
               1.79
             ],
             "roi": 13.3
-          },
-          {
-            "senal": "idx_btts_top10",
-            "rango": [
-              1.75,
-              1.84
-            ],
-            "roi": 12.4
-          },
-          {
-            "senal": "idx_btts_top05",
-            "rango": [
-              1.75,
-              1.84
-            ],
-            "roi": 14.3
-          },
-          {
-            "senal": "premium",
-            "rango": [
-              1.65,
-              1.84
-            ],
-            "roi": 9.7
           }
         ]
       },
@@ -369052,8 +370581,8 @@
         "api_marca_visit": 1.06,
         "api_cs_local": 5.5,
         "api_cs_visit": 3.75,
-        "api_btts_1t": 3.16,
-        "api_btts_2t": 2.38,
+        "api_btts_1t": 3.08,
+        "api_btts_2t": 2.33,
         "pred_pct_local": 10.0,
         "pred_pct_visit": 45.0,
         "pred_goles_local": -2.5,
@@ -376889,20 +378418,20 @@
         ],
         "Combinada": [
           {
-            "senal": "combo_ppg_gf_xga",
-            "rango": [
-              1.55,
-              1.65
-            ],
-            "roi": 4.5
-          },
-          {
             "senal": "idx_combo_top20",
             "rango": [
               1.45,
               1.6
             ],
             "roi": 5.3
+          },
+          {
+            "senal": "combo_ppg_gf_xga",
+            "rango": [
+              1.55,
+              1.65
+            ],
+            "roi": 4.5
           }
         ]
       },
