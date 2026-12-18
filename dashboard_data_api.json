@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-18T03:07:38.551178-05:00",
+  "actualizado": "2026-12-18T03:46:47.367496-05:00",
   "hoy_referencia": "2026-12-18",
   "manana_referencia": "2026-12-19",
   "pasado_manana_referencia": "2026-12-20",
@@ -21439,7 +21439,7 @@
           "marcados": 0,
           "a_jugar": 0,
           "entrenado_con": 16469,
-          "hora": "2026-12-18 03:03",
+          "hora": "2026-12-18 03:43",
           "en_franja": 156,
           "ev_min": 0.15,
           "mejores": [
@@ -23575,7 +23575,7 @@
     }
   },
   "comparador_cuotas": {
-    "actualizado": "2026-12-18 03:03",
+    "actualizado": "2026-12-18 03:43",
     "dia": "2026-12-18",
     "consultas_hoy": 1,
     "ultima_consulta": "2026-12-18 00:01",
@@ -86876,7 +86876,7 @@
         "api_cs_visit": 5.0,
         "api_btts_1t": 3.92,
         "api_btts_2t": 2.84,
-        "les_local_n": 5.0,
+        "les_local_n": 6.0,
         "les_visit_n": 6.0,
         "pred_pct_local": 45.0,
         "pred_pct_visit": 10.0,
@@ -88112,7 +88112,7 @@
         "api_marca_local": 1.15,
         "api_marca_visit": 1.42,
         "api_cs_local": 2.62,
-        "api_cs_visit": 5.0,
+        "api_cs_visit": 4.5,
         "api_btts_1t": 4.3,
         "api_btts_2t": 3.14,
         "les_local_n": 5.0,
@@ -91762,20 +91762,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "franja_reforzada",
-            "rango": [
-              1.65,
-              1.79
-            ],
-            "roi": 13.3
-          },
-          {
             "senal": "premium",
             "rango": [
               1.65,
               1.84
             ],
             "roi": 9.7
+          },
+          {
+            "senal": "franja_reforzada",
+            "rango": [
+              1.65,
+              1.79
+            ],
+            "roi": 13.3
           },
           {
             "senal": "franja1.65-1.80_base",
@@ -94534,20 +94534,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "perfil_avg2h_o25btts",
-            "rango": [
-              1.35,
-              1.44
-            ],
-            "roi": 1.8
-          },
-          {
             "senal": "perfil_goleador",
             "rango": [
               1.36,
               1.44
             ],
             "roi": 12.6
+          },
+          {
+            "senal": "perfil_avg2h_o25btts",
+            "rango": [
+              1.35,
+              1.44
+            ],
+            "roi": 1.8
           }
         ]
       },
@@ -94760,20 +94760,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "perfil_avg2h_o25btts",
-            "rango": [
-              1.35,
-              1.44
-            ],
-            "roi": 1.8
-          },
-          {
             "senal": "avg2h_parejo_15",
             "rango": [
               1.35,
               1.44
             ],
             "roi": 6.8
+          },
+          {
+            "senal": "perfil_avg2h_o25btts",
+            "rango": [
+              1.35,
+              1.44
+            ],
+            "roi": 1.8
           }
         ]
       },
@@ -95839,20 +95839,20 @@
         ],
         "Combinada": [
           {
-            "senal": "combo_ppg_gf_xga",
-            "rango": [
-              1.55,
-              1.65
-            ],
-            "roi": 4.5
-          },
-          {
             "senal": "idx_combo_top20",
             "rango": [
               1.45,
               1.6
             ],
             "roi": 5.3
+          },
+          {
+            "senal": "combo_ppg_gf_xga",
+            "rango": [
+              1.55,
+              1.65
+            ],
+            "roi": 4.5
           }
         ]
       },
@@ -98911,7 +98911,7 @@
       "api_extra": {
         "api_marca_local": 1.81,
         "api_marca_visit": 1.08,
-        "api_cs_local": 6.5,
+        "api_cs_local": 6.0,
         "api_cs_visit": 1.83,
         "api_btts_1t": 5.4,
         "api_btts_2t": 3.96,
@@ -105746,20 +105746,20 @@
       "cuota_confianza": {
         "Over 2.5": [
           {
-            "senal": "idx_o25_top05",
-            "rango": [
-              1.7,
-              1.91
-            ],
-            "roi": 9.2
-          },
-          {
             "senal": "o25_gf_alto_btts",
             "rango": [
               1.65,
               1.79
             ],
             "roi": 12.1
+          },
+          {
+            "senal": "idx_o25_top05",
+            "rango": [
+              1.7,
+              1.91
+            ],
+            "roi": 9.2
           }
         ]
       },
@@ -111804,14 +111804,6 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "s1_vip_valor",
-            "rango": [
-              1.45,
-              1.64
-            ],
-            "roi": 5.9
-          },
-          {
             "senal": "pilares_cuota_1.40-1.55",
             "rango": [
               1.45,
@@ -111834,6 +111826,14 @@
               1.69
             ],
             "roi": 8.8
+          },
+          {
+            "senal": "s1_vip_valor",
+            "rango": [
+              1.45,
+              1.64
+            ],
+            "roi": 5.9
           }
         ]
       },
@@ -119896,20 +119896,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "rescate_oro_fuerte",
-            "rango": [
-              1.47,
-              1.62
-            ],
-            "roi": 15.4
-          },
-          {
             "senal": "rescate_elite",
             "rango": [
               1.46,
               1.66
             ],
             "roi": 10.7
+          },
+          {
+            "senal": "rescate_oro_fuerte",
+            "rango": [
+              1.47,
+              1.62
+            ],
+            "roi": 15.4
           }
         ]
       },
@@ -121934,6 +121934,14 @@
       "cuota_confianza": {
         "BTTS": [
           {
+            "senal": "idx_btts_top10",
+            "rango": [
+              1.75,
+              1.84
+            ],
+            "roi": 12.4
+          },
+          {
             "senal": "franja_reforzada",
             "rango": [
               1.65,
@@ -121948,14 +121956,6 @@
               1.79
             ],
             "roi": 3.1
-          },
-          {
-            "senal": "idx_btts_top10",
-            "rango": [
-              1.75,
-              1.84
-            ],
-            "roi": 12.4
           },
           {
             "senal": "idx_btts_top05",
@@ -124984,12 +124984,12 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "franja_reforzada",
+            "senal": "apuesta_top_btts",
             "rango": [
               1.65,
-              1.79
+              1.93
             ],
-            "roi": 13.3
+            "roi": 10.1
           },
           {
             "senal": "premium",
@@ -125000,20 +125000,20 @@
             "roi": 9.7
           },
           {
+            "senal": "franja_reforzada",
+            "rango": [
+              1.65,
+              1.79
+            ],
+            "roi": 13.3
+          },
+          {
             "senal": "franja1.65-1.80_base",
             "rango": [
               1.65,
               1.79
             ],
             "roi": 3.1
-          },
-          {
-            "senal": "apuesta_top_btts",
-            "rango": [
-              1.65,
-              1.93
-            ],
-            "roi": 10.1
           }
         ],
         "Combinada": [
@@ -126896,6 +126896,14 @@
       "cuota_confianza": {
         "BTTS": [
           {
+            "senal": "estable_gc_fallo_plus",
+            "rango": [
+              1.45,
+              1.59
+            ],
+            "roi": 10.3
+          },
+          {
             "senal": "s1_vip_valor",
             "rango": [
               1.45,
@@ -126912,14 +126920,6 @@
             "roi": 4.5
           },
           {
-            "senal": "estable_gc_fallo_plus",
-            "rango": [
-              1.45,
-              1.59
-            ],
-            "roi": 10.3
-          },
-          {
             "senal": "camino_normal_VIP+",
             "rango": [
               1.45,
@@ -126930,20 +126930,20 @@
         ],
         "Combinada": [
           {
-            "senal": "combo_ppg_gf_xga",
-            "rango": [
-              1.55,
-              1.65
-            ],
-            "roi": 4.5
-          },
-          {
             "senal": "idx_combo_top20",
             "rango": [
               1.45,
               1.6
             ],
             "roi": 5.3
+          },
+          {
+            "senal": "combo_ppg_gf_xga",
+            "rango": [
+              1.55,
+              1.65
+            ],
+            "roi": 4.5
           }
         ]
       },
@@ -127373,20 +127373,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "franja_reforzada",
-            "rango": [
-              1.65,
-              1.79
-            ],
-            "roi": 13.3
-          },
-          {
             "senal": "franja1.65-1.80_base",
             "rango": [
               1.65,
               1.79
             ],
             "roi": 3.1
+          },
+          {
+            "senal": "franja_reforzada",
+            "rango": [
+              1.65,
+              1.79
+            ],
+            "roi": 13.3
           }
         ],
         "Over 2.5": [
@@ -131144,20 +131144,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "rescate_oro_fuerte",
-            "rango": [
-              1.47,
-              1.62
-            ],
-            "roi": 15.4
-          },
-          {
             "senal": "rescate_elite",
             "rango": [
               1.46,
               1.66
             ],
             "roi": 10.7
+          },
+          {
+            "senal": "rescate_oro_fuerte",
+            "rango": [
+              1.47,
+              1.62
+            ],
+            "roi": 15.4
           }
         ]
       },
@@ -142329,7 +142329,7 @@
         "api_marca_local": 1.07,
         "api_marca_visit": 1.16,
         "api_cs_local": 4.5,
-        "api_cs_visit": 7.0,
+        "api_cs_visit": 8.0,
         "api_btts_1t": 2.75,
         "api_btts_2t": 2.19,
         "les_local_n": 3.0,
@@ -142661,14 +142661,6 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "estable_btts_fallo_plus",
-            "rango": [
-              1.45,
-              1.49
-            ],
-            "roi": 9.5
-          },
-          {
             "senal": "estable_gc_fallo_plus",
             "rango": [
               1.45,
@@ -142683,6 +142675,14 @@
               1.54
             ],
             "roi": 2.8
+          },
+          {
+            "senal": "estable_btts_fallo_plus",
+            "rango": [
+              1.45,
+              1.49
+            ],
+            "roi": 9.5
           }
         ]
       },
@@ -148385,7 +148385,7 @@
       "api_extra": {
         "api_marca_local": 1.1,
         "api_marca_visit": 1.33,
-        "api_cs_local": 3.25,
+        "api_cs_local": 3.0,
         "api_cs_visit": 5.5,
         "api_btts_1t": 3.84,
         "api_btts_2t": 2.84,
@@ -161295,20 +161295,20 @@
       "cuota_confianza": {
         "Combinada": [
           {
-            "senal": "combo_banda_media_gf_max",
-            "rango": [
-              2.1,
-              2.16
-            ],
-            "roi": 7.4
-          },
-          {
             "senal": "idx_combo_top10",
             "rango": [
               2.11,
               2.24
             ],
             "roi": 19.8
+          },
+          {
+            "senal": "combo_banda_media_gf_max",
+            "rango": [
+              2.1,
+              2.16
+            ],
+            "roi": 7.4
           }
         ]
       },
@@ -161959,20 +161959,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
+            "senal": "apuesta_top_btts",
+            "rango": [
+              1.65,
+              1.93
+            ],
+            "roi": 10.1
+          },
+          {
             "senal": "premium",
             "rango": [
               1.65,
               1.84
             ],
             "roi": 9.7
-          },
-          {
-            "senal": "avg2h_edge",
-            "rango": [
-              1.4,
-              1.89
-            ],
-            "roi": 13.9
           },
           {
             "senal": "idx_btts_top10",
@@ -161983,12 +161983,12 @@
             "roi": 12.4
           },
           {
-            "senal": "apuesta_top_btts",
+            "senal": "avg2h_edge",
             "rango": [
-              1.65,
-              1.93
+              1.4,
+              1.89
             ],
-            "roi": 10.1
+            "roi": 13.9
           },
           {
             "senal": "idx_btts_top05",
@@ -162222,14 +162222,6 @@
       "cuota_confianza": {
         "Over 2.5": [
           {
-            "senal": "idx_o25_top05",
-            "rango": [
-              1.7,
-              1.91
-            ],
-            "roi": 9.2
-          },
-          {
             "senal": "o25_vip_plus",
             "rango": [
               1.75,
@@ -162244,6 +162236,14 @@
               2.3
             ],
             "roi": 14.5
+          },
+          {
+            "senal": "idx_o25_top05",
+            "rango": [
+              1.7,
+              1.91
+            ],
+            "roi": 9.2
           }
         ]
       },
@@ -163313,20 +163313,20 @@
         ],
         "Combinada": [
           {
-            "senal": "combo_ppg_gf_xga",
-            "rango": [
-              1.55,
-              1.65
-            ],
-            "roi": 4.5
-          },
-          {
             "senal": "idx_combo_top20",
             "rango": [
               1.45,
               1.6
             ],
             "roi": 5.3
+          },
+          {
+            "senal": "combo_ppg_gf_xga",
+            "rango": [
+              1.55,
+              1.65
+            ],
+            "roi": 4.5
           }
         ]
       },
@@ -164994,28 +164994,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "s1_vip_valor",
+            "senal": "estable_gc_fallo_plus",
             "rango": [
               1.45,
-              1.64
+              1.59
             ],
-            "roi": 5.9
+            "roi": 10.3
           },
           {
-            "senal": "stake9_fallo_gc",
+            "senal": "bastion_plus",
             "rango": [
               1.45,
               1.54
             ],
-            "roi": 10.2
-          },
-          {
-            "senal": "centinela_plus",
-            "rango": [
-              1.45,
-              1.65
-            ],
-            "roi": 4.5
+            "roi": 2.8
           },
           {
             "senal": "corona",
@@ -165034,28 +165026,20 @@
             "roi": 16.5
           },
           {
-            "senal": "pilares_cuota_1.40-1.55",
+            "senal": "s1_vip_valor",
             "rango": [
               1.45,
-              1.55
+              1.64
             ],
-            "roi": 4.2
+            "roi": 5.9
           },
           {
-            "senal": "estable_gc_fallo_plus",
+            "senal": "centinela_plus",
             "rango": [
               1.45,
-              1.59
+              1.65
             ],
-            "roi": 10.3
-          },
-          {
-            "senal": "bastion_plus",
-            "rango": [
-              1.45,
-              1.54
-            ],
-            "roi": 2.8
+            "roi": 4.5
           },
           {
             "senal": "camino_normal_VIP+",
@@ -165064,6 +165048,22 @@
               1.69
             ],
             "roi": 8.8
+          },
+          {
+            "senal": "stake9_fallo_gc",
+            "rango": [
+              1.45,
+              1.54
+            ],
+            "roi": 10.2
+          },
+          {
+            "senal": "pilares_cuota_1.40-1.55",
+            "rango": [
+              1.45,
+              1.55
+            ],
+            "roi": 4.2
           }
         ]
       },
@@ -196904,84 +196904,12 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "s1_vip_valor",
-            "rango": [
-              1.45,
-              1.64
-            ],
-            "roi": 5.9
-          },
-          {
-            "senal": "estable_btts_fallo_plus",
-            "rango": [
-              1.45,
-              1.49
-            ],
-            "roi": 9.5
-          },
-          {
-            "senal": "camino_normal_VIP+_refinada",
-            "rango": [
-              1.45,
-              1.69
-            ],
-            "roi": 5.8
-          },
-          {
-            "senal": "stake9_fallo_gc",
-            "rango": [
-              1.45,
-              1.54
-            ],
-            "roi": 10.2
-          },
-          {
-            "senal": "cumbre",
-            "rango": [
-              1.45,
-              1.54
-            ],
-            "roi": 5.0
-          },
-          {
-            "senal": "corona",
-            "rango": [
-              1.45,
-              1.55
-            ],
-            "roi": 22.8
-          },
-          {
-            "senal": "VIP_reforzado",
-            "rango": [
-              1.45,
-              1.54
-            ],
-            "roi": 16.5
-          },
-          {
-            "senal": "pilares_cuota_1.40-1.55",
-            "rango": [
-              1.45,
-              1.55
-            ],
-            "roi": 4.2
-          },
-          {
             "senal": "estable_gc_fallo_plus",
             "rango": [
               1.45,
               1.59
             ],
             "roi": 10.3
-          },
-          {
-            "senal": "diamante_elite",
-            "rango": [
-              1.45,
-              1.49
-            ],
-            "roi": 5.5
           },
           {
             "senal": "bastion_plus",
@@ -196992,12 +196920,84 @@
             "roi": 2.8
           },
           {
+            "senal": "corona",
+            "rango": [
+              1.45,
+              1.55
+            ],
+            "roi": 22.8
+          },
+          {
+            "senal": "camino_normal_VIP+_refinada",
+            "rango": [
+              1.45,
+              1.69
+            ],
+            "roi": 5.8
+          },
+          {
+            "senal": "VIP_reforzado",
+            "rango": [
+              1.45,
+              1.54
+            ],
+            "roi": 16.5
+          },
+          {
+            "senal": "s1_vip_valor",
+            "rango": [
+              1.45,
+              1.64
+            ],
+            "roi": 5.9
+          },
+          {
+            "senal": "diamante_elite",
+            "rango": [
+              1.45,
+              1.49
+            ],
+            "roi": 5.5
+          },
+          {
+            "senal": "cumbre",
+            "rango": [
+              1.45,
+              1.54
+            ],
+            "roi": 5.0
+          },
+          {
             "senal": "camino_normal_VIP+",
             "rango": [
               1.45,
               1.69
             ],
             "roi": 8.8
+          },
+          {
+            "senal": "estable_btts_fallo_plus",
+            "rango": [
+              1.45,
+              1.49
+            ],
+            "roi": 9.5
+          },
+          {
+            "senal": "stake9_fallo_gc",
+            "rango": [
+              1.45,
+              1.54
+            ],
+            "roi": 10.2
+          },
+          {
+            "senal": "pilares_cuota_1.40-1.55",
+            "rango": [
+              1.45,
+              1.55
+            ],
+            "roi": 4.2
           }
         ]
       },
@@ -220350,20 +220350,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "s1_vip_valor",
-            "rango": [
-              1.45,
-              1.64
-            ],
-            "roi": 5.9
-          },
-          {
             "senal": "camino_normal_VIP+_refinada",
             "rango": [
               1.45,
               1.69
             ],
             "roi": 5.8
+          },
+          {
+            "senal": "s1_vip_valor",
+            "rango": [
+              1.45,
+              1.64
+            ],
+            "roi": 5.9
           },
           {
             "senal": "camino_normal_VIP+",
@@ -251166,6 +251166,14 @@
       "cuota_confianza": {
         "BTTS": [
           {
+            "senal": "camino_normal_VIP_Fuerte_edge_ok",
+            "rango": [
+              1.75,
+              1.99
+            ],
+            "roi": 7.8
+          },
+          {
             "senal": "idx_btts_top10",
             "rango": [
               1.75,
@@ -251180,14 +251188,6 @@
               1.84
             ],
             "roi": 14.3
-          },
-          {
-            "senal": "camino_normal_VIP_Fuerte_edge_ok",
-            "rango": [
-              1.75,
-              1.99
-            ],
-            "roi": 7.8
           }
         ]
       },
@@ -275213,7 +275213,7 @@
         "o25": null
       },
       "api_extra": {
-        "api_marca_local": 1.03,
+        "api_marca_local": 1.04,
         "api_marca_visit": 1.65,
         "api_btts_1t": 4.4,
         "api_btts_2t": 3.28,
@@ -276988,20 +276988,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "perfil_avg2h_o25btts",
-            "rango": [
-              1.35,
-              1.44
-            ],
-            "roi": 1.8
-          },
-          {
             "senal": "perfil_goleador",
             "rango": [
               1.36,
               1.44
             ],
             "roi": 12.6
+          },
+          {
+            "senal": "perfil_avg2h_o25btts",
+            "rango": [
+              1.35,
+              1.44
+            ],
+            "roi": 1.8
           }
         ]
       },
@@ -279854,20 +279854,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "rescate_oro_fuerte",
-            "rango": [
-              1.47,
-              1.62
-            ],
-            "roi": 15.4
-          },
-          {
             "senal": "rescate_elite",
             "rango": [
               1.46,
               1.66
             ],
             "roi": 10.7
+          },
+          {
+            "senal": "rescate_oro_fuerte",
+            "rango": [
+              1.47,
+              1.62
+            ],
+            "roi": 15.4
           }
         ]
       },
@@ -327478,7 +327478,22 @@
         "btts": null,
         "o25": null
       },
-      "api_extra": null,
+      "api_extra": {
+        "api_marca_local": 1.24,
+        "api_marca_visit": 1.63,
+        "api_btts_1t": 6.05,
+        "api_btts_2t": 4.5,
+        "pred_pct_local": 45.0,
+        "pred_pct_visit": 10.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 67.0,
+        "comp_ataque_visit": 33.0,
+        "h2h_n": 6.0,
+        "h2h_btts": 0.0,
+        "comp_forma_local": 90.0,
+        "comp_forma_visit": 10.0
+      },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
       "resultado_btts": null,
@@ -328053,7 +328068,22 @@
         "btts": null,
         "o25": null
       },
-      "api_extra": null,
+      "api_extra": {
+        "api_marca_local": 1.54,
+        "api_marca_visit": 1.33,
+        "api_btts_1t": 5.95,
+        "api_btts_2t": 4.55,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -1.5,
+        "pred_goles_visit": -2.5,
+        "comp_ataque_local": 44.0,
+        "comp_ataque_visit": 56.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 5.0,
+        "comp_forma_local": 27.0,
+        "comp_forma_visit": 73.0
+      },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
       "resultado_btts": null,
@@ -328631,7 +328661,12 @@
         "btts": null,
         "o25": null
       },
-      "api_extra": null,
+      "api_extra": {
+        "api_marca_local": 1.36,
+        "api_marca_visit": 1.75,
+        "api_btts_1t": 6.8,
+        "api_btts_2t": 5.1
+      },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
       "resultado_btts": null,
@@ -339610,8 +339645,8 @@
       "api_extra": {
         "api_marca_local": 1.08,
         "api_marca_visit": 2.17,
-        "api_btts_1t": 6.81,
-        "api_btts_2t": 5.42
+        "api_btts_1t": 6.35,
+        "api_btts_2t": 4.75
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -339810,8 +339845,8 @@
       "api_extra": {
         "api_marca_local": 1.24,
         "api_marca_visit": 1.69,
-        "api_btts_1t": 6.47,
-        "api_btts_2t": 5.04
+        "api_btts_1t": 6.55,
+        "api_btts_2t": 4.75
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -354335,6 +354370,9 @@
         "o25": null
       },
       "api_extra": {
+        "api_marca_local": 2.95,
+        "api_btts_1t": 6.75,
+        "api_btts_2t": 5.1,
         "pred_pct_local": 33.0,
         "pred_pct_visit": 33.0,
         "comp_ataque_local": 100.0,
@@ -356912,7 +356950,7 @@
         "api_marca_local": 1.61,
         "api_marca_visit": 1.1,
         "api_cs_local": 5.5,
-        "api_cs_visit": 1.91,
+        "api_cs_visit": 2.1,
         "api_btts_1t": 4.7,
         "api_btts_2t": 3.56,
         "pred_pct_local": 35.0,
@@ -365181,9 +365219,19 @@
       },
       "api_extra": {
         "api_marca_local": 1.15,
-        "api_marca_visit": 1.81,
-        "api_btts_1t": 6.15,
-        "api_btts_2t": 4.55
+        "api_marca_visit": 1.76,
+        "api_btts_1t": 5.9,
+        "api_btts_2t": 4.4,
+        "pred_pct_local": 10.0,
+        "pred_pct_visit": 45.0,
+        "pred_goles_local": -2.5,
+        "pred_goles_visit": -1.5,
+        "comp_ataque_local": 60.0,
+        "comp_ataque_visit": 40.0,
+        "h2h_n": 10.0,
+        "h2h_btts": 2.0,
+        "comp_forma_local": 47.0,
+        "comp_forma_visit": 53.0
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -365783,10 +365831,10 @@
         "o25": null
       },
       "api_extra": {
-        "api_marca_local": 1.03,
-        "api_marca_visit": 2.71,
+        "api_marca_local": 1.04,
+        "api_marca_visit": 2.68,
         "api_btts_1t": 8.3,
-        "api_btts_2t": 6.05
+        "api_btts_2t": 5.95
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -367495,12 +367543,12 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "franja_reforzada",
+            "senal": "idx_btts_top10",
             "rango": [
-              1.65,
-              1.79
+              1.75,
+              1.84
             ],
-            "roi": 13.3
+            "roi": 12.4
           },
           {
             "senal": "premium",
@@ -367511,20 +367559,20 @@
             "roi": 9.7
           },
           {
+            "senal": "franja_reforzada",
+            "rango": [
+              1.65,
+              1.79
+            ],
+            "roi": 13.3
+          },
+          {
             "senal": "franja1.65-1.80_base",
             "rango": [
               1.65,
               1.79
             ],
             "roi": 3.1
-          },
-          {
-            "senal": "idx_btts_top10",
-            "rango": [
-              1.75,
-              1.84
-            ],
-            "roi": 12.4
           },
           {
             "senal": "idx_btts_top05",
@@ -368468,9 +368516,9 @@
         "api_marca_local": 1.36,
         "api_marca_visit": 1.39,
         "api_cs_local": 2.62,
-        "api_cs_visit": 2.62,
+        "api_cs_visit": 2.75,
         "api_btts_1t": 5.75,
-        "api_btts_2t": 4.08
+        "api_btts_2t": 4.15
       },
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
@@ -379472,20 +379520,20 @@
         ],
         "Combinada": [
           {
-            "senal": "combo_ppg_gf_xga",
-            "rango": [
-              1.55,
-              1.65
-            ],
-            "roi": 4.5
-          },
-          {
             "senal": "idx_combo_top20",
             "rango": [
               1.45,
               1.6
             ],
             "roi": 5.3
+          },
+          {
+            "senal": "combo_ppg_gf_xga",
+            "rango": [
+              1.55,
+              1.65
+            ],
+            "roi": 4.5
           }
         ]
       },
