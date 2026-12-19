@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-18T18:37:47.578166-05:00",
+  "actualizado": "2026-12-18T19:05:17.612527-05:00",
   "hoy_referencia": "2026-12-18",
   "manana_referencia": "2026-12-19",
   "pasado_manana_referencia": "2026-12-20",
@@ -41,8 +41,8 @@
     "picks": [
       {
         "fecha": "2026-12-18",
-        "n_america": 8,
-        "n_con_cuota": 5,
+        "n_america": 7,
+        "n_con_cuota": 4,
         "pick": {
           "liga": "Mexico Liga MX Femenil",
           "local": "Monterrey W",
@@ -220,38 +220,38 @@
             "enviar": false
           },
           {
-            "liga": "Trinidad and Tobago Pro League",
-            "local": "Defence Force",
-            "visitante": "Club Sando",
-            "cuota_btts": 1.59,
-            "prob_modelo": 56.5,
-            "nivel": "media",
-            "prob_mercado": 57.5,
-            "cuota_o25": 1.73,
-            "cuota_combo_est": 2.04,
+            "liga": "USA MLS",
+            "local": "Vancouver Whitecaps",
+            "visitante": "New England Revolution",
+            "cuota_btts": 1.73,
+            "prob_modelo": 53.5,
+            "nivel": "baja",
+            "prob_mercado": 53.4,
+            "cuota_o25": 1.65,
+            "cuota_combo_est": 2.09,
             "btts_pct": [
-              null,
-              20.0
+              45.0,
+              67.0
             ],
             "gf": [
-              null,
-              2.5
+              2.6,
+              1.33
             ],
             "gc": [
-              null,
-              0.4
+              0.9,
+              1.56
             ],
             "xg": [
-              null,
-              1.636
+              2.52,
+              1.68
             ],
             "resultado": null,
             "resultado_combo": null,
-            "liga_n": 0,
+            "liga_n": 265,
             "puesto": 4,
             "vuelta": false,
             "mov": 0.0,
-            "cuota_btts_no": 2.15,
+            "cuota_btts_no": 1.98,
             "enviar": false
           }
         ],
@@ -329,8 +329,8 @@
           }
         ],
         "evitar": [],
-        "n_candidatos": 5,
-        "n_candidatos_combo": 5
+        "n_candidatos": 4,
+        "n_candidatos_combo": 4
       },
       {
         "fecha": "2026-12-19",
@@ -23047,7 +23047,7 @@
           "marcados": 0,
           "a_jugar": 0,
           "entrenado_con": 16629,
-          "hora": "2026-12-18 18:34",
+          "hora": "2026-12-18 19:01",
           "en_franja": 186,
           "ev_min": 0.15,
           "mejores": [
@@ -24668,7 +24668,7 @@
         "igual_pct": 43.7
       },
       "mercado": {
-        "n": 6949,
+        "n": 6948,
         "medio_pct": -0.31,
         "se_pct": 0.05,
         "sd": 0.0423,
@@ -25203,7 +25203,7 @@
     }
   },
   "comparador_cuotas": {
-    "actualizado": "2026-12-18 18:34",
+    "actualizado": "2026-12-18 19:01",
     "dia": "2026-12-18",
     "consultas_hoy": 3,
     "ultima_consulta": "2026-12-18 14:03",
@@ -90919,6 +90919,14 @@
       "cuota_confianza": {
         "BTTS": [
           {
+            "senal": "stake9",
+            "rango": [
+              1.8,
+              1.89
+            ],
+            "roi": 25.9
+          },
+          {
             "senal": "idx_btts_top10",
             "rango": [
               1.75,
@@ -90933,14 +90941,6 @@
               1.84
             ],
             "roi": 17.6
-          },
-          {
-            "senal": "stake9",
-            "rango": [
-              1.8,
-              1.89
-            ],
-            "roi": 25.9
           }
         ]
       },
@@ -91972,20 +91972,20 @@
       "cuota_confianza": {
         "Combinada": [
           {
-            "senal": "combo_ppg_gf_xga",
-            "rango": [
-              1.55,
-              1.65
-            ],
-            "roi": 4.3
-          },
-          {
             "senal": "combo_foxtrot_gcmax_failedmax",
             "rango": [
               1.45,
               1.6
             ],
             "roi": 14.8
+          },
+          {
+            "senal": "combo_ppg_gf_xga",
+            "rango": [
+              1.55,
+              1.65
+            ],
+            "roi": 4.3
           }
         ]
       },
@@ -94837,12 +94837,12 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "premium",
+            "senal": "franja_reforzada",
             "rango": [
               1.65,
-              1.84
+              1.79
             ],
-            "roi": 9.7
+            "roi": 12.2
           },
           {
             "senal": "franja1.65-1.80_base",
@@ -94853,12 +94853,12 @@
             "roi": 4.6
           },
           {
-            "senal": "franja_reforzada",
+            "senal": "premium",
             "rango": [
               1.65,
-              1.79
+              1.84
             ],
-            "roi": 12.2
+            "roi": 9.7
           }
         ]
       },
@@ -99251,6 +99251,14 @@
       "cuota_confianza": {
         "BTTS": [
           {
+            "senal": "franja_reforzada",
+            "rango": [
+              1.65,
+              1.79
+            ],
+            "roi": 12.2
+          },
+          {
             "senal": "franja1.65-1.80_base",
             "rango": [
               1.7,
@@ -99273,14 +99281,6 @@
               1.84
             ],
             "roi": 17.6
-          },
-          {
-            "senal": "franja_reforzada",
-            "rango": [
-              1.65,
-              1.79
-            ],
-            "roi": 12.2
           }
         ],
         "Combinada": [
@@ -114869,20 +114869,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "camino_normal_VIP+",
-            "rango": [
-              1.45,
-              1.69
-            ],
-            "roi": 8.2
-          },
-          {
             "senal": "camino_normal_VIP+_refinada",
             "rango": [
               1.45,
               1.69
             ],
             "roi": 5.8
+          },
+          {
+            "senal": "camino_normal_VIP+",
+            "rango": [
+              1.45,
+              1.69
+            ],
+            "roi": 8.2
           }
         ]
       },
@@ -125034,12 +125034,12 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "franja1.65-1.80_base",
+            "senal": "franja_reforzada",
             "rango": [
-              1.7,
+              1.65,
               1.79
             ],
-            "roi": 4.6
+            "roi": 12.2
           },
           {
             "senal": "idx_btts_top10",
@@ -125058,12 +125058,12 @@
             "roi": 17.6
           },
           {
-            "senal": "franja_reforzada",
+            "senal": "franja1.65-1.80_base",
             "rango": [
-              1.65,
+              1.7,
               1.79
             ],
-            "roi": 12.2
+            "roi": 4.6
           }
         ]
       },
@@ -127310,12 +127310,12 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "franja1.65-1.80_base",
+            "senal": "topacio",
             "rango": [
-              1.7,
-              1.79
+              1.65,
+              1.74
             ],
-            "roi": 4.6
+            "roi": 10.7
           },
           {
             "senal": "franja_reforzada",
@@ -127326,12 +127326,12 @@
             "roi": 12.2
           },
           {
-            "senal": "topacio",
+            "senal": "franja1.65-1.80_base",
             "rango": [
-              1.65,
-              1.74
+              1.7,
+              1.79
             ],
-            "roi": 10.7
+            "roi": 4.6
           }
         ]
       },
@@ -128175,6 +128175,22 @@
       "cuota_confianza": {
         "BTTS": [
           {
+            "senal": "apuesta_top_btts",
+            "rango": [
+              1.65,
+              1.93
+            ],
+            "roi": 10.1
+          },
+          {
+            "senal": "franja_reforzada",
+            "rango": [
+              1.65,
+              1.79
+            ],
+            "roi": 12.2
+          },
+          {
             "senal": "premium",
             "rango": [
               1.65,
@@ -128189,22 +128205,6 @@
               1.79
             ],
             "roi": 4.6
-          },
-          {
-            "senal": "franja_reforzada",
-            "rango": [
-              1.65,
-              1.79
-            ],
-            "roi": 12.2
-          },
-          {
-            "senal": "apuesta_top_btts",
-            "rango": [
-              1.65,
-              1.93
-            ],
-            "roi": 10.1
           }
         ]
       },
@@ -130077,20 +130077,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "camino_normal_VIP+",
-            "rango": [
-              1.45,
-              1.69
-            ],
-            "roi": 8.2
-          },
-          {
             "senal": "centinela_plus",
             "rango": [
               1.45,
               1.65
             ],
             "roi": 5.0
+          },
+          {
+            "senal": "camino_normal_VIP+",
+            "rango": [
+              1.45,
+              1.69
+            ],
+            "roi": 8.2
           },
           {
             "senal": "estable_gc_fallo_plus",
@@ -130538,20 +130538,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "franja1.65-1.80_base",
-            "rango": [
-              1.7,
-              1.79
-            ],
-            "roi": 4.6
-          },
-          {
             "senal": "franja_reforzada",
             "rango": [
               1.65,
               1.79
             ],
             "roi": 12.2
+          },
+          {
+            "senal": "franja1.65-1.80_base",
+            "rango": [
+              1.7,
+              1.79
+            ],
+            "roi": 4.6
           }
         ]
       },
@@ -145903,20 +145903,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "estable_gc_fallo_plus",
-            "rango": [
-              1.45,
-              1.59
-            ],
-            "roi": 9.6
-          },
-          {
             "senal": "estable_btts_fallo_plus",
             "rango": [
               1.45,
               1.49
             ],
             "roi": 7.2
+          },
+          {
+            "senal": "estable_gc_fallo_plus",
+            "rango": [
+              1.45,
+              1.59
+            ],
+            "roi": 9.6
           }
         ]
       },
@@ -164065,20 +164065,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
+            "senal": "diamante_elite",
+            "rango": [
+              1.45,
+              1.49
+            ],
+            "roi": 4.0
+          },
+          {
             "senal": "VIP_reforzado",
             "rango": [
               1.45,
               1.54
             ],
             "roi": 15.0
-          },
-          {
-            "senal": "camino_normal_VIP+",
-            "rango": [
-              1.45,
-              1.69
-            ],
-            "roi": 8.2
           },
           {
             "senal": "corona",
@@ -164089,12 +164089,20 @@
             "roi": 20.4
           },
           {
-            "senal": "diamante_elite",
+            "senal": "camino_normal_VIP+",
+            "rango": [
+              1.45,
+              1.69
+            ],
+            "roi": 8.2
+          },
+          {
+            "senal": "estable_btts_fallo_plus",
             "rango": [
               1.45,
               1.49
             ],
-            "roi": 4.0
+            "roi": 7.2
           },
           {
             "senal": "pilares_cuota_1.40-1.55",
@@ -164111,14 +164119,6 @@
               1.59
             ],
             "roi": 9.6
-          },
-          {
-            "senal": "estable_btts_fallo_plus",
-            "rango": [
-              1.45,
-              1.49
-            ],
-            "roi": 7.2
           }
         ]
       },
@@ -165193,12 +165193,12 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "premium",
+            "senal": "apuesta_top_btts",
             "rango": [
               1.65,
-              1.84
+              1.93
             ],
-            "roi": 9.7
+            "roi": 10.1
           },
           {
             "senal": "idx_btts_top10",
@@ -165217,20 +165217,20 @@
             "roi": 17.6
           },
           {
-            "senal": "apuesta_top_btts",
-            "rango": [
-              1.65,
-              1.93
-            ],
-            "roi": 10.1
-          },
-          {
             "senal": "avg2h_edge",
             "rango": [
               1.4,
               1.89
             ],
             "roi": 13.9
+          },
+          {
+            "senal": "premium",
+            "rango": [
+              1.65,
+              1.84
+            ],
+            "roi": 9.7
           }
         ]
       },
@@ -165446,20 +165446,20 @@
       "cuota_confianza": {
         "Over 2.5": [
           {
-            "senal": "idx_o25_top05",
-            "rango": [
-              1.7,
-              1.91
-            ],
-            "roi": 10.6
-          },
-          {
             "senal": "o25_vip_plus",
             "rango": [
               1.75,
               2.2
             ],
             "roi": 31.6
+          },
+          {
+            "senal": "idx_o25_top05",
+            "rango": [
+              1.7,
+              1.91
+            ],
+            "roi": 10.6
           }
         ]
       },
@@ -168183,14 +168183,6 @@
             "roi": 15.0
           },
           {
-            "senal": "camino_normal_VIP+",
-            "rango": [
-              1.45,
-              1.69
-            ],
-            "roi": 8.2
-          },
-          {
             "senal": "centinela_plus",
             "rango": [
               1.45,
@@ -168207,12 +168199,12 @@
             "roi": 20.4
           },
           {
-            "senal": "stake9_fallo_gc",
+            "senal": "camino_normal_VIP+",
             "rango": [
               1.45,
-              1.54
+              1.69
             ],
-            "roi": 10.2
+            "roi": 8.2
           },
           {
             "senal": "pilares_cuota_1.40-1.55",
@@ -168229,6 +168221,14 @@
               1.59
             ],
             "roi": 9.6
+          },
+          {
+            "senal": "stake9_fallo_gc",
+            "rango": [
+              1.45,
+              1.54
+            ],
+            "roi": 10.2
           }
         ]
       },
@@ -168830,20 +168830,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "franja1.65-1.80_base",
-            "rango": [
-              1.7,
-              1.79
-            ],
-            "roi": 4.6
-          },
-          {
             "senal": "franja_reforzada",
             "rango": [
               1.65,
               1.79
             ],
             "roi": 12.2
+          },
+          {
+            "senal": "franja1.65-1.80_base",
+            "rango": [
+              1.7,
+              1.79
+            ],
+            "roi": 4.6
           }
         ]
       },
@@ -184219,20 +184219,20 @@
       "cuota_confianza": {
         "Over 2.5": [
           {
-            "senal": "o25_vip_reforzado",
-            "rango": [
-              1.5,
-              1.82
-            ],
-            "roi": 15.4
-          },
-          {
             "senal": "idx_o25_top10",
             "rango": [
               1.55,
               1.64
             ],
             "roi": 5.1
+          },
+          {
+            "senal": "o25_vip_reforzado",
+            "rango": [
+              1.5,
+              1.82
+            ],
+            "roi": 15.4
           }
         ]
       },
@@ -188063,14 +188063,6 @@
             "roi": 15.0
           },
           {
-            "senal": "camino_normal_VIP+",
-            "rango": [
-              1.45,
-              1.69
-            ],
-            "roi": 8.2
-          },
-          {
             "senal": "centinela_plus",
             "rango": [
               1.45,
@@ -188087,12 +188079,20 @@
             "roi": 20.4
           },
           {
-            "senal": "camino_normal_VIP+_refinada",
+            "senal": "camino_normal_VIP+",
             "rango": [
               1.45,
               1.69
             ],
-            "roi": 5.8
+            "roi": 8.2
+          },
+          {
+            "senal": "cumbre",
+            "rango": [
+              1.45,
+              1.54
+            ],
+            "roi": 5.0
           },
           {
             "senal": "pilares_cuota_1.40-1.55",
@@ -188111,12 +188111,12 @@
             "roi": 9.6
           },
           {
-            "senal": "cumbre",
+            "senal": "camino_normal_VIP+_refinada",
             "rango": [
               1.45,
-              1.54
+              1.69
             ],
-            "roi": 5.0
+            "roi": 5.8
           }
         ],
         "Combinada": [
@@ -194382,14 +194382,6 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "perfil_avg2h_o25btts",
-            "rango": [
-              1.22,
-              1.39
-            ],
-            "roi": 5.1
-          },
-          {
             "senal": "avg2h_parejo_15",
             "rango": [
               1.35,
@@ -194404,6 +194396,14 @@
               1.44
             ],
             "roi": 13.5
+          },
+          {
+            "senal": "perfil_avg2h_o25btts",
+            "rango": [
+              1.22,
+              1.39
+            ],
+            "roi": 5.1
           }
         ]
       },
@@ -195649,12 +195649,12 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "avg2h_parejo_15",
+            "senal": "avg2h_parejo_14",
             "rango": [
               1.35,
               1.44
             ],
-            "roi": 7.5
+            "roi": 13.5
           },
           {
             "senal": "perfil_avg2h_o25btts",
@@ -195665,12 +195665,12 @@
             "roi": 5.1
           },
           {
-            "senal": "avg2h_parejo_14",
+            "senal": "avg2h_parejo_15",
             "rango": [
               1.35,
               1.44
             ],
-            "roi": 13.5
+            "roi": 7.5
           }
         ]
       },
@@ -200289,20 +200289,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
+            "senal": "diamante_elite",
+            "rango": [
+              1.45,
+              1.49
+            ],
+            "roi": 4.0
+          },
+          {
             "senal": "VIP_reforzado",
             "rango": [
               1.45,
               1.54
             ],
             "roi": 15.0
-          },
-          {
-            "senal": "camino_normal_VIP+",
-            "rango": [
-              1.45,
-              1.69
-            ],
-            "roi": 8.2
           },
           {
             "senal": "corona",
@@ -200313,28 +200313,28 @@
             "roi": 20.4
           },
           {
-            "senal": "diamante_elite",
-            "rango": [
-              1.45,
-              1.49
-            ],
-            "roi": 4.0
-          },
-          {
-            "senal": "stake9_fallo_gc",
-            "rango": [
-              1.45,
-              1.54
-            ],
-            "roi": 10.2
-          },
-          {
-            "senal": "camino_normal_VIP+_refinada",
+            "senal": "camino_normal_VIP+",
             "rango": [
               1.45,
               1.69
             ],
-            "roi": 5.8
+            "roi": 8.2
+          },
+          {
+            "senal": "cumbre",
+            "rango": [
+              1.45,
+              1.54
+            ],
+            "roi": 5.0
+          },
+          {
+            "senal": "estable_btts_fallo_plus",
+            "rango": [
+              1.45,
+              1.49
+            ],
+            "roi": 7.2
           },
           {
             "senal": "pilares_cuota_1.40-1.55",
@@ -200353,20 +200353,20 @@
             "roi": 9.6
           },
           {
-            "senal": "cumbre",
+            "senal": "camino_normal_VIP+_refinada",
+            "rango": [
+              1.45,
+              1.69
+            ],
+            "roi": 5.8
+          },
+          {
+            "senal": "stake9_fallo_gc",
             "rango": [
               1.45,
               1.54
             ],
-            "roi": 5.0
-          },
-          {
-            "senal": "estable_btts_fallo_plus",
-            "rango": [
-              1.45,
-              1.49
-            ],
-            "roi": 7.2
+            "roi": 10.2
           }
         ]
       },
@@ -200578,20 +200578,20 @@
       "cuota_confianza": {
         "BTTS": [
           {
+            "senal": "diamante_elite",
+            "rango": [
+              1.45,
+              1.49
+            ],
+            "roi": 4.0
+          },
+          {
             "senal": "VIP_reforzado",
             "rango": [
               1.45,
               1.54
             ],
             "roi": 15.0
-          },
-          {
-            "senal": "camino_normal_VIP+",
-            "rango": [
-              1.45,
-              1.69
-            ],
-            "roi": 8.2
           },
           {
             "senal": "corona",
@@ -200602,20 +200602,28 @@
             "roi": 20.4
           },
           {
-            "senal": "diamante_elite",
-            "rango": [
-              1.45,
-              1.49
-            ],
-            "roi": 4.0
-          },
-          {
-            "senal": "camino_normal_VIP+_refinada",
+            "senal": "camino_normal_VIP+",
             "rango": [
               1.45,
               1.69
             ],
-            "roi": 5.8
+            "roi": 8.2
+          },
+          {
+            "senal": "cumbre",
+            "rango": [
+              1.45,
+              1.54
+            ],
+            "roi": 5.0
+          },
+          {
+            "senal": "estable_btts_fallo_plus",
+            "rango": [
+              1.45,
+              1.49
+            ],
+            "roi": 7.2
           },
           {
             "senal": "pilares_cuota_1.40-1.55",
@@ -200634,20 +200642,12 @@
             "roi": 9.6
           },
           {
-            "senal": "cumbre",
+            "senal": "camino_normal_VIP+_refinada",
             "rango": [
               1.45,
-              1.54
+              1.69
             ],
-            "roi": 5.0
-          },
-          {
-            "senal": "estable_btts_fallo_plus",
-            "rango": [
-              1.45,
-              1.49
-            ],
-            "roi": 7.2
+            "roi": 5.8
           }
         ],
         "Over 2.5": [
@@ -378043,12 +378043,12 @@
       "cuota_confianza": {
         "BTTS": [
           {
-            "senal": "premium",
+            "senal": "franja_reforzada",
             "rango": [
               1.65,
-              1.84
+              1.79
             ],
-            "roi": 9.7
+            "roi": 12.2
           },
           {
             "senal": "idx_btts_top10",
@@ -378059,14 +378059,6 @@
             "roi": 14.4
           },
           {
-            "senal": "franja1.65-1.80_base",
-            "rango": [
-              1.7,
-              1.79
-            ],
-            "roi": 4.6
-          },
-          {
             "senal": "idx_btts_top05",
             "rango": [
               1.75,
@@ -378075,12 +378067,20 @@
             "roi": 17.6
           },
           {
-            "senal": "franja_reforzada",
+            "senal": "premium",
             "rango": [
               1.65,
+              1.84
+            ],
+            "roi": 9.7
+          },
+          {
+            "senal": "franja1.65-1.80_base",
+            "rango": [
+              1.7,
               1.79
             ],
-            "roi": 12.2
+            "roi": 4.6
           }
         ],
         "Over 2.5": [
@@ -379912,195 +379912,6 @@
       "fecha_alerta_goles": null,
       "america": true,
       "btts_vs_o25": 0.0311
-    },
-    {
-      "fecha": "2026-12-18",
-      "fecha_partido": "2026-12-18",
-      "liga": "Trinidad and Tobago Pro League",
-      "liga_confianza": null,
-      "local": "Defence Force",
-      "visitante": "Club Sando",
-      "senal_btts_optimizada": null,
-      "nivel_final": null,
-      "motivo_btts": null,
-      "motivos_btts_todos": null,
-      "vip_btts": null,
-      "vip_nivel": null,
-      "candidatas_vip": [],
-      "obs_senales": [],
-      "casi_vip": false,
-      "no_btts": [],
-      "cuota_btts_no": 2.15,
-      "vip_grupo": null,
-      "cuota_confianza": null,
-      "rango_obs": null,
-      "prob_valor": 0.5463,
-      "ev_valor": -0.1313,
-      "chk": {
-        "via": null,
-        "i": [
-          [
-            "prob",
-            null,
-            0.62,
-            null
-          ],
-          [
-            "lam",
-            null,
-            1.3,
-            null
-          ],
-          [
-            "fallo_local",
-            null,
-            20,
-            true
-          ],
-          [
-            "fallo_vis",
-            10.0,
-            20,
-            true
-          ],
-          [
-            "cs_local",
-            null,
-            40,
-            true
-          ],
-          [
-            "cs_vis",
-            80.0,
-            40,
-            false
-          ],
-          [
-            "sot",
-            null,
-            10,
-            true
-          ],
-          [
-            "gc_vis",
-            0.4,
-            1.6,
-            false
-          ],
-          [
-            "cuota",
-            1.59,
-            [
-              1.4,
-              1.6
-            ],
-            true
-          ]
-        ],
-        "ok": false,
-        "falla": [
-          "cs_vis",
-          "gc_vis"
-        ]
-      },
-      "alerta_btts": null,
-      "cuota_btts_alerta": null,
-      "fecha_alerta": null,
-      "aviso_cuota_btts": null,
-      "alza_previa_pct": 0.0,
-      "frenado_alza": false,
-      "prob_btts": null,
-      "prob_btts_calibrada": null,
-      "btts_min_alto": null,
-      "cuota_btts": 1.59,
-      "cuota_btts_actual": 1.59,
-      "cuota_btts_inicial": 1.59,
-      "xg_fuente": null,
-      "error_cuota": {
-        "btts": null,
-        "o25": null
-      },
-      "api_extra": null,
-      "movimiento_btts_pp": null,
-      "alza_btts_pct": null,
-      "resultado_btts": null,
-      "senal_o15_tier": null,
-      "sug_o15": null,
-      "motivo_o15": null,
-      "prob_o15": null,
-      "cuota_o15": 1.2,
-      "cuota_o15_actual": 1.2,
-      "cuota_o15_inicial": 1.2,
-      "movimiento_o15_pp": null,
-      "alza_o15_pct": null,
-      "resultado_o15": null,
-      "senal_o25": null,
-      "sug_o25": null,
-      "motivo_o25": null,
-      "motivos_o25_todos": null,
-      "prob_o25": null,
-      "cuota_o25": 1.73,
-      "cuota_o25_actual": 1.73,
-      "cuota_o25_inicial": 1.73,
-      "movimiento_o25_pp": null,
-      "alza_o25_pct": null,
-      "resultado_o25": null,
-      "senal_btts_o25": "—",
-      "motivo_combo": "ninguno_evitar_combo",
-      "motivos_combo_todos": null,
-      "resultado_combo": null,
-      "vip_elite": null,
-      "oro": null,
-      "nivel_confianza": null,
-      "marcador_exacto_sugerido": "1-1",
-      "marcador_exacto_real": null,
-      "usa_temporada_anterior": true,
-      "usa_promedio_general": false,
-      "es_equipo_filial": false,
-      "senal_ht05_tier": null,
-      "sug_ht05": null,
-      "motivo_ht05": null,
-      "copa_liga": false,
-      "prob_over05_ht": null,
-      "prob_over15_ht": null,
-      "prob_over05_ht_v2": null,
-      "prob_over15_ht_v2": null,
-      "prob_combo_v2": null,
-      "prob_combo_calibrada": 0.456205896078039,
-      "prob_o15_calibrada": null,
-      "prob_o25_calibrada": null,
-      "prob_over05_ht_calibrada": null,
-      "mejor_casa_btts": null,
-      "mejor_cuota_btts": null,
-      "mejora_btts_pct": null,
-      "mejor_casa_o25": null,
-      "mejor_cuota_o25": null,
-      "mejora_o25_pct": null,
-      "mejor_cuota_fecha": null,
-      "cuota_casa_btts": null,
-      "cuota_casa_o25": null,
-      "combo_prob_casa": null,
-      "cuota_combo_casa": null,
-      "cuota_ht_over05": 1.28,
-      "cuota_ht_over15": 2.4,
-      "resultado_over15_ht": null,
-      "cuota_ht_over05_actual": 1.28,
-      "movimiento_ht05_pp": null,
-      "alza_ht05_pct": null,
-      "resultado_ht05": null,
-      "vip_o25_grupo": null,
-      "vip_o25_nivel": null,
-      "cuota_o25_vip": 1.73,
-      "cuota_min_o25": null,
-      "vip_combo_grupo": null,
-      "cuota_combo_est": 2.04,
-      "alerta_o25": null,
-      "alerta_combo": null,
-      "vip_btts_grupo_base": null,
-      "vip_o25_media_tope": false,
-      "fecha_alerta_goles": null,
-      "america": true,
-      "btts_vs_o25": 0.045
     },
     {
       "fecha": "2026-12-16",
@@ -388604,10 +388415,10 @@
     {
       "fecha": "2026-12-18",
       "fecha_partido": "2026-12-20",
-      "liga": "Algeria Ligue 2",
-      "liga_confianza": null,
-      "local": "WA Mostaganem",
-      "visitante": "Hussein Dey",
+      "liga": "Germany 2. Bundesliga",
+      "liga_confianza": "baja",
+      "local": "Hannover 96",
+      "visitante": "1. FC Kaiserslautern",
       "senal_btts_optimizada": "Evitar",
       "nivel_final": "EVITAR",
       "motivo_btts": "ninguno_evitar_final",
@@ -388619,31 +388430,30 @@
       "casi_vip": false,
       "no_btts": [
         "no_ataque_seco",
-        "no_muro",
         "no_doble_cierre"
       ],
-      "cuota_btts_no": 1.6,
+      "cuota_btts_no": 2.5,
       "vip_grupo": null,
       "cuota_confianza": null,
       "rango_obs": null,
-      "prob_valor": 0.4491,
-      "ev_valor": -0.0435,
+      "prob_valor": 0.6136,
+      "ev_valor": -0.0919,
       "alerta_btts": null,
       "cuota_btts_alerta": null,
       "fecha_alerta": null,
       "aviso_cuota_btts": null,
       "alza_previa_pct": 0.0,
       "frenado_alza": false,
-      "prob_btts": 0.40487484356447223,
-      "prob_btts_calibrada": 0.42835485080243707,
-      "cuota_btts": 2.13,
+      "prob_btts": 0.5979351645582236,
+      "prob_btts_calibrada": 0.48592704103245504,
+      "cuota_btts": 1.48,
       "resultado_btts": null,
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
-      "senal_o15_tier": "Fuerte",
+      "senal_o15_tier": "VIP",
       "sug_o15": "EVITAR",
       "motivo_o15": "ninguno_evitar_o15",
-      "cuota_o15": 1.49,
+      "cuota_o15": 1.17,
       "resultado_o15": null,
       "movimiento_o15_pp": null,
       "alza_o15_pct": null,
@@ -388651,7 +388461,7 @@
       "sug_o25": "EVITAR",
       "motivo_o25": "ninguno_evitar_o25",
       "motivos_o25_todos": null,
-      "cuota_o25": 2.49,
+      "cuota_o25": 1.56,
       "resultado_o25": null,
       "movimiento_o25_pp": null,
       "alza_o25_pct": null,
@@ -388659,22 +388469,22 @@
       "motivo_combo": "ninguno_evitar_combo",
       "motivos_combo_todos": null,
       "btts_min_alto": null,
-      "cuota_combo": 3.36,
+      "cuota_combo": 1.83,
       "resultado_combo": null,
       "senal_ht05_tier": "Evitar",
       "sug_ht05": "EVITAR",
       "motivo_ht05": "ninguno_evitar_ht05",
       "copa_liga": false,
-      "cuota_ht_over05": 1.5,
+      "cuota_ht_over05": 1.23,
       "resultado_ht05": null,
-      "cuota_ht_over15": 3.35,
-      "prob_over15_ht_v2": 0.26424111765711533,
+      "cuota_ht_over15": 2.2,
+      "prob_over15_ht_v2": 0.2743565445547227,
       "resultado_over15_ht": null,
       "prob_combo_v2": null,
-      "prob_combo_calibrada": 0.27762297117450185,
-      "prob_o15_calibrada": 0.7672725884888283,
-      "prob_o25_calibrada": 0.5402717266846682,
-      "prob_over05_ht_calibrada": 0.7018996379471943,
+      "prob_combo_calibrada": 0.5081506315052001,
+      "prob_o15_calibrada": 0.7202982087881353,
+      "prob_o25_calibrada": 0.4802625733366848,
+      "prob_over05_ht_calibrada": 0.7019419480319578,
       "mejor_casa_btts": null,
       "mejor_cuota_btts": null,
       "mejora_btts_pct": null,
@@ -388688,17 +388498,17 @@
       "cuota_combo_casa": null,
       "vip_o25_grupo": null,
       "vip_o25_nivel": null,
-      "cuota_o25_vip": 2.49,
+      "cuota_o25_vip": 1.56,
       "cuota_min_o25": null,
       "vip_combo_grupo": null,
-      "cuota_combo_est": 3.36,
+      "cuota_combo_est": 1.83,
       "alerta_o25": null,
       "alerta_combo": null,
       "vip_btts_grupo_base": null,
       "vip_o25_media_tope": false,
       "fecha_alerta_goles": null,
       "america": false,
-      "btts_vs_o25": 0.0658
+      "btts_vs_o25": 0.0292
     },
     {
       "fecha": "2026-12-18",
@@ -395013,6 +394823,105 @@
     {
       "fecha": "2026-12-18",
       "fecha_partido": "2026-12-20",
+      "liga": "Algeria Ligue 2",
+      "liga_confianza": null,
+      "local": "WA Mostaganem",
+      "visitante": "Hussein Dey",
+      "senal_btts_optimizada": "Evitar",
+      "nivel_final": "EVITAR",
+      "motivo_btts": "ninguno_evitar_final",
+      "motivos_btts_todos": null,
+      "vip_btts": null,
+      "vip_nivel": null,
+      "candidatas_vip": [],
+      "obs_senales": [],
+      "casi_vip": false,
+      "no_btts": [
+        "no_ataque_seco",
+        "no_muro",
+        "no_doble_cierre"
+      ],
+      "cuota_btts_no": 1.6,
+      "vip_grupo": null,
+      "cuota_confianza": null,
+      "rango_obs": null,
+      "prob_valor": 0.4491,
+      "ev_valor": -0.0435,
+      "alerta_btts": null,
+      "cuota_btts_alerta": null,
+      "fecha_alerta": null,
+      "aviso_cuota_btts": null,
+      "alza_previa_pct": 0.0,
+      "frenado_alza": false,
+      "prob_btts": 0.40487484356447223,
+      "prob_btts_calibrada": 0.42835485080243707,
+      "cuota_btts": 2.13,
+      "resultado_btts": null,
+      "movimiento_btts_pp": null,
+      "alza_btts_pct": null,
+      "senal_o15_tier": "Fuerte",
+      "sug_o15": "EVITAR",
+      "motivo_o15": "ninguno_evitar_o15",
+      "cuota_o15": 1.49,
+      "resultado_o15": null,
+      "movimiento_o15_pp": null,
+      "alza_o15_pct": null,
+      "senal_o25": "Evitar",
+      "sug_o25": "EVITAR",
+      "motivo_o25": "ninguno_evitar_o25",
+      "motivos_o25_todos": null,
+      "cuota_o25": 2.49,
+      "resultado_o25": null,
+      "movimiento_o25_pp": null,
+      "alza_o25_pct": null,
+      "senal_btts_o25": "—",
+      "motivo_combo": "ninguno_evitar_combo",
+      "motivos_combo_todos": null,
+      "btts_min_alto": null,
+      "cuota_combo": 3.36,
+      "resultado_combo": null,
+      "senal_ht05_tier": "Evitar",
+      "sug_ht05": "EVITAR",
+      "motivo_ht05": "ninguno_evitar_ht05",
+      "copa_liga": false,
+      "cuota_ht_over05": 1.5,
+      "resultado_ht05": null,
+      "cuota_ht_over15": 3.35,
+      "prob_over15_ht_v2": 0.26424111765711533,
+      "resultado_over15_ht": null,
+      "prob_combo_v2": null,
+      "prob_combo_calibrada": 0.27762297117450185,
+      "prob_o15_calibrada": 0.7672725884888283,
+      "prob_o25_calibrada": 0.5402717266846682,
+      "prob_over05_ht_calibrada": 0.7018996379471943,
+      "mejor_casa_btts": null,
+      "mejor_cuota_btts": null,
+      "mejora_btts_pct": null,
+      "mejor_casa_o25": null,
+      "mejor_cuota_o25": null,
+      "mejora_o25_pct": null,
+      "mejor_cuota_fecha": null,
+      "cuota_casa_btts": null,
+      "cuota_casa_o25": null,
+      "combo_prob_casa": null,
+      "cuota_combo_casa": null,
+      "vip_o25_grupo": null,
+      "vip_o25_nivel": null,
+      "cuota_o25_vip": 2.49,
+      "cuota_min_o25": null,
+      "vip_combo_grupo": null,
+      "cuota_combo_est": 3.36,
+      "alerta_o25": null,
+      "alerta_combo": null,
+      "vip_btts_grupo_base": null,
+      "vip_o25_media_tope": false,
+      "fecha_alerta_goles": null,
+      "america": false,
+      "btts_vs_o25": 0.0658
+    },
+    {
+      "fecha": "2026-12-18",
+      "fecha_partido": "2026-12-20",
       "liga": "Belgium Second Amateur Division - ACFF",
       "liga_confianza": null,
       "local": "Aywaille",
@@ -395108,200 +395017,10 @@
     {
       "fecha": "2026-12-18",
       "fecha_partido": "2026-12-20",
-      "liga": "Italy Serie D - Girone G",
-      "liga_confianza": null,
-      "local": "Budoni",
-      "visitante": "Sarrabus Ogliastra",
-      "senal_btts_optimizada": "Fuerte",
-      "nivel_final": "EVITAR",
-      "motivo_btts": "ninguno_evitar_final",
-      "motivos_btts_todos": null,
-      "vip_btts": null,
-      "vip_nivel": null,
-      "candidatas_vip": [],
-      "obs_senales": [],
-      "casi_vip": false,
-      "no_btts": [],
-      "cuota_btts_no": null,
-      "vip_grupo": null,
-      "cuota_confianza": null,
-      "rango_obs": null,
-      "prob_valor": null,
-      "ev_valor": null,
-      "alerta_btts": null,
-      "cuota_btts_alerta": null,
-      "fecha_alerta": null,
-      "aviso_cuota_btts": null,
-      "alza_previa_pct": null,
-      "frenado_alza": false,
-      "prob_btts": 0.5278598916279998,
-      "prob_btts_calibrada": 0.5264827818335021,
-      "cuota_btts": null,
-      "resultado_btts": null,
-      "movimiento_btts_pp": null,
-      "alza_btts_pct": null,
-      "senal_o15_tier": "VIP",
-      "sug_o15": "EVITAR",
-      "motivo_o15": "ninguno_evitar_o15",
-      "cuota_o15": null,
-      "resultado_o15": null,
-      "movimiento_o15_pp": null,
-      "alza_o15_pct": null,
-      "senal_o25": "Evitar",
-      "sug_o25": "EVITAR",
-      "motivo_o25": "ninguno_evitar_o25",
-      "motivos_o25_todos": null,
-      "cuota_o25": null,
-      "resultado_o25": null,
-      "movimiento_o25_pp": null,
-      "alza_o25_pct": null,
-      "senal_btts_o25": "—",
-      "motivo_combo": "ninguno_evitar_combo",
-      "motivos_combo_todos": null,
-      "btts_min_alto": null,
-      "cuota_combo": null,
-      "resultado_combo": null,
-      "senal_ht05_tier": "VIP",
-      "sug_ht05": "EVITAR",
-      "motivo_ht05": "camino_normal_ht05",
-      "copa_liga": false,
-      "cuota_ht_over05": null,
-      "resultado_ht05": null,
-      "cuota_ht_over15": null,
-      "prob_over15_ht_v2": 0.48789268835204536,
-      "resultado_over15_ht": null,
-      "prob_combo_v2": null,
-      "prob_combo_calibrada": 0.41082199449720197,
-      "prob_o15_calibrada": 0.790295970279257,
-      "prob_o25_calibrada": 0.5723431726111491,
-      "prob_over05_ht_calibrada": 0.7196065790123591,
-      "mejor_casa_btts": null,
-      "mejor_cuota_btts": null,
-      "mejora_btts_pct": null,
-      "mejor_casa_o25": null,
-      "mejor_cuota_o25": null,
-      "mejora_o25_pct": null,
-      "mejor_cuota_fecha": null,
-      "cuota_casa_btts": null,
-      "cuota_casa_o25": null,
-      "combo_prob_casa": null,
-      "cuota_combo_casa": null,
-      "vip_o25_grupo": null,
-      "vip_o25_nivel": null,
-      "cuota_o25_vip": null,
-      "cuota_min_o25": null,
-      "vip_combo_grupo": null,
-      "cuota_combo_est": null,
-      "alerta_o25": null,
-      "alerta_combo": null,
-      "vip_btts_grupo_base": null,
-      "vip_o25_media_tope": false,
-      "fecha_alerta_goles": null,
-      "america": false,
-      "btts_vs_o25": null
-    },
-    {
-      "fecha": "2026-12-18",
-      "fecha_partido": "2026-12-20",
-      "liga": "Italy Serie D - Girone D",
-      "liga_confianza": null,
-      "local": "Pontedera",
-      "visitante": "Pistoiese",
-      "senal_btts_optimizada": "Evitar",
-      "nivel_final": "EVITAR",
-      "motivo_btts": "ninguno_evitar_final",
-      "motivos_btts_todos": null,
-      "vip_btts": null,
-      "vip_nivel": null,
-      "candidatas_vip": [],
-      "obs_senales": [],
-      "casi_vip": false,
-      "no_btts": [],
-      "cuota_btts_no": null,
-      "vip_grupo": null,
-      "cuota_confianza": null,
-      "rango_obs": null,
-      "prob_valor": null,
-      "ev_valor": null,
-      "alerta_btts": null,
-      "cuota_btts_alerta": null,
-      "fecha_alerta": null,
-      "aviso_cuota_btts": null,
-      "alza_previa_pct": null,
-      "frenado_alza": false,
-      "prob_btts": 0.3504742375320186,
-      "prob_btts_calibrada": 0.4429507940381803,
-      "cuota_btts": null,
-      "resultado_btts": null,
-      "movimiento_btts_pp": null,
-      "alza_btts_pct": null,
-      "senal_o15_tier": "Fuerte",
-      "sug_o15": "EVITAR",
-      "motivo_o15": "ninguno_evitar_o15",
-      "cuota_o15": null,
-      "resultado_o15": null,
-      "movimiento_o15_pp": null,
-      "alza_o15_pct": null,
-      "senal_o25": "Evitar",
-      "sug_o25": "EVITAR",
-      "motivo_o25": "ninguno_evitar_o25",
-      "motivos_o25_todos": null,
-      "cuota_o25": null,
-      "resultado_o25": null,
-      "movimiento_o25_pp": null,
-      "alza_o25_pct": null,
-      "senal_btts_o25": "—",
-      "motivo_combo": "ninguno_evitar_combo",
-      "motivos_combo_todos": null,
-      "btts_min_alto": null,
-      "cuota_combo": null,
-      "resultado_combo": null,
-      "senal_ht05_tier": "Evitar",
-      "sug_ht05": "EVITAR",
-      "motivo_ht05": "ninguno_evitar_ht05",
-      "copa_liga": false,
-      "cuota_ht_over05": null,
-      "resultado_ht05": null,
-      "cuota_ht_over15": null,
-      "prob_over15_ht_v2": 0.23851133898280985,
-      "resultado_over15_ht": null,
-      "prob_combo_v2": null,
-      "prob_combo_calibrada": 0.4136280300976547,
-      "prob_o15_calibrada": 0.7515184663242379,
-      "prob_o25_calibrada": 0.5157929095483137,
-      "prob_over05_ht_calibrada": 0.6834992748949444,
-      "mejor_casa_btts": null,
-      "mejor_cuota_btts": null,
-      "mejora_btts_pct": null,
-      "mejor_casa_o25": null,
-      "mejor_cuota_o25": null,
-      "mejora_o25_pct": null,
-      "mejor_cuota_fecha": null,
-      "cuota_casa_btts": null,
-      "cuota_casa_o25": null,
-      "combo_prob_casa": null,
-      "cuota_combo_casa": null,
-      "vip_o25_grupo": null,
-      "vip_o25_nivel": null,
-      "cuota_o25_vip": null,
-      "cuota_min_o25": null,
-      "vip_combo_grupo": null,
-      "cuota_combo_est": null,
-      "alerta_o25": null,
-      "alerta_combo": null,
-      "vip_btts_grupo_base": null,
-      "vip_o25_media_tope": false,
-      "fecha_alerta_goles": null,
-      "america": false,
-      "btts_vs_o25": null
-    },
-    {
-      "fecha": "2026-12-18",
-      "fecha_partido": "2026-12-20",
       "liga": "Italy Serie D - Girone E",
       "liga_confianza": null,
-      "local": "Rondinella",
-      "visitante": "Flaminia",
+      "local": "Progresso",
+      "visitante": "Prato",
       "senal_btts_optimizada": "Evitar",
       "nivel_final": "EVITAR",
       "motivo_btts": "ninguno_evitar_final",
@@ -395311,29 +395030,31 @@
       "candidatas_vip": [],
       "obs_senales": [],
       "casi_vip": false,
-      "no_btts": [],
-      "cuota_btts_no": null,
+      "no_btts": [
+        "no_ataque_seco"
+      ],
+      "cuota_btts_no": 1.85,
       "vip_grupo": null,
       "cuota_confianza": null,
       "rango_obs": null,
-      "prob_valor": null,
-      "ev_valor": null,
+      "prob_valor": 0.4687,
+      "ev_valor": -0.086,
       "alerta_btts": null,
       "cuota_btts_alerta": null,
       "fecha_alerta": null,
       "aviso_cuota_btts": null,
-      "alza_previa_pct": null,
+      "alza_previa_pct": 0.0,
       "frenado_alza": false,
-      "prob_btts": 0.4341419893937556,
-      "prob_btts_calibrada": 0.4837894264957141,
-      "cuota_btts": null,
+      "prob_btts": 0.4617310773788618,
+      "prob_btts_calibrada": 0.5326066518772938,
+      "cuota_btts": 1.95,
       "resultado_btts": null,
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
       "senal_o15_tier": "Evitar",
       "sug_o15": "EVITAR",
       "motivo_o15": "ninguno_evitar_o15",
-      "cuota_o15": null,
+      "cuota_o15": 1.25,
       "resultado_o15": null,
       "movimiento_o15_pp": null,
       "alza_o15_pct": null,
@@ -395341,15 +395062,15 @@
       "sug_o25": "EVITAR",
       "motivo_o25": "ninguno_evitar_o25",
       "motivos_o25_todos": null,
-      "cuota_o25": null,
+      "cuota_o25": 1.81,
       "resultado_o25": null,
       "movimiento_o25_pp": null,
       "alza_o25_pct": null,
       "senal_btts_o25": "—",
-      "motivo_combo": "ninguno_evitar_combo",
-      "motivos_combo_todos": null,
+      "motivo_combo": "combo_producto_alto",
+      "motivos_combo_todos": "combo_producto_alto",
       "btts_min_alto": null,
-      "cuota_combo": null,
+      "cuota_combo": 2.43,
       "resultado_combo": null,
       "senal_ht05_tier": "Evitar",
       "sug_ht05": "EVITAR",
@@ -395358,13 +395079,13 @@
       "cuota_ht_over05": null,
       "resultado_ht05": null,
       "cuota_ht_over15": null,
-      "prob_over15_ht_v2": 0.2651608153032211,
+      "prob_over15_ht_v2": 0.23942876156996873,
       "resultado_over15_ht": null,
       "prob_combo_v2": null,
-      "prob_combo_calibrada": 0.4009102394204702,
-      "prob_o15_calibrada": 0.7355556630504502,
-      "prob_o25_calibrada": 0.4974301473292573,
-      "prob_over05_ht_calibrada": 0.7112164344745738,
+      "prob_combo_calibrada": 0.3841305411929058,
+      "prob_o15_calibrada": 0.7522546757312122,
+      "prob_o25_calibrada": 0.5138852748402306,
+      "prob_over05_ht_calibrada": 0.6831946063823068,
       "mejor_casa_btts": null,
       "mejor_cuota_btts": null,
       "mejora_btts_pct": null,
@@ -395378,17 +395099,17 @@
       "cuota_combo_casa": null,
       "vip_o25_grupo": null,
       "vip_o25_nivel": null,
-      "cuota_o25_vip": null,
+      "cuota_o25_vip": 1.81,
       "cuota_min_o25": null,
       "vip_combo_grupo": null,
-      "cuota_combo_est": null,
+      "cuota_combo_est": 2.43,
       "alerta_o25": null,
       "alerta_combo": null,
       "vip_btts_grupo_base": null,
       "vip_o25_media_tope": false,
       "fecha_alerta_goles": null,
       "america": false,
-      "btts_vs_o25": null
+      "btts_vs_o25": -0.024
     },
     {
       "fecha": "2026-12-18",
@@ -395986,6 +395707,101 @@
       "fecha_partido": "2026-12-20",
       "liga": "Italy Serie D - Girone D",
       "liga_confianza": null,
+      "local": "Pontedera",
+      "visitante": "Pistoiese",
+      "senal_btts_optimizada": "Evitar",
+      "nivel_final": "EVITAR",
+      "motivo_btts": "ninguno_evitar_final",
+      "motivos_btts_todos": null,
+      "vip_btts": null,
+      "vip_nivel": null,
+      "candidatas_vip": [],
+      "obs_senales": [],
+      "casi_vip": false,
+      "no_btts": [],
+      "cuota_btts_no": null,
+      "vip_grupo": null,
+      "cuota_confianza": null,
+      "rango_obs": null,
+      "prob_valor": null,
+      "ev_valor": null,
+      "alerta_btts": null,
+      "cuota_btts_alerta": null,
+      "fecha_alerta": null,
+      "aviso_cuota_btts": null,
+      "alza_previa_pct": null,
+      "frenado_alza": false,
+      "prob_btts": 0.3504742375320186,
+      "prob_btts_calibrada": 0.4429507940381803,
+      "cuota_btts": null,
+      "resultado_btts": null,
+      "movimiento_btts_pp": null,
+      "alza_btts_pct": null,
+      "senal_o15_tier": "Fuerte",
+      "sug_o15": "EVITAR",
+      "motivo_o15": "ninguno_evitar_o15",
+      "cuota_o15": null,
+      "resultado_o15": null,
+      "movimiento_o15_pp": null,
+      "alza_o15_pct": null,
+      "senal_o25": "Evitar",
+      "sug_o25": "EVITAR",
+      "motivo_o25": "ninguno_evitar_o25",
+      "motivos_o25_todos": null,
+      "cuota_o25": null,
+      "resultado_o25": null,
+      "movimiento_o25_pp": null,
+      "alza_o25_pct": null,
+      "senal_btts_o25": "—",
+      "motivo_combo": "ninguno_evitar_combo",
+      "motivos_combo_todos": null,
+      "btts_min_alto": null,
+      "cuota_combo": null,
+      "resultado_combo": null,
+      "senal_ht05_tier": "Evitar",
+      "sug_ht05": "EVITAR",
+      "motivo_ht05": "ninguno_evitar_ht05",
+      "copa_liga": false,
+      "cuota_ht_over05": null,
+      "resultado_ht05": null,
+      "cuota_ht_over15": null,
+      "prob_over15_ht_v2": 0.23851133898280985,
+      "resultado_over15_ht": null,
+      "prob_combo_v2": null,
+      "prob_combo_calibrada": 0.4136280300976547,
+      "prob_o15_calibrada": 0.7515184663242379,
+      "prob_o25_calibrada": 0.5157929095483137,
+      "prob_over05_ht_calibrada": 0.6834992748949444,
+      "mejor_casa_btts": null,
+      "mejor_cuota_btts": null,
+      "mejora_btts_pct": null,
+      "mejor_casa_o25": null,
+      "mejor_cuota_o25": null,
+      "mejora_o25_pct": null,
+      "mejor_cuota_fecha": null,
+      "cuota_casa_btts": null,
+      "cuota_casa_o25": null,
+      "combo_prob_casa": null,
+      "cuota_combo_casa": null,
+      "vip_o25_grupo": null,
+      "vip_o25_nivel": null,
+      "cuota_o25_vip": null,
+      "cuota_min_o25": null,
+      "vip_combo_grupo": null,
+      "cuota_combo_est": null,
+      "alerta_o25": null,
+      "alerta_combo": null,
+      "vip_btts_grupo_base": null,
+      "vip_o25_media_tope": false,
+      "fecha_alerta_goles": null,
+      "america": false,
+      "btts_vs_o25": null
+    },
+    {
+      "fecha": "2026-12-18",
+      "fecha_partido": "2026-12-20",
+      "liga": "Italy Serie D - Girone D",
+      "liga_confianza": null,
       "local": "Oltrepò",
       "visitante": "USD Casatese",
       "senal_btts_optimizada": "Evitar",
@@ -396078,101 +395894,6 @@
       "fecha_alerta_goles": null,
       "america": false,
       "btts_vs_o25": -0.0209
-    },
-    {
-      "fecha": "2026-12-18",
-      "fecha_partido": "2026-12-20",
-      "liga": "Germany Oberliga - Niederrhein",
-      "liga_confianza": null,
-      "local": "SW Essen",
-      "visitante": "SF Baumberg",
-      "senal_btts_optimizada": "Fuerte",
-      "nivel_final": "EVITAR",
-      "motivo_btts": "camino_normal_VIP_Fuerte_edge_ok",
-      "motivos_btts_todos": "camino_normal_VIP_Fuerte_edge_ok",
-      "vip_btts": null,
-      "vip_nivel": null,
-      "candidatas_vip": [],
-      "obs_senales": [],
-      "casi_vip": false,
-      "no_btts": [],
-      "cuota_btts_no": null,
-      "vip_grupo": null,
-      "cuota_confianza": null,
-      "rango_obs": null,
-      "prob_valor": null,
-      "ev_valor": null,
-      "alerta_btts": null,
-      "cuota_btts_alerta": null,
-      "fecha_alerta": null,
-      "aviso_cuota_btts": null,
-      "alza_previa_pct": null,
-      "frenado_alza": false,
-      "prob_btts": 0.61839290603466,
-      "prob_btts_calibrada": 0.5803799514884913,
-      "cuota_btts": null,
-      "resultado_btts": null,
-      "movimiento_btts_pp": null,
-      "alza_btts_pct": null,
-      "senal_o15_tier": "VIP",
-      "sug_o15": "EVITAR",
-      "motivo_o15": "ninguno_evitar_o15",
-      "cuota_o15": null,
-      "resultado_o15": null,
-      "movimiento_o15_pp": null,
-      "alza_o15_pct": null,
-      "senal_o25": "Evitar",
-      "sug_o25": "EVITAR",
-      "motivo_o25": "ninguno_evitar_o25",
-      "motivos_o25_todos": null,
-      "cuota_o25": null,
-      "resultado_o25": null,
-      "movimiento_o25_pp": null,
-      "alza_o25_pct": null,
-      "senal_btts_o25": "—",
-      "motivo_combo": "ninguno_evitar_combo",
-      "motivos_combo_todos": null,
-      "btts_min_alto": null,
-      "cuota_combo": null,
-      "resultado_combo": null,
-      "senal_ht05_tier": "Fuerte",
-      "sug_ht05": "EVITAR",
-      "motivo_ht05": "camino_normal_ht05",
-      "copa_liga": false,
-      "cuota_ht_over05": null,
-      "resultado_ht05": null,
-      "cuota_ht_over15": null,
-      "prob_over15_ht_v2": 0.3553642070645723,
-      "resultado_over15_ht": null,
-      "prob_combo_v2": null,
-      "prob_combo_calibrada": 0.4452895979116362,
-      "prob_o15_calibrada": 0.8183997643501512,
-      "prob_o25_calibrada": 0.6146028959497971,
-      "prob_over05_ht_calibrada": 0.6981181690900556,
-      "mejor_casa_btts": null,
-      "mejor_cuota_btts": null,
-      "mejora_btts_pct": null,
-      "mejor_casa_o25": null,
-      "mejor_cuota_o25": null,
-      "mejora_o25_pct": null,
-      "mejor_cuota_fecha": null,
-      "cuota_casa_btts": null,
-      "cuota_casa_o25": null,
-      "combo_prob_casa": null,
-      "cuota_combo_casa": null,
-      "vip_o25_grupo": null,
-      "vip_o25_nivel": null,
-      "cuota_o25_vip": null,
-      "cuota_min_o25": null,
-      "vip_combo_grupo": null,
-      "cuota_combo_est": null,
-      "alerta_o25": null,
-      "alerta_combo": null,
-      "vip_btts_grupo_base": null,
-      "vip_o25_media_tope": false,
-      "fecha_alerta_goles": null,
-      "america": false,
-      "btts_vs_o25": null
     },
     {
       "fecha": "2026-12-18",
@@ -396848,8 +396569,8 @@
       "fecha_partido": "2026-12-20",
       "liga": "Italy Serie D - Girone E",
       "liga_confianza": null,
-      "local": "Progresso",
-      "visitante": "Prato",
+      "local": "Rondinella",
+      "visitante": "Flaminia",
       "senal_btts_optimizada": "Evitar",
       "nivel_final": "EVITAR",
       "motivo_btts": "ninguno_evitar_final",
@@ -396859,31 +396580,29 @@
       "candidatas_vip": [],
       "obs_senales": [],
       "casi_vip": false,
-      "no_btts": [
-        "no_ataque_seco"
-      ],
-      "cuota_btts_no": 1.85,
+      "no_btts": [],
+      "cuota_btts_no": null,
       "vip_grupo": null,
       "cuota_confianza": null,
       "rango_obs": null,
-      "prob_valor": 0.4687,
-      "ev_valor": -0.086,
+      "prob_valor": null,
+      "ev_valor": null,
       "alerta_btts": null,
       "cuota_btts_alerta": null,
       "fecha_alerta": null,
       "aviso_cuota_btts": null,
-      "alza_previa_pct": 0.0,
+      "alza_previa_pct": null,
       "frenado_alza": false,
-      "prob_btts": 0.4617310773788618,
-      "prob_btts_calibrada": 0.5326066518772938,
-      "cuota_btts": 1.95,
+      "prob_btts": 0.4341419893937556,
+      "prob_btts_calibrada": 0.4837894264957141,
+      "cuota_btts": null,
       "resultado_btts": null,
       "movimiento_btts_pp": null,
       "alza_btts_pct": null,
       "senal_o15_tier": "Evitar",
       "sug_o15": "EVITAR",
       "motivo_o15": "ninguno_evitar_o15",
-      "cuota_o15": 1.25,
+      "cuota_o15": null,
       "resultado_o15": null,
       "movimiento_o15_pp": null,
       "alza_o15_pct": null,
@@ -396891,15 +396610,15 @@
       "sug_o25": "EVITAR",
       "motivo_o25": "ninguno_evitar_o25",
       "motivos_o25_todos": null,
-      "cuota_o25": 1.81,
+      "cuota_o25": null,
       "resultado_o25": null,
       "movimiento_o25_pp": null,
       "alza_o25_pct": null,
       "senal_btts_o25": "—",
-      "motivo_combo": "combo_producto_alto",
-      "motivos_combo_todos": "combo_producto_alto",
+      "motivo_combo": "ninguno_evitar_combo",
+      "motivos_combo_todos": null,
       "btts_min_alto": null,
-      "cuota_combo": 2.43,
+      "cuota_combo": null,
       "resultado_combo": null,
       "senal_ht05_tier": "Evitar",
       "sug_ht05": "EVITAR",
@@ -396908,13 +396627,13 @@
       "cuota_ht_over05": null,
       "resultado_ht05": null,
       "cuota_ht_over15": null,
-      "prob_over15_ht_v2": 0.23942876156996873,
+      "prob_over15_ht_v2": 0.2651608153032211,
       "resultado_over15_ht": null,
       "prob_combo_v2": null,
-      "prob_combo_calibrada": 0.3841305411929058,
-      "prob_o15_calibrada": 0.7522546757312122,
-      "prob_o25_calibrada": 0.5138852748402306,
-      "prob_over05_ht_calibrada": 0.6831946063823068,
+      "prob_combo_calibrada": 0.4009102394204702,
+      "prob_o15_calibrada": 0.7355556630504502,
+      "prob_o25_calibrada": 0.4974301473292573,
+      "prob_over05_ht_calibrada": 0.7112164344745738,
       "mejor_casa_btts": null,
       "mejor_cuota_btts": null,
       "mejora_btts_pct": null,
@@ -396928,17 +396647,17 @@
       "cuota_combo_casa": null,
       "vip_o25_grupo": null,
       "vip_o25_nivel": null,
-      "cuota_o25_vip": 1.81,
+      "cuota_o25_vip": null,
       "cuota_min_o25": null,
       "vip_combo_grupo": null,
-      "cuota_combo_est": 2.43,
+      "cuota_combo_est": null,
       "alerta_o25": null,
       "alerta_combo": null,
       "vip_btts_grupo_base": null,
       "vip_o25_media_tope": false,
       "fecha_alerta_goles": null,
       "america": false,
-      "btts_vs_o25": -0.024
+      "btts_vs_o25": null
     },
     {
       "fecha": "2026-12-18",
@@ -397042,6 +396761,101 @@
     {
       "fecha": "2026-12-18",
       "fecha_partido": "2026-12-20",
+      "liga": "Italy Serie D - Girone I",
+      "liga_confianza": null,
+      "local": "Gela",
+      "visitante": "Reggina",
+      "senal_btts_optimizada": "Evitar",
+      "nivel_final": "EVITAR",
+      "motivo_btts": "ninguno_evitar_final",
+      "motivos_btts_todos": null,
+      "vip_btts": null,
+      "vip_nivel": null,
+      "candidatas_vip": [],
+      "obs_senales": [],
+      "casi_vip": false,
+      "no_btts": [],
+      "cuota_btts_no": null,
+      "vip_grupo": null,
+      "cuota_confianza": null,
+      "rango_obs": null,
+      "prob_valor": null,
+      "ev_valor": null,
+      "alerta_btts": null,
+      "cuota_btts_alerta": null,
+      "fecha_alerta": null,
+      "aviso_cuota_btts": null,
+      "alza_previa_pct": null,
+      "frenado_alza": false,
+      "prob_btts": 0.3718260164153386,
+      "prob_btts_calibrada": 0.5096258386366652,
+      "cuota_btts": null,
+      "resultado_btts": null,
+      "movimiento_btts_pp": null,
+      "alza_btts_pct": null,
+      "senal_o15_tier": "Evitar",
+      "sug_o15": "EVITAR",
+      "motivo_o15": "ninguno_evitar_o15",
+      "cuota_o15": null,
+      "resultado_o15": null,
+      "movimiento_o15_pp": null,
+      "alza_o15_pct": null,
+      "senal_o25": "Evitar",
+      "sug_o25": "EVITAR",
+      "motivo_o25": "ninguno_evitar_o25",
+      "motivos_o25_todos": null,
+      "cuota_o25": null,
+      "resultado_o25": null,
+      "movimiento_o25_pp": null,
+      "alza_o25_pct": null,
+      "senal_btts_o25": "—",
+      "motivo_combo": "ninguno_evitar_combo",
+      "motivos_combo_todos": null,
+      "btts_min_alto": null,
+      "cuota_combo": null,
+      "resultado_combo": null,
+      "senal_ht05_tier": "Evitar",
+      "sug_ht05": "EVITAR",
+      "motivo_ht05": "ninguno_evitar_ht05",
+      "copa_liga": false,
+      "cuota_ht_over05": null,
+      "resultado_ht05": null,
+      "cuota_ht_over15": null,
+      "prob_over15_ht_v2": 0.28630103072008173,
+      "resultado_over15_ht": null,
+      "prob_combo_v2": null,
+      "prob_combo_calibrada": 0.42415483283548194,
+      "prob_o15_calibrada": 0.7540188581951351,
+      "prob_o25_calibrada": 0.5123480841624396,
+      "prob_over05_ht_calibrada": 0.6813107405462092,
+      "mejor_casa_btts": null,
+      "mejor_cuota_btts": null,
+      "mejora_btts_pct": null,
+      "mejor_casa_o25": null,
+      "mejor_cuota_o25": null,
+      "mejora_o25_pct": null,
+      "mejor_cuota_fecha": null,
+      "cuota_casa_btts": null,
+      "cuota_casa_o25": null,
+      "combo_prob_casa": null,
+      "cuota_combo_casa": null,
+      "vip_o25_grupo": null,
+      "vip_o25_nivel": null,
+      "cuota_o25_vip": null,
+      "cuota_min_o25": null,
+      "vip_combo_grupo": null,
+      "cuota_combo_est": null,
+      "alerta_o25": null,
+      "alerta_combo": null,
+      "vip_btts_grupo_base": null,
+      "vip_o25_media_tope": false,
+      "fecha_alerta_goles": null,
+      "america": false,
+      "btts_vs_o25": null
+    },
+    {
+      "fecha": "2026-12-18",
+      "fecha_partido": "2026-12-20",
       "liga": "Italy Serie D - Girone E",
       "liga_confianza": null,
       "local": "Robur Siena",
@@ -397135,216 +396949,6 @@
       "fecha_alerta_goles": null,
       "america": false,
       "btts_vs_o25": 0.0305
-    },
-    {
-      "fecha": "2026-12-18",
-      "fecha_partido": "2026-12-20",
-      "liga": "Italy Serie D - Girone E",
-      "liga_confianza": null,
-      "local": "Ternana",
-      "visitante": "Terranuova Traiana",
-      "senal_btts_optimizada": "Evitar",
-      "nivel_final": "EVITAR",
-      "motivo_btts": "rescate_cuota_alta_btts_parejo",
-      "motivos_btts_todos": "rescate_cuota_alta_btts_parejo",
-      "vip_btts": null,
-      "vip_nivel": null,
-      "candidatas_vip": [],
-      "obs_senales": [],
-      "casi_vip": false,
-      "no_btts": [
-        "no_ataque_seco",
-        "no_muro",
-        "no_doble_cierre"
-      ],
-      "cuota_btts_no": 1.76,
-      "vip_grupo": null,
-      "cuota_confianza": {
-        "Combinada": [
-          {
-            "senal": "combo_producto_alto",
-            "rango": [
-              2.45,
-              2.55
-            ],
-            "roi": 10.4
-          }
-        ]
-      },
-      "rango_obs": null,
-      "prob_valor": 0.5105,
-      "ev_valor": 0.0568,
-      "alerta_btts": null,
-      "cuota_btts_alerta": null,
-      "fecha_alerta": null,
-      "aviso_cuota_btts": null,
-      "alza_previa_pct": 0.0,
-      "frenado_alza": false,
-      "prob_btts": 0.4505597966248206,
-      "prob_btts_calibrada": 0.5275962230122347,
-      "cuota_btts": 2.07,
-      "resultado_btts": null,
-      "movimiento_btts_pp": null,
-      "alza_btts_pct": null,
-      "senal_o15_tier": "Fuerte",
-      "sug_o15": "EVITAR",
-      "motivo_o15": "ninguno_evitar_o15",
-      "cuota_o15": 1.23,
-      "resultado_o15": null,
-      "movimiento_o15_pp": null,
-      "alza_o15_pct": null,
-      "senal_o25": "Evitar",
-      "sug_o25": "EVITAR",
-      "motivo_o25": "o25_gf_max_btts_xg",
-      "motivos_o25_todos": "o25_gf_max_btts_xg",
-      "cuota_o25": 1.73,
-      "resultado_o25": null,
-      "movimiento_o25_pp": null,
-      "alza_o25_pct": null,
-      "senal_btts_o25": "—",
-      "motivo_combo": "combo_gf_total_max",
-      "motivos_combo_todos": "combo_gf_total_max|combo_producto_alto",
-      "btts_min_alto": null,
-      "cuota_combo": 2.45,
-      "resultado_combo": null,
-      "senal_ht05_tier": "Fuerte",
-      "sug_ht05": "EVITAR",
-      "motivo_ht05": "camino_normal_ht05",
-      "copa_liga": false,
-      "cuota_ht_over05": null,
-      "resultado_ht05": null,
-      "cuota_ht_over15": null,
-      "prob_over15_ht_v2": 0.3678534164009408,
-      "resultado_over15_ht": null,
-      "prob_combo_v2": null,
-      "prob_combo_calibrada": 0.38005614660438425,
-      "prob_o15_calibrada": 0.790572502279428,
-      "prob_o25_calibrada": 0.5657783124328765,
-      "prob_over05_ht_calibrada": 0.6877695186969606,
-      "mejor_casa_btts": null,
-      "mejor_cuota_btts": null,
-      "mejora_btts_pct": null,
-      "mejor_casa_o25": null,
-      "mejor_cuota_o25": null,
-      "mejora_o25_pct": null,
-      "mejor_cuota_fecha": null,
-      "cuota_casa_btts": null,
-      "cuota_casa_o25": null,
-      "combo_prob_casa": null,
-      "cuota_combo_casa": null,
-      "vip_o25_grupo": null,
-      "vip_o25_nivel": null,
-      "cuota_o25_vip": 1.73,
-      "cuota_min_o25": null,
-      "vip_combo_grupo": null,
-      "cuota_combo_est": 2.45,
-      "alerta_o25": null,
-      "alerta_combo": null,
-      "vip_btts_grupo_base": null,
-      "vip_o25_media_tope": false,
-      "fecha_alerta_goles": null,
-      "america": false,
-      "btts_vs_o25": -0.0754
-    },
-    {
-      "fecha": "2026-12-18",
-      "fecha_partido": "2026-12-20",
-      "liga": "Italy Serie D - Girone G",
-      "liga_confianza": null,
-      "local": "Anzio",
-      "visitante": "Città di Anagni",
-      "senal_btts_optimizada": "Evitar",
-      "nivel_final": "EVITAR",
-      "motivo_btts": "ninguno_evitar_final",
-      "motivos_btts_todos": null,
-      "vip_btts": null,
-      "vip_nivel": null,
-      "candidatas_vip": [],
-      "obs_senales": [
-        "obs_pot_o25_4050"
-      ],
-      "casi_vip": false,
-      "no_btts": [
-        "no_ataque_seco",
-        "no_doble_cierre"
-      ],
-      "cuota_btts_no": 1.91,
-      "vip_grupo": null,
-      "cuota_confianza": null,
-      "rango_obs": null,
-      "prob_valor": 0.5218,
-      "ev_valor": -0.0138,
-      "alerta_btts": null,
-      "cuota_btts_alerta": null,
-      "fecha_alerta": null,
-      "aviso_cuota_btts": null,
-      "alza_previa_pct": 0.0,
-      "frenado_alza": false,
-      "prob_btts": 0.46519796824539905,
-      "prob_btts_calibrada": 0.5056619310718473,
-      "cuota_btts": 1.89,
-      "resultado_btts": null,
-      "movimiento_btts_pp": null,
-      "alza_btts_pct": null,
-      "senal_o15_tier": "Fuerte",
-      "sug_o15": "EVITAR",
-      "motivo_o15": "ninguno_evitar_o15",
-      "cuota_o15": 1.32,
-      "resultado_o15": null,
-      "movimiento_o15_pp": null,
-      "alza_o15_pct": null,
-      "senal_o25": "Evitar",
-      "sug_o25": "EVITAR",
-      "motivo_o25": "ninguno_evitar_o25",
-      "motivos_o25_todos": null,
-      "cuota_o25": 2.04,
-      "resultado_o25": null,
-      "movimiento_o25_pp": null,
-      "alza_o25_pct": null,
-      "senal_btts_o25": "—",
-      "motivo_combo": "combo_producto_alto",
-      "motivos_combo_todos": "combo_producto_alto",
-      "btts_min_alto": null,
-      "cuota_combo": 2.59,
-      "resultado_combo": null,
-      "senal_ht05_tier": "Evitar",
-      "sug_ht05": "EVITAR",
-      "motivo_ht05": "ninguno_evitar_ht05",
-      "copa_liga": false,
-      "cuota_ht_over05": null,
-      "resultado_ht05": null,
-      "cuota_ht_over15": null,
-      "prob_over15_ht_v2": 0.241264098313702,
-      "resultado_over15_ht": null,
-      "prob_combo_v2": null,
-      "prob_combo_calibrada": 0.35959378718438384,
-      "prob_o15_calibrada": 0.7564095221878048,
-      "prob_o25_calibrada": 0.5210412146400026,
-      "prob_over05_ht_calibrada": 0.6934670373238797,
-      "mejor_casa_btts": null,
-      "mejor_cuota_btts": null,
-      "mejora_btts_pct": null,
-      "mejor_casa_o25": null,
-      "mejor_cuota_o25": null,
-      "mejora_o25_pct": null,
-      "mejor_cuota_fecha": null,
-      "cuota_casa_btts": null,
-      "cuota_casa_o25": null,
-      "combo_prob_casa": null,
-      "cuota_combo_casa": null,
-      "vip_o25_grupo": null,
-      "vip_o25_nivel": null,
-      "cuota_o25_vip": 2.04,
-      "cuota_min_o25": null,
-      "vip_combo_grupo": null,
-      "cuota_combo_est": 2.59,
-      "alerta_o25": null,
-      "alerta_combo": null,
-      "vip_btts_grupo_base": null,
-      "vip_o25_media_tope": false,
-      "fecha_alerta_goles": null,
-      "america": false,
-      "btts_vs_o25": 0.0495
     },
     {
       "fecha": "2026-12-18",
@@ -398691,6 +398295,116 @@
     {
       "fecha": "2026-12-18",
       "fecha_partido": "2026-12-20",
+      "liga": "Italy Serie D - Girone E",
+      "liga_confianza": null,
+      "local": "Ternana",
+      "visitante": "Terranuova Traiana",
+      "senal_btts_optimizada": "Evitar",
+      "nivel_final": "EVITAR",
+      "motivo_btts": "rescate_cuota_alta_btts_parejo",
+      "motivos_btts_todos": "rescate_cuota_alta_btts_parejo",
+      "vip_btts": null,
+      "vip_nivel": null,
+      "candidatas_vip": [],
+      "obs_senales": [],
+      "casi_vip": false,
+      "no_btts": [
+        "no_ataque_seco",
+        "no_muro",
+        "no_doble_cierre"
+      ],
+      "cuota_btts_no": 1.76,
+      "vip_grupo": null,
+      "cuota_confianza": {
+        "Combinada": [
+          {
+            "senal": "combo_producto_alto",
+            "rango": [
+              2.45,
+              2.55
+            ],
+            "roi": 10.4
+          }
+        ]
+      },
+      "rango_obs": null,
+      "prob_valor": 0.5105,
+      "ev_valor": 0.0568,
+      "alerta_btts": null,
+      "cuota_btts_alerta": null,
+      "fecha_alerta": null,
+      "aviso_cuota_btts": null,
+      "alza_previa_pct": 0.0,
+      "frenado_alza": false,
+      "prob_btts": 0.4505597966248206,
+      "prob_btts_calibrada": 0.5275962230122347,
+      "cuota_btts": 2.07,
+      "resultado_btts": null,
+      "movimiento_btts_pp": null,
+      "alza_btts_pct": null,
+      "senal_o15_tier": "Fuerte",
+      "sug_o15": "EVITAR",
+      "motivo_o15": "ninguno_evitar_o15",
+      "cuota_o15": 1.23,
+      "resultado_o15": null,
+      "movimiento_o15_pp": null,
+      "alza_o15_pct": null,
+      "senal_o25": "Evitar",
+      "sug_o25": "EVITAR",
+      "motivo_o25": "o25_gf_max_btts_xg",
+      "motivos_o25_todos": "o25_gf_max_btts_xg",
+      "cuota_o25": 1.73,
+      "resultado_o25": null,
+      "movimiento_o25_pp": null,
+      "alza_o25_pct": null,
+      "senal_btts_o25": "—",
+      "motivo_combo": "combo_gf_total_max",
+      "motivos_combo_todos": "combo_gf_total_max|combo_producto_alto",
+      "btts_min_alto": null,
+      "cuota_combo": 2.45,
+      "resultado_combo": null,
+      "senal_ht05_tier": "Fuerte",
+      "sug_ht05": "EVITAR",
+      "motivo_ht05": "camino_normal_ht05",
+      "copa_liga": false,
+      "cuota_ht_over05": null,
+      "resultado_ht05": null,
+      "cuota_ht_over15": null,
+      "prob_over15_ht_v2": 0.3678534164009408,
+      "resultado_over15_ht": null,
+      "prob_combo_v2": null,
+      "prob_combo_calibrada": 0.38005614660438425,
+      "prob_o15_calibrada": 0.790572502279428,
+      "prob_o25_calibrada": 0.5657783124328765,
+      "prob_over05_ht_calibrada": 0.6877695186969606,
+      "mejor_casa_btts": null,
+      "mejor_cuota_btts": null,
+      "mejora_btts_pct": null,
+      "mejor_casa_o25": null,
+      "mejor_cuota_o25": null,
+      "mejora_o25_pct": null,
+      "mejor_cuota_fecha": null,
+      "cuota_casa_btts": null,
+      "cuota_casa_o25": null,
+      "combo_prob_casa": null,
+      "cuota_combo_casa": null,
+      "vip_o25_grupo": null,
+      "vip_o25_nivel": null,
+      "cuota_o25_vip": 1.73,
+      "cuota_min_o25": null,
+      "vip_combo_grupo": null,
+      "cuota_combo_est": 2.45,
+      "alerta_o25": null,
+      "alerta_combo": null,
+      "vip_btts_grupo_base": null,
+      "vip_o25_media_tope": false,
+      "fecha_alerta_goles": null,
+      "america": false,
+      "btts_vs_o25": -0.0754
+    },
+    {
+      "fecha": "2026-12-18",
+      "fecha_partido": "2026-12-20",
       "liga": "Italy Serie D - Girone I",
       "liga_confianza": null,
       "local": "Milazzo",
@@ -398789,101 +398503,6 @@
     {
       "fecha": "2026-12-18",
       "fecha_partido": "2026-12-20",
-      "liga": "Italy Serie D - Girone I",
-      "liga_confianza": null,
-      "local": "Gela",
-      "visitante": "Reggina",
-      "senal_btts_optimizada": "Evitar",
-      "nivel_final": "EVITAR",
-      "motivo_btts": "ninguno_evitar_final",
-      "motivos_btts_todos": null,
-      "vip_btts": null,
-      "vip_nivel": null,
-      "candidatas_vip": [],
-      "obs_senales": [],
-      "casi_vip": false,
-      "no_btts": [],
-      "cuota_btts_no": null,
-      "vip_grupo": null,
-      "cuota_confianza": null,
-      "rango_obs": null,
-      "prob_valor": null,
-      "ev_valor": null,
-      "alerta_btts": null,
-      "cuota_btts_alerta": null,
-      "fecha_alerta": null,
-      "aviso_cuota_btts": null,
-      "alza_previa_pct": null,
-      "frenado_alza": false,
-      "prob_btts": 0.3718260164153386,
-      "prob_btts_calibrada": 0.5096258386366652,
-      "cuota_btts": null,
-      "resultado_btts": null,
-      "movimiento_btts_pp": null,
-      "alza_btts_pct": null,
-      "senal_o15_tier": "Evitar",
-      "sug_o15": "EVITAR",
-      "motivo_o15": "ninguno_evitar_o15",
-      "cuota_o15": null,
-      "resultado_o15": null,
-      "movimiento_o15_pp": null,
-      "alza_o15_pct": null,
-      "senal_o25": "Evitar",
-      "sug_o25": "EVITAR",
-      "motivo_o25": "ninguno_evitar_o25",
-      "motivos_o25_todos": null,
-      "cuota_o25": null,
-      "resultado_o25": null,
-      "movimiento_o25_pp": null,
-      "alza_o25_pct": null,
-      "senal_btts_o25": "—",
-      "motivo_combo": "ninguno_evitar_combo",
-      "motivos_combo_todos": null,
-      "btts_min_alto": null,
-      "cuota_combo": null,
-      "resultado_combo": null,
-      "senal_ht05_tier": "Evitar",
-      "sug_ht05": "EVITAR",
-      "motivo_ht05": "ninguno_evitar_ht05",
-      "copa_liga": false,
-      "cuota_ht_over05": null,
-      "resultado_ht05": null,
-      "cuota_ht_over15": null,
-      "prob_over15_ht_v2": 0.28630103072008173,
-      "resultado_over15_ht": null,
-      "prob_combo_v2": null,
-      "prob_combo_calibrada": 0.42415483283548194,
-      "prob_o15_calibrada": 0.7540188581951351,
-      "prob_o25_calibrada": 0.5123480841624396,
-      "prob_over05_ht_calibrada": 0.6813107405462092,
-      "mejor_casa_btts": null,
-      "mejor_cuota_btts": null,
-      "mejora_btts_pct": null,
-      "mejor_casa_o25": null,
-      "mejor_cuota_o25": null,
-      "mejora_o25_pct": null,
-      "mejor_cuota_fecha": null,
-      "cuota_casa_btts": null,
-      "cuota_casa_o25": null,
-      "combo_prob_casa": null,
-      "cuota_combo_casa": null,
-      "vip_o25_grupo": null,
-      "vip_o25_nivel": null,
-      "cuota_o25_vip": null,
-      "cuota_min_o25": null,
-      "vip_combo_grupo": null,
-      "cuota_combo_est": null,
-      "alerta_o25": null,
-      "alerta_combo": null,
-      "vip_btts_grupo_base": null,
-      "vip_o25_media_tope": false,
-      "fecha_alerta_goles": null,
-      "america": false,
-      "btts_vs_o25": null
-    },
-    {
-      "fecha": "2026-12-18",
-      "fecha_partido": "2026-12-20",
       "liga": "Italy Serie D - Girone C",
       "liga_confianza": null,
       "local": "Triestina",
@@ -398977,6 +398596,101 @@
       "fecha_alerta_goles": null,
       "america": false,
       "btts_vs_o25": 0.0379
+    },
+    {
+      "fecha": "2026-12-18",
+      "fecha_partido": "2026-12-20",
+      "liga": "Germany Oberliga - Niederrhein",
+      "liga_confianza": null,
+      "local": "SW Essen",
+      "visitante": "SF Baumberg",
+      "senal_btts_optimizada": "Fuerte",
+      "nivel_final": "EVITAR",
+      "motivo_btts": "camino_normal_VIP_Fuerte_edge_ok",
+      "motivos_btts_todos": "camino_normal_VIP_Fuerte_edge_ok",
+      "vip_btts": null,
+      "vip_nivel": null,
+      "candidatas_vip": [],
+      "obs_senales": [],
+      "casi_vip": false,
+      "no_btts": [],
+      "cuota_btts_no": null,
+      "vip_grupo": null,
+      "cuota_confianza": null,
+      "rango_obs": null,
+      "prob_valor": null,
+      "ev_valor": null,
+      "alerta_btts": null,
+      "cuota_btts_alerta": null,
+      "fecha_alerta": null,
+      "aviso_cuota_btts": null,
+      "alza_previa_pct": null,
+      "frenado_alza": false,
+      "prob_btts": 0.61839290603466,
+      "prob_btts_calibrada": 0.5803799514884913,
+      "cuota_btts": null,
+      "resultado_btts": null,
+      "movimiento_btts_pp": null,
+      "alza_btts_pct": null,
+      "senal_o15_tier": "VIP",
+      "sug_o15": "EVITAR",
+      "motivo_o15": "ninguno_evitar_o15",
+      "cuota_o15": null,
+      "resultado_o15": null,
+      "movimiento_o15_pp": null,
+      "alza_o15_pct": null,
+      "senal_o25": "Evitar",
+      "sug_o25": "EVITAR",
+      "motivo_o25": "ninguno_evitar_o25",
+      "motivos_o25_todos": null,
+      "cuota_o25": null,
+      "resultado_o25": null,
+      "movimiento_o25_pp": null,
+      "alza_o25_pct": null,
+      "senal_btts_o25": "—",
+      "motivo_combo": "ninguno_evitar_combo",
+      "motivos_combo_todos": null,
+      "btts_min_alto": null,
+      "cuota_combo": null,
+      "resultado_combo": null,
+      "senal_ht05_tier": "Fuerte",
+      "sug_ht05": "EVITAR",
+      "motivo_ht05": "camino_normal_ht05",
+      "copa_liga": false,
+      "cuota_ht_over05": null,
+      "resultado_ht05": null,
+      "cuota_ht_over15": null,
+      "prob_over15_ht_v2": 0.3553642070645723,
+      "resultado_over15_ht": null,
+      "prob_combo_v2": null,
+      "prob_combo_calibrada": 0.4452895979116362,
+      "prob_o15_calibrada": 0.8183997643501512,
+      "prob_o25_calibrada": 0.6146028959497971,
+      "prob_over05_ht_calibrada": 0.6981181690900556,
+      "mejor_casa_btts": null,
+      "mejor_cuota_btts": null,
+      "mejora_btts_pct": null,
+      "mejor_casa_o25": null,
+      "mejor_cuota_o25": null,
+      "mejora_o25_pct": null,
+      "mejor_cuota_fecha": null,
+      "cuota_casa_btts": null,
+      "cuota_casa_o25": null,
+      "combo_prob_casa": null,
+      "cuota_combo_casa": null,
+      "vip_o25_grupo": null,
+      "vip_o25_nivel": null,
+      "cuota_o25_vip": null,
+      "cuota_min_o25": null,
+      "vip_combo_grupo": null,
+      "cuota_combo_est": null,
+      "alerta_o25": null,
+      "alerta_combo": null,
+      "vip_btts_grupo_base": null,
+      "vip_o25_media_tope": false,
+      "fecha_alerta_goles": null,
+      "america": false,
+      "btts_vs_o25": null
     },
     {
       "fecha": "2026-12-18",
@@ -402526,104 +402240,6 @@
       "fecha_partido": "2026-12-20",
       "liga": "Germany 2. Bundesliga",
       "liga_confianza": "baja",
-      "local": "Hannover 96",
-      "visitante": "1. FC Kaiserslautern",
-      "senal_btts_optimizada": "Evitar",
-      "nivel_final": "EVITAR",
-      "motivo_btts": "ninguno_evitar_final",
-      "motivos_btts_todos": null,
-      "vip_btts": null,
-      "vip_nivel": null,
-      "candidatas_vip": [],
-      "obs_senales": [],
-      "casi_vip": false,
-      "no_btts": [
-        "no_ataque_seco",
-        "no_doble_cierre"
-      ],
-      "cuota_btts_no": 2.5,
-      "vip_grupo": null,
-      "cuota_confianza": null,
-      "rango_obs": null,
-      "prob_valor": 0.6136,
-      "ev_valor": -0.0919,
-      "alerta_btts": null,
-      "cuota_btts_alerta": null,
-      "fecha_alerta": null,
-      "aviso_cuota_btts": null,
-      "alza_previa_pct": 0.0,
-      "frenado_alza": false,
-      "prob_btts": 0.5979351645582236,
-      "prob_btts_calibrada": 0.48592704103245504,
-      "cuota_btts": 1.48,
-      "resultado_btts": null,
-      "movimiento_btts_pp": null,
-      "alza_btts_pct": null,
-      "senal_o15_tier": "VIP",
-      "sug_o15": "EVITAR",
-      "motivo_o15": "ninguno_evitar_o15",
-      "cuota_o15": 1.17,
-      "resultado_o15": null,
-      "movimiento_o15_pp": null,
-      "alza_o15_pct": null,
-      "senal_o25": "Evitar",
-      "sug_o25": "EVITAR",
-      "motivo_o25": "ninguno_evitar_o25",
-      "motivos_o25_todos": null,
-      "cuota_o25": 1.56,
-      "resultado_o25": null,
-      "movimiento_o25_pp": null,
-      "alza_o25_pct": null,
-      "senal_btts_o25": "—",
-      "motivo_combo": "ninguno_evitar_combo",
-      "motivos_combo_todos": null,
-      "btts_min_alto": null,
-      "cuota_combo": 1.83,
-      "resultado_combo": null,
-      "senal_ht05_tier": "Evitar",
-      "sug_ht05": "EVITAR",
-      "motivo_ht05": "ninguno_evitar_ht05",
-      "copa_liga": false,
-      "cuota_ht_over05": 1.23,
-      "resultado_ht05": null,
-      "cuota_ht_over15": 2.2,
-      "prob_over15_ht_v2": 0.2743565445547227,
-      "resultado_over15_ht": null,
-      "prob_combo_v2": null,
-      "prob_combo_calibrada": 0.5081506315052001,
-      "prob_o15_calibrada": 0.7202982087881353,
-      "prob_o25_calibrada": 0.4802625733366848,
-      "prob_over05_ht_calibrada": 0.7019419480319578,
-      "mejor_casa_btts": null,
-      "mejor_cuota_btts": null,
-      "mejora_btts_pct": null,
-      "mejor_casa_o25": null,
-      "mejor_cuota_o25": null,
-      "mejora_o25_pct": null,
-      "mejor_cuota_fecha": null,
-      "cuota_casa_btts": null,
-      "cuota_casa_o25": null,
-      "combo_prob_casa": null,
-      "cuota_combo_casa": null,
-      "vip_o25_grupo": null,
-      "vip_o25_nivel": null,
-      "cuota_o25_vip": 1.56,
-      "cuota_min_o25": null,
-      "vip_combo_grupo": null,
-      "cuota_combo_est": 1.83,
-      "alerta_o25": null,
-      "alerta_combo": null,
-      "vip_btts_grupo_base": null,
-      "vip_o25_media_tope": false,
-      "fecha_alerta_goles": null,
-      "america": false,
-      "btts_vs_o25": 0.0292
-    },
-    {
-      "fecha": "2026-12-18",
-      "fecha_partido": "2026-12-20",
-      "liga": "Germany 2. Bundesliga",
-      "liga_confianza": "baja",
       "local": "SV Darmstadt 98",
       "visitante": "SpVgg Greuther Fürth",
       "senal_btts_optimizada": "Evitar",
@@ -402713,6 +402329,101 @@
       "fecha_alerta_goles": null,
       "america": false,
       "btts_vs_o25": 0.0411
+    },
+    {
+      "fecha": "2026-12-18",
+      "fecha_partido": "2026-12-20",
+      "liga": "Italy Serie D - Girone G",
+      "liga_confianza": null,
+      "local": "Aranova",
+      "visitante": "Atletico Lodigiani",
+      "senal_btts_optimizada": "Evitar",
+      "nivel_final": "EVITAR",
+      "motivo_btts": "ninguno_evitar_final",
+      "motivos_btts_todos": null,
+      "vip_btts": null,
+      "vip_nivel": null,
+      "candidatas_vip": [],
+      "obs_senales": [],
+      "casi_vip": false,
+      "no_btts": [],
+      "cuota_btts_no": null,
+      "vip_grupo": null,
+      "cuota_confianza": null,
+      "rango_obs": null,
+      "prob_valor": null,
+      "ev_valor": null,
+      "alerta_btts": null,
+      "cuota_btts_alerta": null,
+      "fecha_alerta": null,
+      "aviso_cuota_btts": null,
+      "alza_previa_pct": null,
+      "frenado_alza": false,
+      "prob_btts": 0.4238688662515606,
+      "prob_btts_calibrada": 0.4786700439824865,
+      "cuota_btts": null,
+      "resultado_btts": null,
+      "movimiento_btts_pp": null,
+      "alza_btts_pct": null,
+      "senal_o15_tier": "Fuerte",
+      "sug_o15": "EVITAR",
+      "motivo_o15": "ninguno_evitar_o15",
+      "cuota_o15": null,
+      "resultado_o15": null,
+      "movimiento_o15_pp": null,
+      "alza_o15_pct": null,
+      "senal_o25": "Evitar",
+      "sug_o25": "EVITAR",
+      "motivo_o25": "ninguno_evitar_o25",
+      "motivos_o25_todos": null,
+      "cuota_o25": null,
+      "resultado_o25": null,
+      "movimiento_o25_pp": null,
+      "alza_o25_pct": null,
+      "senal_btts_o25": "—",
+      "motivo_combo": "ninguno_evitar_combo",
+      "motivos_combo_todos": null,
+      "btts_min_alto": null,
+      "cuota_combo": null,
+      "resultado_combo": null,
+      "senal_ht05_tier": "Evitar",
+      "sug_ht05": "EVITAR",
+      "motivo_ht05": "ninguno_evitar_ht05",
+      "copa_liga": false,
+      "cuota_ht_over05": null,
+      "resultado_ht05": null,
+      "cuota_ht_over15": null,
+      "prob_over15_ht_v2": 0.2183837131027968,
+      "resultado_over15_ht": null,
+      "prob_combo_v2": null,
+      "prob_combo_calibrada": 0.4049415242436995,
+      "prob_o15_calibrada": 0.7575173518211552,
+      "prob_o25_calibrada": 0.5262278355078862,
+      "prob_over05_ht_calibrada": 0.703045040445493,
+      "mejor_casa_btts": null,
+      "mejor_cuota_btts": null,
+      "mejora_btts_pct": null,
+      "mejor_casa_o25": null,
+      "mejor_cuota_o25": null,
+      "mejora_o25_pct": null,
+      "mejor_cuota_fecha": null,
+      "cuota_casa_btts": null,
+      "cuota_casa_o25": null,
+      "combo_prob_casa": null,
+      "cuota_combo_casa": null,
+      "vip_o25_grupo": null,
+      "vip_o25_nivel": null,
+      "cuota_o25_vip": null,
+      "cuota_min_o25": null,
+      "vip_combo_grupo": null,
+      "cuota_combo_est": null,
+      "alerta_o25": null,
+      "alerta_combo": null,
+      "vip_btts_grupo_base": null,
+      "vip_o25_media_tope": false,
+      "fecha_alerta_goles": null,
+      "america": false,
+      "btts_vs_o25": null
     },
     {
       "fecha": "2026-12-18",
@@ -407064,6 +406775,101 @@
       "prob_o15_calibrada": 0.7793278046657185,
       "prob_o25_calibrada": 0.5478388186105838,
       "prob_over05_ht_calibrada": 0.6737780272768472,
+      "mejor_casa_btts": null,
+      "mejor_cuota_btts": null,
+      "mejora_btts_pct": null,
+      "mejor_casa_o25": null,
+      "mejor_cuota_o25": null,
+      "mejora_o25_pct": null,
+      "mejor_cuota_fecha": null,
+      "cuota_casa_btts": null,
+      "cuota_casa_o25": null,
+      "combo_prob_casa": null,
+      "cuota_combo_casa": null,
+      "vip_o25_grupo": null,
+      "vip_o25_nivel": null,
+      "cuota_o25_vip": null,
+      "cuota_min_o25": null,
+      "vip_combo_grupo": null,
+      "cuota_combo_est": null,
+      "alerta_o25": null,
+      "alerta_combo": null,
+      "vip_btts_grupo_base": null,
+      "vip_o25_media_tope": false,
+      "fecha_alerta_goles": null,
+      "america": false,
+      "btts_vs_o25": null
+    },
+    {
+      "fecha": "2026-12-18",
+      "fecha_partido": "2026-12-20",
+      "liga": "Indonesia Liga 2",
+      "liga_confianza": null,
+      "local": "Barito Putera",
+      "visitante": "PSBS Biak Numfor",
+      "senal_btts_optimizada": "Evitar",
+      "nivel_final": "EVITAR",
+      "motivo_btts": "ninguno_evitar_final",
+      "motivos_btts_todos": null,
+      "vip_btts": null,
+      "vip_nivel": null,
+      "candidatas_vip": [],
+      "obs_senales": [],
+      "casi_vip": false,
+      "no_btts": [],
+      "cuota_btts_no": null,
+      "vip_grupo": null,
+      "cuota_confianza": null,
+      "rango_obs": null,
+      "prob_valor": null,
+      "ev_valor": null,
+      "alerta_btts": null,
+      "cuota_btts_alerta": null,
+      "fecha_alerta": null,
+      "aviso_cuota_btts": null,
+      "alza_previa_pct": null,
+      "frenado_alza": false,
+      "prob_btts": 0.46097957744669166,
+      "prob_btts_calibrada": 0.5019504482065908,
+      "cuota_btts": null,
+      "resultado_btts": null,
+      "movimiento_btts_pp": null,
+      "alza_btts_pct": null,
+      "senal_o15_tier": "VIP",
+      "sug_o15": "EVITAR",
+      "motivo_o15": "ninguno_evitar_o15",
+      "cuota_o15": null,
+      "resultado_o15": null,
+      "movimiento_o15_pp": null,
+      "alza_o15_pct": null,
+      "senal_o25": "Evitar",
+      "sug_o25": "EVITAR",
+      "motivo_o25": "ninguno_evitar_o25",
+      "motivos_o25_todos": null,
+      "cuota_o25": null,
+      "resultado_o25": null,
+      "movimiento_o25_pp": null,
+      "alza_o25_pct": null,
+      "senal_btts_o25": "—",
+      "motivo_combo": "ninguno_evitar_combo",
+      "motivos_combo_todos": null,
+      "btts_min_alto": null,
+      "cuota_combo": null,
+      "resultado_combo": null,
+      "senal_ht05_tier": "Fuerte",
+      "sug_ht05": "EVITAR",
+      "motivo_ht05": "camino_normal_ht05",
+      "copa_liga": false,
+      "cuota_ht_over05": null,
+      "resultado_ht05": null,
+      "cuota_ht_over15": null,
+      "prob_over15_ht_v2": 0.570498558011338,
+      "resultado_over15_ht": null,
+      "prob_combo_v2": null,
+      "prob_combo_calibrada": 0.3935854817134044,
+      "prob_o15_calibrada": 0.8223980649767041,
+      "prob_o25_calibrada": 0.628296520656297,
+      "prob_over05_ht_calibrada": 0.7473080910988383,
       "mejor_casa_btts": null,
       "mejor_cuota_btts": null,
       "mejora_btts_pct": null,
