@@ -534,7 +534,7 @@
 .amc-filtros button[aria-pressed=true]{background:var(--amber);color:var(--pitch-950)}
 .amc [hidden]{display:none!important}
 .amc .vip-scroll{margin-bottom:10px}
-.rev-ficha{font-size:12px;line-height:1.5;color:var(--chalk-dim);margin:7px 0 3px;overflow-wrap:anywhere}.rev-linea{margin:4px 0}.rev-linea b{color:var(--chalk)}.lista-fija .match-badge{white-space:normal;text-align:center;max-width:135px}
+.rev-ficha{font-size:12px;line-height:1.38;color:var(--chalk-dim);margin:3px 0 2px;overflow-wrap:anywhere}.rev-linea{margin:1px 0}.rev-linea b{color:var(--chalk)}.lista-fija .match-badge{white-space:normal;text-align:center;max-width:135px}
 </style>
 </head>
 <body>
@@ -1997,8 +1997,8 @@ function formulaConteoTxt(p){
   const fila = (CT.filas || []).find(x => x.ok === n);
   const fallas = n < 9 ? formulaFallas(p) : "";
   const rec = CT.solo_completos && p.chk.i.every(x=>x[1]!=null) && fila && fila.n >= 30 && n >= 7
-    ? ` · los de ${n} de 9 en el historial (${vipN(fila.n)}): aciertan <b>${vipFmt(fila.acierto, 0, false)}%</b>, la cuota pedía ${vipFmt(fila.pide, 0, false)}% · ROI <b style="color:${vipCol(fila.roi)};">${vipPct(fila.roi)}</b>` : "";
-  return `<div class="tarj-formula">🧮 Fórmula VIP+ (usa la probabilidad original) · cumple <b>${n} de 9</b>${fallas ? ` · le falla: ${vipEsc(fallas)}` : ""}${rec}</div>`;
+    ? ` · histórico ${vipN(fila.n)} p.: <b>${vipFmt(fila.acierto, 0, false)}% ac. </b> · ROI <b style="color:${vipCol(fila.roi)};">${vipPct(fila.roi)}</b>` : "";
+  return `<div class="tarj-formula" title="Fórmula VIP+ calculada con la probabilidad original">🧮 VIP+ · cumple <b>${n} de 9</b>${fallas ? ` · le falla: ${vipEsc(fallas)}` : ""}${rec}</div>`;
 }
 // Probabilidades para presentación. No modifica registros ni reglas.
 function vistaProb(p,k){
@@ -2028,10 +2028,23 @@ function revQ(v){const n=revNum(v);return n!=null&&n>1?n:null;}
 function revPct(v){return v==null?"—":Number(v).toFixed(1).replace(".",",")+"%";}
 function revRef(a,b){const x=revQ(a),y=revQ(b);return x==null?"Sin dato":revPct(100*(y?y/(x+y):1/x))+(y?" (sin margen)":" (implícita bruta)");}
 function revDatos(p,k){
-  const d=p.detalle_partido||{}, a=d.api||p.api_extra||{}, s=d.estadisticas||{};
+  const d=p.detalle_partido||{}, a={...p.api_extra}, s={};
+  // JSON anterior: recuperar exclusivamente valores que sí están registrados.
+  const presentes=(obj,src)=>Object.entries(src||{}).forEach(([key,v])=>{if(v!=null&&v!=="")obj[key]=v;});
+  presentes(a,d.api);
+  const chk={fallo_local:"failed_local_pct",fallo_vis:"failed_visit_pct",cs_local:"cs_local_pct",cs_vis:"cs_visit_pct",gc_vis:"gc_visitante"};
+  for(const [key,v] of p.chk?.i||[])if(chk[key]&&revNum(v)!=null)s[chk[key]]=v;
+  for(const key of ["gf_local","gf_visitante","gc_local","gc_visitante","btts_pct_local","btts_pct_visitante","xg_local","xg_visitante","xga_local","xga_visitante","sot_local","sot_visitante","avght_local","avght_visitante","avg2h_local","avg2h_visitante","failed_local_pct","failed_visit_pct","cs_local_pct","cs_visit_pct"])if(revNum(p[key])!=null)s[key]=p[key];
+  presentes(s,d.estadisticas);
   const campos={btts:"cuota_btts",no:"cuota_btts_no",o15:"cuota_o15",o25:"cuota_o25",ht05:"cuota_ht_over05",ht15:"cuota_ht_over15"};
-  const m=d.mercados?.[k]||{};
-  const q=revQ(m.actual)||revQ(p[campos[k]]);
+  const base=campos[k], m={...d.mercados?.[k]};
+  const q=revQ(m.actual)||revQ(p[base+"_actual"])||revQ(p[base]);
+  if(!m.opuesta)m.opuesta=revQ(p[{btts:"cuota_btts_no",no:"cuota_btts",o15:"cuota_u15",o25:"cuota_u25"}[k]]);
+  // El JSON antiguo también tiene referencia inicial y actual; no confundir cuota base con actual.
+  if(!d.mercados?.[k] && base && k!=="no" && k!=="ht15"){
+    const ini=revQ(p[base+"_inicial"]), act=revQ(p[base+"_actual"]);
+    if(ini&&act){m.inicial=ini;m.actual=act;m.mov=100*(act/ini-1);m.banda=m.mov<=-5+1e-9?"baja5":m.mov<=-2+1e-9?"baja2":m.mov<2-1e-9?"estable":m.mov<5-1e-9?"sube2":"sube5";}
+  }
   return {d,a,s,m,q};
 }
 function revHist(p,k){
@@ -2060,33 +2073,55 @@ function revDecision(p,k){
   return out("Señal favorable","Cumple los controles informativos; no confirma un envío.");
 }
 function revMovimiento(p,k){
-  const {m,d}=revDatos(p,k);
-  if(m.mov==null||!m.banda)return '<div class="rev-linea">Movimiento de cuota: sin par inicial/actual registrado para este mercado.</div>';
-  const v=m.mov, t=DATA?.auditoria_movimiento?.mercados?.[k];
+  const {m}=revDatos(p,k);
+  if(m.mov==null||!m.banda||!revQ(m.inicial)||!revQ(m.actual))return "";
+  const v=m.mov,t=DATA?.auditoria_movimiento?.mercados?.[k];
   const raw={btts:p.nivel_final,o15:p.sug_o15,o25:p.sug_o25,ht05:p.sug_ht05}[k];
-  const g=t?.[raw==="JUGAR"?"jugar":"todos"];
-  const resumen=(st,l)=>st?.n?l+' '+st.n+' partidos · '+revPct(st.acierto)+' acierto · ROI final '+revPct(st.roi):l+' sin muestra';
-  const texto=v<=-5?"Bajada ≥5%: no garantiza valor":v<=-2?"Bajada ≥2%: contraste histórico":v>=5?"Alza ≥5%: advertencia":v>=2?"Alza ≥2%: revisar":"Variación menor al 2%";
-  return '<div class="rev-linea"><b>Cuota inicial '+m.inicial.toFixed(2)+' → última registrada '+m.actual.toFixed(2)+' · '+(v>0?"+":"")+revPct(v)+'</b> · '+texto+'<br>'+resumen(g?.global?.[m.banda],"Histórico "+(raw==="JUGAR"?"JUGAR":"general"))+' · '+resumen(g?.api?.[m.banda],"API desde 14 dic")+'</div>';
+  const g=t?.[raw==="JUGAR"?"jugar":"todos"], h=g?.global?.[m.banda], api=g?.api?.[m.banda];
+  const texto=v<=-5?"Bajada ≥5%":v<=-2?"Bajada ≥2%":v>=5?"Alza ≥5%":v>=2?"Alza ≥2%":"Estable";
+  const st=(x,l)=>x?.n?l+" "+x.n+" p. · "+revPct(x.acierto)+" ac. · ROI "+revPct(x.roi):"";
+  return '<b title="Movimiento histórico, no garantiza resultado. ROI de la banda, no de la señal individual.">Cuota</b> '+m.inicial.toFixed(2)+' → '+m.actual.toFixed(2)+' ('+(v>0?"+":"")+revPct(v)+') · '+texto+
+    (h?.n?' · '+st(h,"Hist. "+(raw==="JUGAR"?"JUGAR":"general")):"")+(api?.n?' · '+st(api,"API"):"");
 }
 function revFicha(p,k){
-  const {a,s,m,q}=revDatos(p,k);
-  const fmt=v=>revNum(v)==null?"—":revNum(v).toFixed(2).replace(".",",");
-  const pair=(l,x,y,pc=false)=>l+' '+(pc?revPct(revNum(x)):fmt(x))+' / '+(pc?revPct(revNum(y)):fmt(y));
-  const fuente={footy:"FootyStats",api:"API-Football",estimado:"estimado con goles, sin tiros",footy_solo:"histórico FootyStats"}[p.xg_fuente]||"sin dato";
-  const bajas=(lado)=>{const n=revNum(a["les_"+lado+"_n"]),lista=a["les_"+lado],gol=a["les_goleador_"+lado];return (n==null?"sin información":n+" registradas")+(lista?" · "+lista:"")+(gol?" · goleadores ausentes: "+gol:"");};
-  const pn=k==="combo"?"sin cuota directa":revRef(q,m.opuesta);
-  const pred=[["Local gana",a.pred_pct_local],["Empate",a.pred_pct_empate],["Visitante gana",a.pred_pct_visit]].map(([l,v])=>l+" "+revPct(revNum(v))).join(" · ");
-  const h=revNum(a.h2h_n),b=revNum(a.h2h_btts),hist=revHist(p,k);
-  const dec=revDecision(p,k);
+  const {a,s,m,q}=revDatos(p,k), hist=revHist(p,k), dec=revDecision(p,k), x=vistaProb(p,k);
+  const n=v=>revNum(v), fmt=v=>n(v)==null?null:n(v).toFixed(2).replace(/0$/,"").replace(/\.0$/,"").replace(".",",");
+  const pair=(l,v,w,pc=false)=>{const f=pc?z=>n(z)==null?null:revPct(n(z)):fmt;const a=f(v),b=f(w);return a==null&&b==null?"":l+" "+(a??"s/d")+" / "+(b??"s/d");};
+  const joined=arr=>arr.filter(Boolean).join(" · ");
+  const row=(html,cls="")=>html?'<div class="rev-linea '+cls+'">'+html+'</div>':"";
+  const impl=(a,b)=>{const u=revQ(a),v=revQ(b);return u==null?"":revPct(100*(v?v/(u+v):1/u));};
+  const ref=(label,a,b)=>{const v=impl(a,b);return v?label+" <b>"+v+"</b>"+(revQ(b)?"":"*"):"";};
+  const pc=(l,v)=>n(v)==null?"":l+" "+revPct(n(v));
+  const mercado={btts:"BTTS",no:"BTTS NO",combo:"Combinada",o15:"Over 1.5",o25:"Over 2.5",ht05:"Over 0.5 1T",ht15:"Over 1.5 1T"}[k];
+  const maps={btts:ETIQUETAS_BTTS,combo:ETIQUETAS_COMBO,o15:ETIQUETAS_O15,o25:ETIQUETAS_O25,ht05:ETIQUETAS_HT05};
+  const motivo=p["motivo_"+k], nombre=motivo&&!/^(ninguno|candado_sin_cuota)/.test(motivo)?nombreCortoSenal(maps[k]||{},motivo):"";
+  const sig=nombre?'<b>Señal: '+vipEsc(nombre)+'</b>':(["no","ht15"].includes(k)?"":"<b>Sin señal activa</b>");
+  const record=hist?.[0]?'<b>'+hist[0]+' p. · '+revPct(hist[1])+' acierto · <span style="color:'+vipCol(hist[2])+'">ROI '+revPct(hist[2])+'</span></b> · desde '+vipEsc(hist[3])+(k==="combo"?" (cuota estimada)":""):"";
+  const mod=joined([x.original!=null?"Original "+pctVisual(x.original):"",x.v1!=null?"V1 "+pctVisual(x.v1):"",x.v2==null?"V2 pendiente":""]);
+  const estado=dec.raw&&["JUGAR","VIP"].includes(dec.raw)&&!["Enviado","Señal favorable"].includes(dec.txt)?"Motor "+vipEsc(dec.raw)+" · "+vipEsc(dec.txt):"";
+  const pr=joined([ref(mercado,q,m.opuesta),ref("Marca local",a.api_marca_local,a.api_no_marca_local),ref("Marca visitante",a.api_marca_visit,a.api_no_marca_visit),
+      k==="ht05"||k==="ht15"?ref("BTTS 1T",a.api_btts_1t):""]);
+  const pred=joined([pc("1",a.pred_pct_local),pc("X",a.pred_pct_empate),pc("2",a.pred_pct_visit)]);
+  const atk=pair("Ataque",a.comp_ataque_local,a.comp_ataque_visit,true);
+  const h=n(a.h2h_n), b=n(a.h2h_btts), h2h=h!=null&&h>0&&b!=null?"H2H "+b+"/"+h+" BTTS":"";
+  const fuente={footy:"FootyStats",api:"API-Football",estimado:"estimado con goles",footy_solo:"FootyStats"}[p.xg_fuente];
+  const st=joined([pair("GF",s.gf_local,s.gf_visitante),pair("GC",s.gc_local,s.gc_visitante),pair("BTTS",s.btts_pct_local,s.btts_pct_visitante,true),pair("xG",s.xg_local,s.xg_visitante),pair("xGA",s.xga_local,s.xga_visitante),pair("Tiros al arco",s.sot_local,s.sot_visitante),k==="ht05"||k==="ht15"?pair("Media 1T",s.avght_local,s.avght_visitante):""]);
+  const bajas=lado=>{
+    const ct=n(a["les_"+lado+"_n"]), lista=a["les_"+lado], gol=a["les_goleador_"+lado];
+    if(ct==null&&!lista&&!gol)return "";
+    const nombres=lista?String(lista).replace(/\s*\(Missing Fixture\)/gi,""):"";
+    return (lado==="local"?"L":"V")+(ct==null?"":": "+ct)+(nombres?" ("+vipEsc(nombres)+")":"")+(gol?" · goleador: "+vipEsc(gol):"");
+  };
+  const injury=joined([bajas("local"),bajas("visit")]);
+  const movimiento=revMovimiento(p,k);
   return '<div class="rev-ficha">'+
-    '<div class="rev-linea"><b>Estado de revisión: '+vipEsc(dec.txt)+'</b>'+(dec.raw?' · Motor: '+vipEsc(dec.raw):'')+' · '+vipEsc(dec.razon)+(dec.ev!=null?' · VE estimado V2 a referencia '+revPct(dec.ev):'')+'</div>'+
-    (hist?'<div class="rev-linea">Histórico señal desde '+vipEsc(hist[3])+' · '+hist[0]+' partidos · acierto '+revPct(hist[1])+' · ROI '+revPct(hist[2])+(k==="combo"?" (cuota estimada)":"")+'</div>':'')+
-    revMovimiento(p,k)+
-    '<div class="rev-linea"><b>Probabilidades de mercado (cuotas)</b> · mercado de esta pestaña '+pn+' · Marca local '+revRef(a.api_marca_local,a.api_no_marca_local)+' · Marca visitante '+revRef(a.api_marca_visit,a.api_no_marca_visit)+'<br>BTTS 1T '+revRef(a.api_btts_1t)+' · BTTS 2T '+revRef(a.api_btts_2t)+' · Local más de 1,5 '+revRef(a.api_local_over15)+' · Visitante más de 1,5 '+revRef(a.api_visit_over15)+'</div>'+
-    '<div class="rev-linea"><b>Predicción API-Football</b> · '+pred+' · Líneas de goles API local/visitante '+vipEsc(a.pred_goles_local??"—")+' / '+vipEsc(a.pred_goles_visit??"—")+' · Under/over '+vipEsc(a.pred_under_over??"—")+(a.pred_consejo?' · '+vipEsc(a.pred_consejo):'')+'<br><span class="vip-dim">La API no entrega directamente % de BTTS, combinada ni de cada over en esta respuesta. Los porcentajes de cuotas son implícitos.</span></div>'+
-    '<div class="rev-linea"><b>Estadísticas local / visitante</b> · '+[pair("GF",s.gf_local,s.gf_visitante),pair("GC",s.gc_local,s.gc_visitante),pair("BTTS",s.btts_pct_local,s.btts_pct_visitante,true),pair("Sin marcar",s.failed_local_pct,s.failed_visit_pct,true),pair("Arco a cero",s.cs_local_pct,s.cs_visit_pct,true),pair("xG",s.xg_local,s.xg_visitante),pair("xGA",s.xga_local,s.xga_visitante),pair("Tiros a puerta",s.sot_local,s.sot_visitante),pair("Media 1T",s.avght_local,s.avght_visitante),pair("Media 2T",s.avg2h_local,s.avg2h_visitante),pair("Ataque API",a.comp_ataque_local,a.comp_ataque_visit,true)].join(" · ")+' · Fuente xG: '+fuente+'</div>'+
-    '<div class="rev-linea"><b>H2H:</b> '+(h!=null&&h>0&&b!=null?b+" BTTS de "+h+" enfrentamientos":"sin información")+' · <b>Bajas API local:</b> '+vipEsc(bajas("local"))+' · <b>Visitante:</b> '+vipEsc(bajas("visit"))+'</div></div>';
+    row(joined([sig,record,estado]))+
+    row(joined([mod,dec.ev!=null?"VE V2 "+revPct(dec.ev):"",pr?'<span title="Probabilidades implícitas de cuotas; * bruta sin cuota opuesta. No son predicciones directas de la API."><b>Mercado (cuotas):</b> '+pr+'</span>':"",k==="combo"?"Cuota combinada estimada":""]))+
+    row(joined([pred?"<b>API 1X2:</b> "+pred:"",atk,h2h]))+
+    row(st?'<b>Estadísticas L/V:</b> '+st+(fuente&&(n(s.xg_local)!=null||n(s.xg_visitante)!=null)?" · xG "+fuente:""):"")+
+    row(injury?"<b>Bajas API:</b> "+injury:"")+
+    row(movimiento)+
+    '</div>';
 }
 function revAmDetalle(p,fecha){
   const matches=(DATA?.picks_hoy||[]).filter(x=>String(x.fecha_partido||x.fecha).slice(0,10)===fecha&&
@@ -2101,16 +2136,13 @@ function revTabla(data,k){
  return '<section class="lista-fija"><p class="section-title">Movimiento de cuota · auditoría histórica</p><div class="vip-scroll"><table class="cmp-table"><thead><tr><th>Movimiento</th><th>JUGAR n</th><th>Acierto</th><th>ROI última cuota</th><th>API n</th><th>ROI API</th><th>Todos n · ROI</th></tr></thead><tbody>'+filas+'</tbody></table></div><p class="vip-dim">'+vipEsc(r.metodo)+' Desde '+r.desde+' hasta antes de '+r.antes_de+'.</p></section>';
 }
 
-function notasProb(p,k){
-  const x=vistaProb(p,k);
-  return '<div class="modelos-nota">Original <b>'+pctVisual(x.original)+'</b> · V1 <b>'+pctVisual(x.v1)+'</b>'+(x.v2==null?' · V2 pendiente':'')+'</div>'+revFicha(p,k);
-}
+function notasProb(p,k){return revFicha(p,k);}
 
 function notasTarjeta(p, mercadoKey, jugar, clase, prefijo){
   const linea1 = `${prefijo || ""}${p.liga || ""} · ${diaBadge(p)}${mercadoKey === 'btts' && p.america ? ' · <a href="#" onclick="switchTab(\'america\');return false;" style="color:var(--amber);" title="Partido de América: también sale en la pestaña 🌎 América">🌎 América</a>' : ''}${ccChip(p, mercadoKey, jugar)}${mercadoKey === 'btts' ? vipNotaBtts(p) : ''}${confirmacionCuotaBadge(p, mercadoKey)}${notaLigaConfianza(p)}`;
   const det = (`${respaldoBadge(p)}${mercadoKey === 'ht05' ? notaOver15Ht(p) : ''}${mercadoKey === 'btts' ? notaRescateBtts(p) : ''}${mercadoKey === 'o25' ? notaRescateO25(p) : ''}${mercadoKey === 'o15' ? notaRescateO15(p) : ''}${mercadoKey === 'ht05' ? notaRescateHt05(p) : ''}${mercadoKey === 'btts' ? notaBttsMinAlto(p) : ''}`).replace(/^\s*·\s*/, "");
   const extra = badgesExtra(p);
-  return `<div class="${clase || "conf-liga"}">${linea1}</div>${notasProb(p,mercadoKey)}${senalPrincipalTxt(p, mercadoKey)}${mercadoKey === 'btts' ? formulaConteoTxt(p) : ''}${copaLigaTxt(p)}${cminLinea(p, mercadoKey)}${(det || extra) ? `<div class="detalle-fijo"><div class="${clase || "conf-liga"}">${det}</div>${extra}</div>` : ""}`;
+  return `<div class="${clase || "conf-liga"}">${linea1}</div>${notasProb(p,mercadoKey)}${mercadoKey === 'btts' ? formulaConteoTxt(p) : ''}${copaLigaTxt(p)}${cminLinea(p, mercadoKey)}${(det || extra) ? `<div class="detalle-fijo"><div class="${clase || "conf-liga"}">${det}</div>${extra}</div>` : ""}`;
 }
 
 function renderMercado(picks, probKey, senalKey, tierKey, cuotaKey, resultadoDeseado, resultKey, mercadoKey, motivoKey){
@@ -2432,7 +2464,7 @@ function renderCombo(picks){
         <div>
           <div class="match-teams">${p.local} vs ${p.visitante}</div>
           <div class="match-liga">${p.liga || ""} · ${diaBadge(p)}${ccChip(p, "combo", p.senal_btts_o25 === "VIP")}${notaLigaConfianza(p)}</div>
-          ${notasProb(p,"combo")}${senalPrincipalTxt(p, "combo")}${cminLinea(p, "combo")}${rpInputHtml(p)}
+          ${notasProb(p,"combo")}${cminLinea(p, "combo")}${rpInputHtml(p)}
           ${(motivo || respaldoBadge(p) || minTxt) ? `<div class="detalle-fijo"><div class="match-liga">${(respaldoBadge(p) + motivo).replace(/^\s*·\s*/, "")}${minTxt ? `<br>equilibrio de su historial:${minTxt}` : ""}</div></div>` : ""}
         </div>
         <span class="match-pct">cuota ${cuotaCombo}<br>${probTxt}</span>
