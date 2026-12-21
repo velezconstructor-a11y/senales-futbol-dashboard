@@ -521,6 +521,19 @@
  .lista-fija .match-teams{white-space:normal;overflow-wrap:anywhere;font-size:15px;font-weight:600}
  .lista-fija .match-pct{white-space:normal;max-width:180px}
  @media(max-width:600px){.modelo-lado{align-items:flex-start}.lista-fija .match-pct{max-width:100%}}
+.amc{font-size:13px;line-height:1.55}
+.amc .vip-dim{font-size:12px;line-height:1.55}
+.amc-linea{margin:8px 0 4px}
+.amc .amc-ficha{border-style:dashed;overflow-wrap:anywhere}
+.amc-intro{margin:0 0 12px}
+.amc-intro b,.amc-linea b,.amc-reglas b{color:var(--amber)}
+.amc-reglas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px;margin:14px 0}
+.amc-reglas>div{padding:12px;border-left:2px solid var(--amber-dim);background:var(--pitch-800)}
+.amc-filtros{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.amc-filtros button{background:var(--pitch-900);color:var(--chalk);border:1px solid var(--amber-dim);border-radius:6px;font-size:12px;padding:7px 10px;cursor:pointer}
+.amc-filtros button[aria-pressed=true]{background:var(--amber);color:var(--pitch-950)}
+.amc [hidden]{display:none!important}
+.amc .vip-scroll{margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -3251,6 +3264,54 @@ function amListaUnificada(A, fechaSel, diaTxt){
   return header + (S.length ? S.map(card).join("") : vacio) + status + (S.length ? `<button data-msg="${vipEsc(mensaje)}" onclick="amCopiar(this)">📋 Copiar informe de ${S.length} ${S.length === 1 ? "partido" : "partidos"} (incluye avisos)</button>` : "") + log + viejo;
 }
 
+// Capturas regionales aisladas de amListaUnificada y de los botones Copiar.
+function amContinental(data, fecha, diaTxt) {
+  const c = data.america_continental;
+  const titulo = '<p class="section-title">América Continental · en observación</p>';
+  if (!c || c.error || !c.total) return '<section class="lista-fija">' + titulo +
+    '<p class="vip-dim">' + (c && c.error ? 'No se pudo actualizar la medición. Revisa el registro del motor.' :
+      'Falta la primera actualización del motor con América Continental.') + '</p></section>';
+  const nombres = {btts:"BTTS Sí", no:"BTTS No", combo:"BTTS + más de 2,5"};
+  const dia = c.dias[fecha] || {evaluados:0, partidos:0, filas:[]};
+  const p = v => v == null ? "—" : (100*v).toFixed(1).replace(".", ",")+" %";
+  const nota = dia.evaluados ? dia.partidos+" de "+dia.evaluados+" partidos evaluados con señal · "+dia.filas.length+" registros" :
+      "Aún no hay evaluaciones previas al inicio para este día";
+  const fila = f => {
+    const estado = f.resultado == null ? "Sin resultado" : (f.resultado ? "Acertada" : "Fallida");
+    const precio = f.cuota == null ? "Sin cuota directa" : "Cuota de referencia "+Number(f.cuota).toFixed(2);
+    return `<div class="conf-card amc-ficha"><div>
+      <div class="conf-teams">${vipEsc(f.local)} vs ${vipEsc(f.visitante)}</div>
+      <div class="conf-liga">${vipEsc(f.region)} · ${vipEsc(f.liga)} · ${vipEsc(f.inicio.slice(11,16))} Bogotá</div>
+      <div class="amc-linea"><b>${nombres[f.mercado]}</b> · ${vipEsc(f.razon)}</div>
+      <div class="vip-dim">Captura ${vipEsc(f.captura.slice(0,16).replace("T"," "))} · ${precio}</div>
+      </div><div class="conf-tier"><div class="conf-tier-val">${estado}</div><div class="conf-cuota">Solo observación</div></div>
+      <span class="modelo-lado"><small>V2 al detectar</small><strong>${p(f.prob)}</strong></span></div>`;
+  };
+  const celda = (mk, st) => {
+    const roi = st.roi == null ? "—" : (st.roi > 0 ? "+" : "")+p(st.roi);
+    return `<tr><td>${nombres[mk]}</td><td class="num">${st.ganadas}/${st.n}</td><td class="num">${p(st.acierto)}</td>
+    <td class="num">${st.pendientes}</td><td class="num">${st.con_precio}</td><td class="num">${roi}</td></tr>`;
+  };
+  const grupos = [["Todos",c.total], ...Object.entries(c.regiones), ...Object.entries(c.meses)];
+  const botones = grupos.map(([titulo],i)=>`<button type="button" aria-pressed="${i===0}" onclick="amcFiltro(this,${i})">${vipEsc(titulo)}</button>`).join("");
+  const filas = grupos.map(([,g],i)=>`<tbody data-amc="${i}"${i ? " hidden" : ""}>${Object.keys(nombres).map(k=>celda(k,g[k])).join("")}</tbody>`).join("");
+  return `<section class="lista-fija amc">${titulo}
+    <p class="amc-intro"><b>${diaTxt.toUpperCase()} · ${nota}</b><br>Estas señales quedan fuera del informe y de Telegram. Un mismo partido puede tener Sí y combinada. Se conserva la primera detección de cada mercado.</p>
+    ${dia.filas.map(fila).join("") || (dia.evaluados ? '<p class="vip-dim">Ningún encuentro evaluado activó una regla para esta fecha.</p>' : "")}
+    <div class="amc-reglas">${Object.entries(nombres).map(([k,n])=>`<div><b>${n}</b><br>${vipEsc(c.reglas[k])}</div>`).join("")}</div>
+    <p class="amc-linea"><b>Resultados desde la activación</b>${c.primera ? " · primera señal "+vipEsc(c.primera.slice(0,10)) : " · sin detecciones todavía"}<br>
+    <span class="vip-dim">Hubo señales en ${c.dias_marcados} de ${c.dias_evaluados} fechas anteriores con evaluación.</span></p>
+    <div class="amc-filtros" role="group" aria-label="Resultados por región o mes">${botones}</div>
+    <div class="vip-scroll vip-corta"><table class="cmp-table" aria-label="Seguimiento de América Continental"><thead><tr><th>Mercado</th><th class="num">Aciertos / jugados</th><th class="num">Acierto</th><th class="num">Pendientes</th><th class="num">Jugados con cuota</th><th class="num">ROI ref.</th></tr></thead>${filas}</table></div>
+    <div class="vip-dim">El ROI usa una unidad por resultado con cuota directa de referencia. La combinada solo mide acierto. Cada cruce promedia los goles que anota un equipo y los que recibe su rival.
+    ${c.omitidas ? "Registros excluidos por fecha, duplicado o datos inconsistentes: "+c.omitidas : ""}</div>
+  </section>`;
+}
+function amcFiltro(btn,i){
+  const s=btn.closest(".amc");
+  s.querySelectorAll("[data-amc]").forEach(x=>{x.hidden = Number(x.dataset.amc)!==i;});
+  s.querySelectorAll(".amc-filtros button").forEach(x=>x.setAttribute("aria-pressed",String(x===btn)));
+}
 function renderAmerica(data){
   const A = data.america_dia;
   const fechaSel = {hoy: data.hoy_referencia, manana: data.manana_referencia, pasado: data.pasado_manana_referencia}[DIA_SELECCIONADO] || data.hoy_referencia;
@@ -3304,6 +3365,7 @@ function renderAmerica(data){
   const tablaG = todasG.length ? `<details class="lista-todos" style="margin-top:12px;"><summary>📊 Cómo le va a cada grupo del VIP solo en América (${vipN(todasG.length)})</summary><div class="vip-scroll rango-tabla"><table class="cmp-table"><thead><tr><th>Grupo</th><th class="num">Partidos</th><th class="num">Acierto</th><th class="num">ROI</th><th class="num">Cuota mínima</th><th class="num">1ª / 2ª mitad</th></tr></thead><tbody>${todasG.map(x => filaG(...x)).join("")}</tbody></table></div><p class="vip-dim" style="font-size:12px;">Con las reglas de hoy aplicadas a todos los partidos de América ya jugados, a la cuota de Footy (combinada: cuota estimada). Cuota mínima = 1 ÷ acierto. Muestras chicas: muchos grupos tienen menos de 20 partidos en América.</p></details>` : "";
   const hist = (det, tit) => (det && det.length) ? `<details class="lista-todos" style="margin-top:8px;"><summary>📜 ${tit} · últimos ${vipN(det.length)} (método anterior reconstruido)</summary><div class="vip-scroll"><table class="cmp-table"><thead><tr><th>Fecha</th><th>Partido</th><th class="num">Cuota</th><th class="num">Modelo</th><th>Resultado</th></tr></thead><tbody>${det.slice().reverse().map(d => `<tr><td>${vipFechaCorta(d.fecha)}</td><td style="white-space:normal;">${vipEsc(d.local)} vs ${vipEsc(d.visitante)}<div class="vip-dim" style="font-size:11px;">${vipEsc(d.liga || "")}</div></td><td class="num">${Number(d.cuota).toFixed(2)}</td><td class="num">${vipFmt(d.prob_modelo, 1, false)}%</td><td>${d.gano ? "✅" : "❌"}</td></tr>`).join("")}</tbody></table></div></details>` : "";
   return `<section><p class="section-title">🌎 América · picks del día · ${vipFechaCorta(fechaSel)}</p>${intro}${picksHtml}</section>
+    ${amContinental(data,fechaSel,diaTxt)}
     <section class="lista-fija"><p class="section-title">📋 Todos los partidos de América · ${diaTxt}</p>${amTodosHtml(data, fechaSel, diaTxt)}</section>
     <section><p class="section-title">💎 VIP en partidos de América · ${diaTxt}</p>${vipHtml}</section>
     <section>${tablaG}${A && !A.error ? hist(A.detalle, "🎯 #1 de Ambos Marcan del día") + hist(A.detalle_combo, "🎁 Combinada del día") : ""}
