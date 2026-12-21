@@ -545,7 +545,7 @@
   <p class="updated" id="updatedTxt"><span class="dot"></span>Cargando…</p>
 </header>
 
-<div class="fuente-bar">Datos: <b>FootyStats</b> <a href="./api.html">🧪 Ver el mismo sistema con API-Football →</a></div>
+<div class="fuente-bar">Datos: <b>API-Football</b> · FootyStats complementa xG y tiros donde están disponibles.</div>
 
 <div class="hero-pick" id="heroPick"></div>
 
@@ -936,7 +936,7 @@ function ccMinFila(mk, t, cuota){
 const CMIN_MK = {btts: "BTTS", o25: "Over 2.5", o15: "Over 1.5", combo: "Combinada"};
 const CMIN_COLS = {btts: ["motivo_btts", "motivos_btts_todos"], o25: ["motivo_o25", "motivos_o25_todos"],
                    o15: ["motivo_o15", "motivos_o15_todos"], combo: ["motivo_combo", "motivos_combo_todos"]};
-const CMIN_TOPE = 1.10;      // solo se muestra si la cuota mínima está como mucho 10% por encima de la de Footy
+const CMIN_TOPE = 1.10;      // solo se muestra si la cuota mínima está como mucho 10% por encima de la de referencia
 const CASA_NOMBRE = {"betplay": "BetPlay", "betsson": "Betsson", "betano": "Betano", "bet365": "bet365", "bwin": "bwin", "stake": "Stake", "codere.es": "Codere"};
 // 29 nov 2026 (pedido: "debería aparecer en todas las pestañas, en cada partido, el % de acierto de dicha señal desde
 // que se creó"): línea «📊» con el historial completo de la señal (o del grupo, en el VIP) y lo que pide la cuota del
@@ -992,7 +992,7 @@ function cminPick(p, mercadoKey){
     if(!f || f.fuera) return;
     const T = z.tabla || [];
     if(!(cuota >= T[0][0] - 0.05 && cuota <= T[T.length - 1][0] + 0.05)) return;      // fuera de los precios habituales de la señal
-    if(cuota < f.cmin - 1e-9 && f.cmin > cuota * CMIN_TOPE) return;      // pide más de 10% sobre Footy: poco realista
+    if(cuota < f.cmin - 1e-9 && f.cmin > cuota * CMIN_TOPE) return;      // pide más de 10% sobre la referencia: poco realista
     if(!best || (z.n || 0) > (best.z.n || 0)) best = {t, z, f};
   });
   return best ? {senal: best.t, z: best.z, cmin: best.f.cmin, acierto: best.f.acierto, cuota, mk} : null;
@@ -1010,19 +1010,19 @@ function cminLinea(p, mercadoKey){
     ? (mc >= c.cmin - 1e-9 ? ` · ✅ ${vipEsc(CASA_NOMBRE[casa[0]] || casa[0] || "tu casa")} paga ${mc.toFixed(2)}` : ` · ${vipEsc(CASA_NOMBRE[casa[0]] || casa[0] || "la mejor casa")} paga ${mc.toFixed(2)}: no llega`)
     : "";
   const nombre = ccNombreCompleto(c.mk, c.senal);
-  const globo = `Señal «${nombre}»: es estable y pierde poco a la cuota de Footy (${vipPct(z.roi)} en ${vipN(z.n)} partidos). En sus partidos con cuota parecida acierta ${vipFmt(c.acierto, 0, false)}%: con ese acierto se gana desde ${c.cmin.toFixed(2)} (con un margen de +2%). `
-    + `Probado sin trampa (cada partido con la cuota mínima calculada solo con los anteriores): a esa cuota ${vipFmt(pr.uds_min, 1)} u, a la de Footy ${vipFmt(pr.uds_footy, 1)} u. `
-    + `El número se mueve ±0.1 por azar. Solo se muestra si pide como mucho 10% más que Footy (más arriba es poco realista conseguirla).${c.mk === "Combinada" ? " La cuota de la combinada la estima el sistema." : ""}`;
+  const globo = `Señal «${nombre}»: es estable y pierde poco a la cuota de referencia (${vipPct(z.roi)} en ${vipN(z.n)} partidos). En sus partidos con cuota parecida acierta ${vipFmt(c.acierto, 0, false)}%: con ese acierto se gana desde ${c.cmin.toFixed(2)} (con un margen de +2%). `
+    + `Probado sin trampa (cada partido con la cuota mínima calculada solo con los anteriores): a esa cuota ${vipFmt(pr.uds_min, 1)} u, a la de referencia ${vipFmt(pr.uds_footy, 1)} u. `
+    + `El número se mueve ±0.1 por azar. Solo se muestra si pide como mucho 10% más que la referencia (más arriba es poco realista conseguirla).${c.mk === "Combinada" ? " La cuota de la combinada la estima el sistema." : ""}`;
   const por = ` · por «${vipEsc(ccNombre(c.mk, c.senal))}»`;
   return `<div class="cmin-linea${ya ? " ok" : ""}" title="${vipEsc(globo)}">${ya
-    ? `💰 Rentable a esta cuota: pide ${c.cmin.toFixed(2)} y Footy paga ${isFinite(c.cuota) ? c.cuota.toFixed(2) : "—"}`
-    : `💰 Rentable si tu casa paga ${c.cmin.toFixed(2)} o más (Footy paga ${isFinite(c.cuota) ? c.cuota.toFixed(2) : "—"})`}${casaTxt}<span style="font-weight:400;color:var(--chalk-dim);">${por}</span></div>`;
+    ? `💰 Rentable a esta cuota: pide ${c.cmin.toFixed(2)} y la referencia indica ${isFinite(c.cuota) ? c.cuota.toFixed(2) : "—"}`
+    : `💰 Rentable si tu casa paga ${c.cmin.toFixed(2)} o más (la referencia indica ${isFinite(c.cuota) ? c.cuota.toFixed(2) : "—"})`}${casaTxt}<span style="font-weight:400;color:var(--chalk-dim);">${por}</span></div>`;
 }
 function vipGolesPol(){ return (((DATA || {}).vip_goles || {}).politica) || {}; }
 // ============================================================================
 // 29 nov 2026 · 💰 CUOTA MÍNIMA COMO VISTA DEL VIP (pedido: "estas señales deberían estar en el VIP en una pestaña
 // diferente a observación, ya que han demostrado estabilidad y están muy cercanas al ROI positivo pero solo no cumplen
-// porque la cuota estimada o la de Footy es más baja que la que paga la casa; que diga: si la casa paga más que x
+// porque la cuota estimada o la de referencia es más baja que la que paga la casa; que diga: si la casa paga más que x
 // cuota, entrarle"). Lee data.cuota_minima (cuota_confianza.cuota_minima_senales). No se envía al Telegram.
 // ============================================================================
 function cminSenalesDe(mks){
@@ -1064,11 +1064,11 @@ function cminTarjeta(x){
       <div class="conf-liga">${vipEsc(p.liga || "")} · ${diaBadge(p)}${notaLigaConfianza(p)}</div>
       <div class="tarj-senal">${vipEsc(mkTxt)} · por <b>${vipEsc(ccNombre(c.mk, c.senal))}</b> <span class="vip-dim">· acierta ${vipFmt(c.acierto, 0, false)}% con cuotas parecidas</span></div>
       ${histTxt(histDe(c.mk, c.senal), c.cuota, "", true)}
-      <div class="cmin-linea${ya ? " ok" : ""}">💰 ${ya ? `Footy ya paga ${c.cuota.toFixed(2)}: entrarle (mínima ${c.cmin.toFixed(2)})` : `Entrarle si tu casa paga ${c.cmin.toFixed(2)} o más`}${cminCasaTxt(p, x.m, c.cmin)}</div>
+      <div class="cmin-linea${ya ? " ok" : ""}">💰 ${ya ? `La referencia indica ${c.cuota.toFixed(2)}: entrarle (mínima ${c.cmin.toFixed(2)})` : `Entrarle si tu casa paga ${c.cmin.toFixed(2)} o más`}${cminCasaTxt(p, x.m, c.cmin)}</div>
     </div>
     <div class="conf-tier">
       <div class="conf-tier-val">desde ${c.cmin.toFixed(2)}</div>
-      <div class="conf-cuota">Footy ${isFinite(c.cuota) ? c.cuota.toFixed(2) : "—"}${ya ? " · ya la paga" : ` · +${vipFmt((c.cmin / c.cuota - 1) * 100, 0, false)}%`}</div>
+      <div class="conf-cuota">Ref. ${isFinite(c.cuota) ? c.cuota.toFixed(2) : "—"}${ya ? " · ya la paga" : ` · +${vipFmt((c.cmin / c.cuota - 1) * 100, 0, false)}%`}</div>
     </div>
     ${res}
   </div>`;
@@ -1091,19 +1091,19 @@ function renderVipCmin(data, picks, mks){
     const n = L.reduce((a, x) => a + x.n, 0), g = L.reduce((a, x) => a + x.ganados, 0), um = L.reduce((a, x) => a + x.uds_min, 0), uf = L.reduce((a, x) => a + x.uds_footy, 0);
     return {n, g, acierto: g / n * 100, roi_min: um / n * 100, uds_min: um, roi_footy: uf / n * 100, uds_footy: uf}; };
   const V = junta(M.vivo), Rf = junta(M.referencia);
-  const rec = (r) => r && r.n ? `${vipN(r.n)} picks · ganó ${vipN(r.g)} (${vipFmt(r.acierto, 0, false)}%) · si tu casa pagó la cuota mínima: <b style="color:${vipCol(r.roi_min)};">${vipPct(r.roi_min)}</b> (${vipFmt(r.uds_min, 1)} u) · a la cuota de Footy: ${vipPct(r.roi_footy)}` : '<span class="vip-dim">todavía sin picks jugados</span>';
+  const rec = (r) => r && r.n ? `${vipN(r.n)} picks · ganó ${vipN(r.g)} (${vipFmt(r.acierto, 0, false)}%) · si tu casa pagó la cuota mínima: <b style="color:${vipCol(r.roi_min)};">${vipPct(r.roi_min)}</b> (${vipFmt(r.uds_min, 1)} u) · a la cuota de referencia: ${vipPct(r.roi_footy)}` : '<span class="vip-dim">todavía sin picks jugados</span>';
   const dia = cminPicksDia(picks, mks);
   const diaTxt = DIA_SELECCIONADO === "hoy" ? "hoy" : (DIA_SELECCIONADO === "manana" ? "mañana" : "pasado mañana");
   const filas = sen.sort((a, b) => (b.z.prueba.uds_min - b.z.prueba.uds_footy) - (a.z.prueba.uds_min - a.z.prueba.uds_footy)).map(({m, mk, t, z}) => {
     const pr = z.prueba || {};
     return `<tr><td style="white-space:normal;" title="${vipEsc(ccNombreCompleto(mk, t))}"><b>${vipEsc(ccNombre(mk, t))}</b><div class="vip-dim" style="font-size:11px;">${vipEsc({btts: "Ambos Marcan", o25: "Over 2.5", combo: "Combinada"}[m])} · ${vipN(z.n)} partidos · acierta ${vipFmt(z.acierto, 0, false)}% (1ª mitad ${vipFmt(z.mitades[0], 0, false)}% · 2ª ${vipFmt(z.mitades[1], 0, false)}%)</div>${semaf(z)}</td>
-      <td class="num" style="white-space:normal;min-width:110px;"><b style="font-size:15px;color:var(--amber);">${Number(z.cuota_min_media).toFixed(2)}</b><div class="vip-dim" style="font-size:11px;">Footy media ${Number(z.cuota_media).toFixed(2)} · ROI ${vipPct(z.roi)}</div><div style="font-size:11px;margin-top:3px;">sin trampa a la mínima: <b style="color:${vipCol(pr.roi_min)};">${vipPct(pr.roi_min)}</b> <span class="vip-dim">(${vipFmt(pr.uds_min, 1)} u en ${vipN(pr.n)})</span></div></td></tr>`;
+      <td class="num" style="white-space:normal;min-width:110px;"><b style="font-size:15px;color:var(--amber);">${Number(z.cuota_min_media).toFixed(2)}</b><div class="vip-dim" style="font-size:11px;">Cuota ref. media ${Number(z.cuota_media).toFixed(2)} · ROI ${vipPct(z.roi)}</div><div style="font-size:11px;margin-top:3px;">sin trampa a la mínima: <b style="color:${vipCol(pr.roi_min)};">${vipPct(pr.roi_min)}</b> <span class="vip-dim">(${vipFmt(pr.uds_min, 1)} u en ${vipN(pr.n)})</span></div></td></tr>`;
   }).join("");
   return `<section>${titulo}
       <div class="vip-verdict" style="margin:0 0 12px;border-left-color:#d9b44a;">
-        <p><b>Señales estables que a la cuota de Footy quedan cerca de cero</b> (entre ${vipPct(par.roi_min != null ? par.roi_min : -6)} y ${vipPct(par.roi_max != null ? par.roi_max : 3)}): aciertan parecido en todo su historial y solo les falta precio. Con ese acierto, <b>desde la cuota mínima son rentables</b>.</p>
-        <p><b>La regla: entrarle solo si tu casa paga la cuota mínima o más.</b> Cada partido trae la suya (el acierto baja cuando la cuota sube). Solo salen los que piden como mucho 10% más que Footy. <b>No se envía al Telegram.</b></p>
-        <p class="vip-dim" style="font-size:12px;">No es fijo: la cuota mínima está puesta para ganar ~2% si la señal sigue acertando como hasta ahora; el número se mueve ±0.1 por azar. En la combinada la cuota de Footy es estimada.</p>
+        <p><b>Señales estables que a la cuota de referencia quedan cerca de cero</b> (entre ${vipPct(par.roi_min != null ? par.roi_min : -6)} y ${vipPct(par.roi_max != null ? par.roi_max : 3)}): aciertan parecido en todo su historial y solo les falta precio. Con ese acierto, <b>desde la cuota mínima son rentables</b>.</p>
+        <p><b>La regla: entrarle solo si tu casa paga la cuota mínima o más.</b> Cada partido trae la suya (el acierto baja cuando la cuota sube). Solo salen los que piden como mucho 10% más que la referencia. <b>No se envía al Telegram.</b></p>
+        <p class="vip-dim" style="font-size:12px;">No es fijo: la cuota mínima está puesta para ganar ~2% si la señal sigue acertando como hasta ahora; el número se mueve ±0.1 por azar. En la combinada la cuota de referencia es estimada.</p>
         <p class="vip-dim" style="font-size:12px;"><b>Seguimiento:</b> una señal sale sola si deja de ser estable (acierto de sus dos mitades a más de ${vipN(par.dif_acierto || 10)} puntos) o si a su cuota mínima deja de ganar en su historial. Y si en los últimos ${vipN(fr.dias || 60)} días (${vipN(fr.n || 40)}+ partidos) pierde más de ${vipFmt(Math.abs(fr.roi != null ? fr.roi : -10), 0, false)}% aun a su cuota mínima, queda <b>⏸️ fuera por ahora</b>: se sigue midiendo y vuelve sola con ${vipN(vu.n || 30)} partidos y ${vipPct(vu.roi != null ? vu.roi : 3)} o más. 🟡 = en los últimos ${vipN(fr.dias || 60)} días pierde a su cuota mínima: vigilar.</p>
       </div>
       ${fuera.length ? `<div class="vip-aviso" style="margin:0 0 12px;">⏸️ <b>Fuera por ahora:</b> ${fuera.map(({mk, t, z}) => { const e = z.estado || {}, u = e.ult60 || {}; return `<b>${vipEsc(ccNombre(mk, t))}</b> (desde el ${vipFechaCorta(e.fuera_desde)}: en los últimos ${vipN(fr.dias || 60)} días acierta ${vipFmt(u.acierto, 0, false)}% y su cuota mínima pide ${vipFmt(u.acierto_pide, 0, false)}%)`; }).join(" · ")}. No sale en los partidos de abajo hasta que se recupere.</div>` : ""}
@@ -1113,19 +1113,19 @@ function renderVipCmin(data, picks, mks){
       ${dia.length ? dia.map(cminTarjeta).join("") : `<div class="vip-pick-vacio">Ningún partido de estas señales ${diaTxt} con la cuota dentro de lo realista.</div>`}
       <details class="lista-todos" style="margin-top:14px;"><summary>Ver las ${sen.length} señales: cuota mínima y seguimiento (🟢 ${nSem("ok")} · 🟡 ${nSem("vigilar")} · ⏸️ ${nSem("fuera")})</summary>
         <table class="cmp-table"><thead><tr><th>Señal</th><th class="num">Cuota mínima<div class="vip-dim" style="font-size:10px;text-transform:none;">a su cuota media</div></th></tr></thead><tbody>${filas}</tbody></table>
-        <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:8px 0 0;">Regla de entrada: ${vipN(par.min_n || 50)}+ partidos; ROI a la cuota de Footy entre ${vipPct(par.roi_min != null ? par.roi_min : -6)} y ${vipPct(par.roi_max != null ? par.roi_max : 3)}; acierto de la 1ª y 2ª mitad a ${vipN(par.dif_acierto || 10)} puntos o menos; y, probada sin mirar el futuro (cada partido con la cuota mínima calculada solo con los anteriores), a esa cuota ganó ${vipPct(par.prueba_min != null ? par.prueba_min : 1)} o más.</p>
+        <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:8px 0 0;">Regla de entrada: ${vipN(par.min_n || 50)}+ partidos; ROI a la cuota de referencia entre ${vipPct(par.roi_min != null ? par.roi_min : -6)} y ${vipPct(par.roi_max != null ? par.roi_max : 3)}; acierto de la 1ª y 2ª mitad a ${vipN(par.dif_acierto || 10)} puntos o menos; y, probada sin mirar el futuro (cada partido con la cuota mínima calculada solo con los anteriores), a esa cuota ganó ${vipPct(par.prueba_min != null ? par.prueba_min : 1)} o más.</p>
       </details>
     </section>`;
 }
 
 // 29 nov 2026: arriba de cada mercado, la lista corta de partidos de hoy con «💰 cuota mínima» (los que serían rentables
-// si tu casa paga un poco más que Footy). Es la misma línea de la tarjeta, reunida para no tener que buscarla.
+// si tu casa paga un poco más que la referencia). Es la misma línea de la tarjeta, reunida para no tener que buscarla.
 function renderCminLista(picks, mercadoKey){
   // 29 nov 2026 (2a version): la lista está en el VIP → «💰 Cuota mínima»; aquí una línea que lleva allá (no se repite)
   const n = cminPicksDia(picks, [mercadoKey]).filter(x => x.pend).length;
   if(!n) return "";
   const tab = mercadoKey === "btts" ? "vip" : (mercadoKey === "combo" ? "vipcombo" : "vipgol");
-  return `<div class="vip-aviso" style="font-size:13px;margin:0 0 18px;">💰 Hoy <b>${n}</b> ${n === 1 ? "partido" : "partidos"} de este mercado ${n === 1 ? "es rentable" : "son rentables"} si tu casa paga un poco más que Footy. Están en <a href="#" onclick="cambiarSubVip('${tab}','cmin');switchTab('${tab}');window.scrollTo(0,0);return false;" style="color:var(--amber);">💎 VIP → «💰 Cuota mínima»</a>, con la cuota desde la que conviene entrarle.</div>`;
+  return `<div class="vip-aviso" style="font-size:13px;margin:0 0 18px;">💰 Hoy <b>${n}</b> ${n === 1 ? "partido" : "partidos"} de este mercado ${n === 1 ? "es rentable" : "son rentables"} si tu casa paga un poco más que la referencia. Están en <a href="#" onclick="cambiarSubVip('${tab}','cmin');switchTab('${tab}');window.scrollTo(0,0);return false;" style="color:var(--amber);">💎 VIP → «💰 Cuota mínima»</a>, con la cuota desde la que conviene entrarle.</div>`;
 }
 function ccRangoTxt(mk, t, cuota, p){
   const C = (DATA && DATA.cuota_confianza) || {};
@@ -1440,7 +1440,7 @@ function cmLineaPick(p, mercado, grupo, precio){
       ? ` · ${vipEsc(casa.nombre)} <b>${cb.toFixed(2)}</b> <b style="color:${vB.c};">${vB.t}</b>${cuando ? ` <span class="vip-dim">(${vipEsc(cuando)})</span>` : ""}${(hv != null && hv > CM_PRECIO_VIEJO_H) ? ` <span style="color:var(--amber);">⚠️ precio ${cmEdadTxt(hv)}: confírmalo en ${vipEsc(casa.nombre)} antes de apostar</span>` : ""}`
       : ` · ${vipEsc(casa.nombre)}: <span class="vip-dim">sin precio todavía · entra si paga ${u.min.toFixed(2)} o más</span>`;
   }
-  return `<div class="cm-linea" title="${vipEsc(cmGlobo(r))}">💵 Cuota mínima <b>${u.min.toFixed(2)}</b> <span class="vip-dim">(${cmBaseTxt(u)})</span> · Footy ${cf > 1 ? cf.toFixed(2) : "—"}${vF ? " " + vF.ico : ""}${txtCasa}</div>`;
+  return `<div class="cm-linea" title="${vipEsc(cmGlobo(r))}">💵 Cuota mínima <b>${u.min.toFixed(2)}</b> <span class="vip-dim">(${cmBaseTxt(u)})</span> · Ref. ${cf > 1 ? cf.toFixed(2) : "—"}${vF ? " " + vF.ico : ""}${txtCasa}</div>`;
 }
 function cmChip(mercado, g){      // en la cabecera de cada grupo de la lista
   const r = cmFila(mercado, g), u = cmUmbrales(r);
@@ -1470,7 +1470,7 @@ function cmTarjeta(r){      // una señal: acierto histórico → equilibrio →
     <div class="cm-viv">${cmVivoLinea(r)}</div>
   </div>`;
 }
-// tabla de los partidos del día de las señales que se envían: mínima contra Footy y contra la casa
+// tabla de los partidos del día de las señales que se envían: mínima contra la referencia y contra la casa
 function cmHoyHtml(mercado, lista, precioDe, diaTxt){
   const casa = cmCasa();
   const gDe = (p) => mercado === "btts" ? p.vip_grupo : p.vip_o25_grupo;
@@ -1497,8 +1497,8 @@ function cmHoyHtml(mercado, lista, precioDe, diaTxt){
       ${casa ? `<td class="num">${cb > 1 ? `<b>${cb.toFixed(2)}</b>${viejo ? ` <span title="${vipEsc("Precio buscado " + cmEdadTxt(hv) + ": confírmalo en " + casa.nombre + " antes de apostar")}">⚠️</span>` : ""}` : '<span class="vip-dim">—</span>'}</td>` : ""}
       <td style="white-space:normal;font-size:12px;"><b style="color:${dec ? dec.c : "var(--chalk-dim)"};">${dec ? dec.t : "—"}</b></td></tr>`;
   }).join("");
-  return `<p class="section-title obs-sub" style="margin-top:14px;">💵 Partidos de ${vipEsc(diaTxt)} · cuota mínima contra ${casa ? vipEsc(casa.nombre) : "Footy"}</p>
-    <div class="vip-scroll vip-corta"><table class="cmp-table"><thead><tr><th>Partido</th><th class="num">Mínima</th><th class="num">Footy</th>${casa ? `<th class="num">${vipEsc(casa.nombre)}</th>` : ""}<th>¿Entra?</th></tr></thead><tbody>${filas}</tbody></table></div>
+  return `<p class="section-title obs-sub" style="margin-top:14px;">💵 Partidos de ${vipEsc(diaTxt)} · cuota mínima contra ${casa ? vipEsc(casa.nombre) : "Referencia"}</p>
+    <div class="vip-scroll vip-corta"><table class="cmp-table"><thead><tr><th>Partido</th><th class="num">Mínima</th><th class="num">Referencia</th>${casa ? `<th class="num">${vipEsc(casa.nombre)}</th>` : ""}<th>¿Entra?</th></tr></thead><tbody>${filas}</tbody></table></div>
     <p class="vip-dim" style="font-size:11px;line-height:1.55;margin:4px 0 0;">✅ entra: ${casa ? vipEsc(casa.nombre) : "la casa"} paga la mínima o más · ✅ con margen: paga la «más segura» o más · 🟡 casi: está entre el equilibrio y la mínima · ❌ no entra: por debajo del equilibrio${casa ? ` · ❔ ${vipEsc(casa.nombre)} todavía sin precio: el comparador gasta pocas consultas al día y lo busca en la próxima corrida` : ""}${hayViejo ? ` · ⚠️ precio buscado hace más de ${CM_PRECIO_VIEJO_H} h: confírmalo en ${vipEsc(casa.nombre)} antes de apostar` : ""}.</p>`;
 }
 function cmObsHtml(mercado){
@@ -2155,7 +2155,7 @@ function escAyerHtml(A){
   const r = A.resumen, perd = r.n - r.ganados;
   const item = x => `<div style="padding:3px 0;">${x.gano ? "✅" : "❌"} ${vipEsc(x.local)} vs ${vipEsc(x.visitante)} <span class="vip-dim">· ${vipEsc(x.liga || "")} · cuota ${x.cuota != null ? Number(x.cuota).toFixed(2) : "—"}${x.prob != null ? ` · modelo ${vipFmt(x.prob, 0, false)}%` : ""}${x.btts_l != null && x.btts_v != null ? ` · BTTS% ${vipFmt(x.btts_l, 0, false)} y ${vipFmt(x.btts_v, 0, false)}` : ""}</span>${x.vip ? ' <span style="color:var(--amber);">· 💎 enviado al VIP</span>' : ""}</div>`;
   return `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;line-height:1.5;">
-      <p style="margin:0;">📅 <b>El ${vipFechaCorta(A.fecha)}</b>, partidos con buenas estadísticas (modelo 60% o más, o BTTS% de los dos 60% o más): <b>${vipN(r.n)}</b> · ✅ <b>${vipN(r.ganados)}</b> ganaron · ❌ <b>${vipN(perd)}</b> perdieron · ROI <b style="color:${vipCol(r.roi)};">${vipPct(r.roi)}</b> a la cuota de Footy.${r.ganados >= 6 ? ` Elegir 6 ganadores después de jugados es fácil; antes del partido eran ${vipN(r.n)} candidatos y ${vipN(perd)} fallaron.` : ""}</p>
+      <p style="margin:0;">📅 <b>El ${vipFechaCorta(A.fecha)}</b>, partidos con buenas estadísticas (modelo 60% o más, o BTTS% de los dos 60% o más): <b>${vipN(r.n)}</b> · ✅ <b>${vipN(r.ganados)}</b> ganaron · ❌ <b>${vipN(perd)}</b> perdieron · ROI <b style="color:${vipCol(r.roi)};">${vipPct(r.roi)}</b> a la cuota de referencia.${r.ganados >= 6 ? ` Elegir 6 ganadores después de jugados es fácil; antes del partido eran ${vipN(r.n)} candidatos y ${vipN(perd)} fallaron.` : ""}</p>
       <details class="lista-todos" style="margin-top:6px;"><summary>Ver los ${vipN(r.n)} partidos (ganados y perdidos)</summary><div style="font-size:12px;">${(A.partidos || []).map(item).join("")}</div></details>
     </div>`;
 }
@@ -2172,7 +2172,7 @@ function renderCopasLiga(data){
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><span class="vip-chip gris">Ambos Marcan · copas</span><b>🏆 Copas con datos de su liga</b></div>
       <div class="cand-bar"><span style="width:${Math.min(100, Math.round((v.n || 0) / meta * 100))}%;"></span></div>
       <p style="margin:8px 0 2px;"><b>Habrían salido en el VIP, desde el ${vipFechaCorta(C.desde)}:</b> ${rec(v)} <span class="vip-dim">· meta ${vipN(meta)} con ${vipPct(C.roi_min != null ? C.roi_min : 3)} o más</span></p>
-      <p class="vip-dim" style="margin:2px 0;font-size:12px;">Todos los partidos de copa evaluados así: ${rec(t)}, a la cuota de Footy.</p>
+      <p class="vip-dim" style="margin:2px 0;font-size:12px;">Todos los partidos de copa evaluados así: ${rec(t)}, a la cuota de referencia.</p>
       <p class="vip-dim" style="margin:6px 0 2px;font-size:12px;"><b>Por qué está aquí:</b> en las copas cada equipo lleva 1 o 2 partidos, y el sistema los evaluaba sin estadísticas (196 de 492 partidos de copa, con BTTS% 0 y 0). Ahora usa las de liga de cada equipo. Como es nuevo, no se envía al Telegram ni mueve las señales: pasa con ${vipN(meta)} picks y +3%, y solo si tú lo apruebas.</p>
       ${prox ? `<div style="font-size:12px;margin-top:6px;"><b>Próximos que habrían salido:</b>${prox}</div>` : ""}
     </div>`;
@@ -2199,7 +2199,7 @@ function escConteoHtml(C, data){
       <p style="margin:0;">🧮 <b>¿Cuántas de las 9 condiciones de la fórmula VIP+ cumple cada partido?</b> ${C.solo_completos ? "Histórico con los nueve datos disponibles." : "Histórico anterior, puede contar faltantes como cumplidos."} Los que cumplen 9 de 9 son <b>${vipN(f9.n || 0)}</b> en todo el historial: aciertan <b>${vipFmt(f9.acierto, 1, false)}%</b> y la cuota pedía ${vipFmt(f9.pide, 1, false)}% (ROI <b style="color:${vipCol(f9.roi)};">${vipPct(f9.roi)}</b>). Los que cumplen 7 o más: ${vipN(n7)} partidos, ganan <b>${n7 ? vipFmt(g7 / n7 * 100, 0, false) : "—"}%</b>.</p>
       <p class="vip-dim" style="font-size:12px;margin:4px 0 0;">Cumplir más condiciones sí sube el acierto, pero la cuota sube igual: el ROI casi no se mueve. Ojo: la fórmula se armó con estos mismos partidos, así que el 9 de 9 se ve mejor de lo que será.</p>
       <div style="overflow-x:auto;"><table class="esc-tab"><thead><tr><th>Cumple</th><th>Partidos</th><th>Acierta</th><th>Pedía</th><th>ROI</th><th>En vivo*</th></tr></thead><tbody>${[...C.filas].reverse().map(fila).join("")}</tbody></table></div>
-      <p class="vip-dim" style="font-size:11px;margin:4px 0 0;">*En vivo: desde el ${vipFechaCorta(C.vivo_desde)}, ROI (partidos). «Pedía» es el acierto que exigía la cuota. Cada partido a su cuota (lo enviado, a la de envío; lo demás, a la de Footy). «Cumple» cuenta las 9 de la fórmula, incluida la cuota en su ventana. Fuera de lo enviado al Telegram, 9 de 9: ${vipN(o9.n || 0)} partidos, ${vipFmt(o9.acierto, 1, false)}%, ROI ${vipPct(o9.roi)}.</p>
+      <p class="vip-dim" style="font-size:11px;margin:4px 0 0;">*En vivo: desde el ${vipFechaCorta(C.vivo_desde)}, ROI (partidos). «Pedía» es el acierto que exigía la cuota. Cada partido a su cuota (lo enviado, a la de envío; lo demás, a la de referencia). «Cumple» cuenta las 9 de la fórmula, incluida la cuota en su ventana. Fuera de lo enviado al Telegram, 9 de 9: ${vipN(o9.n || 0)} partidos, ${vipFmt(o9.acierto, 1, false)}%, ROI ${vipPct(o9.roi)}.</p>
       ${lista}
     </div>`;
 }
@@ -2229,7 +2229,7 @@ function renderEscapan(data){
         <div style="margin-top:6px;">${L.map(fila).join("")}</div>
         ${escAyerHtml(F.ayer)}
         ${escConteoHtml(F.conteo, data)}
-        <p class="vip-dim" style="font-size:12px;margin:8px 0 0;">Cada partido a su cuota: lo enviado, a la de envío; lo de fuera, a la de Footy. «La cuota pedía» es el acierto que hace falta para no perder (100 / cuota, en promedio). Si tu casa paga más que Footy, a todos les va un poco mejor, pero fuera del VIP no alcanza para pasar a ganar.</p>
+        <p class="vip-dim" style="font-size:12px;margin:8px 0 0;">Cada partido a su cuota: lo enviado, a la de envío; lo de fuera, a la de referencia. «La cuota pedía» es el acierto que hace falta para no perder (100 / cuota, en promedio). Si tu casa paga más que la referencia, a todos les va un poco mejor, pero fuera del VIP no alcanza para pasar a ganar.</p>
       </div>
     </section>`;
 }
@@ -3212,7 +3212,7 @@ function amTodosHtml(data, fechaSel, diaTxt){
       <div class="conf-tier"><div class="conf-tier-val">${res === true ? "✅" : (res === false ? "❌" : "⏳")}</div><div class="conf-cuota">BTTS ${isFinite(cu) && cu > 1 ? cu.toFixed(2) : "—"}</div></div>
       <div class="conf-prob">${ladoProb(p,"btts")}</div></div>`;
   };
-  return `<p class="vip-dim" style="font-size:12px;line-height:1.55;margin:0 0 8px;">${vipN(P.length)} partidos de América ${diaTxt}: <b>${vipN(conS.length)}</b> con señal de Ambos Marcan (lista ordenada por probabilidad BTTS) y ${vipN(sinS.length)} sin señal. Cada señal muestra lo que ha acertado desde que funciona en el sistema, <b>solo en partidos de América</b> y en todas las ligas, a la cuota de Footy. Los que salen «JUGAR» también aparecen en la pestaña <a href="#" onclick="switchTab('btts');return false;" style="color:var(--amber);">Ambos Marcan</a>, marcados con 🌎 América.</p>`
+  return `<p class="vip-dim" style="font-size:12px;line-height:1.55;margin:0 0 8px;">${vipN(P.length)} partidos de América ${diaTxt}: <b>${vipN(conS.length)}</b> con señal de Ambos Marcan (lista ordenada por probabilidad BTTS) y ${vipN(sinS.length)} sin señal. Cada señal muestra lo que ha acertado desde que funciona en el sistema, <b>solo en partidos de América</b> y en todas las ligas, a la cuota de referencia. Los que salen «JUGAR» también aparecen en la pestaña <a href="#" onclick="switchTab('btts');return false;" style="color:var(--amber);">Ambos Marcan</a>, marcados con 🌎 América.</p>`
     + [...P].sort(ordenVisual("btts")).map(tarjeta).join("");
 }
 // América: 1–4 partidos en una sola lista, sin duplicar mercados de un mismo encuentro.
@@ -3362,7 +3362,7 @@ function renderAmerica(data){
   const todasG = [];
   for(const mk of ["btts", "o25", "combo"]) for(const [g, st] of Object.entries(AG[mk] || {})) if(st && st.n) todasG.push([mk, g, st]);
   todasG.sort((a, b) => (b[2].roi || 0) - (a[2].roi || 0));
-  const tablaG = todasG.length ? `<details class="lista-todos" style="margin-top:12px;"><summary>📊 Cómo le va a cada grupo del VIP solo en América (${vipN(todasG.length)})</summary><div class="vip-scroll rango-tabla"><table class="cmp-table"><thead><tr><th>Grupo</th><th class="num">Partidos</th><th class="num">Acierto</th><th class="num">ROI</th><th class="num">Cuota mínima</th><th class="num">1ª / 2ª mitad</th></tr></thead><tbody>${todasG.map(x => filaG(...x)).join("")}</tbody></table></div><p class="vip-dim" style="font-size:12px;">Con las reglas de hoy aplicadas a todos los partidos de América ya jugados, a la cuota de Footy (combinada: cuota estimada). Cuota mínima = 1 ÷ acierto. Muestras chicas: muchos grupos tienen menos de 20 partidos en América.</p></details>` : "";
+  const tablaG = todasG.length ? `<details class="lista-todos" style="margin-top:12px;"><summary>📊 Cómo le va a cada grupo del VIP solo en América (${vipN(todasG.length)})</summary><div class="vip-scroll rango-tabla"><table class="cmp-table"><thead><tr><th>Grupo</th><th class="num">Partidos</th><th class="num">Acierto</th><th class="num">ROI</th><th class="num">Cuota mínima</th><th class="num">1ª / 2ª mitad</th></tr></thead><tbody>${todasG.map(x => filaG(...x)).join("")}</tbody></table></div><p class="vip-dim" style="font-size:12px;">Con las reglas de hoy aplicadas a todos los partidos de América ya jugados, a la cuota de referencia (combinada: cuota estimada). Cuota mínima = 1 ÷ acierto. Muestras chicas: muchos grupos tienen menos de 20 partidos en América.</p></details>` : "";
   const hist = (det, tit) => (det && det.length) ? `<details class="lista-todos" style="margin-top:8px;"><summary>📜 ${tit} · últimos ${vipN(det.length)} (método anterior reconstruido)</summary><div class="vip-scroll"><table class="cmp-table"><thead><tr><th>Fecha</th><th>Partido</th><th class="num">Cuota</th><th class="num">Modelo</th><th>Resultado</th></tr></thead><tbody>${det.slice().reverse().map(d => `<tr><td>${vipFechaCorta(d.fecha)}</td><td style="white-space:normal;">${vipEsc(d.local)} vs ${vipEsc(d.visitante)}<div class="vip-dim" style="font-size:11px;">${vipEsc(d.liga || "")}</div></td><td class="num">${Number(d.cuota).toFixed(2)}</td><td class="num">${vipFmt(d.prob_modelo, 1, false)}%</td><td>${d.gano ? "✅" : "❌"}</td></tr>`).join("")}</tbody></table></div></details>` : "";
   return `<section><p class="section-title">🌎 América · picks del día · ${vipFechaCorta(fechaSel)}</p>${intro}${picksHtml}</section>
     ${amContinental(data,fechaSel,diaTxt)}
@@ -3407,13 +3407,13 @@ function cuotaMinimaHtml(data){
       return `<tr><td style="min-width:200px;white-space:normal;" title="${vipEsc(ccNombreCompleto(mk, t))}">${vipEsc(ccNombre(mk, t))}<div class="vip-dim" style="font-size:11px;">${vipEsc(RANGO_MK_TXT[mk] || mk)}</div></td>
         <td class="num">${vipPct(z.roi)}<div class="vip-dim" style="font-size:11px;">${vipFmt(z.uds, 1)}u · ${vipN(z.n)}</div></td>
         <td class="num">${Number(z.cuota_media).toFixed(2)}<div class="vip-dim" style="font-size:11px;">acierto ${vipFmt(z.acierto, 0, false)}%</div></td>
-        <td class="num"><b style="color:var(--amber);">${Number(z.cuota_min_media).toFixed(2)}</b><div class="vip-dim" style="font-size:11px;">${z.sube_pct == null ? "" : "+" + vipFmt(z.sube_pct, 0, false) + "% sobre Footy"}</div></td>
+        <td class="num"><b style="color:var(--amber);">${Number(z.cuota_min_media).toFixed(2)}</b><div class="vip-dim" style="font-size:11px;">${z.sube_pct == null ? "" : "+" + vipFmt(z.sube_pct, 0, false) + "% sobre la referencia"}</div></td>
         <td class="num"><span style="color:${vipCol(pr.uds_footy)};">${vipFmt(pr.uds_footy, 1)}u</span> → <b style="color:${vipCol(pr.uds_min)};">${vipFmt(pr.uds_min, 1)}u</b><div class="vip-dim" style="font-size:11px;">${vipPct(pr.roi_footy)} → ${vipPct(pr.roi_min)} · ${vipN(pr.n)} partidos</div></td></tr>`; }).join("")).join("");
   if(!filas) return "";
   return `<div class="vip-verdict" style="margin:0 0 12px;font-size:13px;">
       <p><b>💰 Cuota mínima de las señales estables que pierden por poco</b></p>
-      <p>Son señales con ${vipN(par.min_n || 100)}+ partidos que pierden menos de ${vipFmt(Math.abs(par.roi_min || 6), 0, false)}% a la cuota de Footy, con acierto estable en el tiempo y una prueba justa que no se hunde. Si tu casa paga <b>más</b> que Footy, la cuota mínima es el precio al que dejan de perder: cuota mínima = ${vipFmt(par.margen || 1.02, 2, false)} ÷ acierto de esa señal con precios parecidos (el acierto baja cuando la cuota sube, por eso cada partido lleva la suya).</p>
-      <div class="vip-scroll vip-corta"><table class="cmp-table"><thead><tr><th>Señal</th><th class="num">A cuota Footy<div class="vip-dim" style="font-size:10px;text-transform:none;">ROI · unidades · partidos</div></th><th class="num">Cuota media<div class="vip-dim" style="font-size:10px;text-transform:none;">y acierto</div></th><th class="num">Cuota mínima<div class="vip-dim" style="font-size:10px;text-transform:none;">a la cuota media</div></th><th class="num">Unidades en la prueba justa<div class="vip-dim" style="font-size:10px;text-transform:none;">cuota Footy → cuota mínima</div></th></tr></thead><tbody>${filas}</tbody></table></div>
+      <p>Son señales con ${vipN(par.min_n || 100)}+ partidos que pierden menos de ${vipFmt(Math.abs(par.roi_min || 6), 0, false)}% a la cuota de referencia, con acierto estable en el tiempo y una prueba justa que no se hunde. Si tu casa paga <b>más</b> que la referencia, la cuota mínima es el precio al que dejan de perder: cuota mínima = ${vipFmt(par.margen || 1.02, 2, false)} ÷ acierto de esa señal con precios parecidos (el acierto baja cuando la cuota sube, por eso cada partido lleva la suya).</p>
+      <div class="vip-scroll vip-corta"><table class="cmp-table"><thead><tr><th>Señal</th><th class="num">A cuota de referencia<div class="vip-dim" style="font-size:10px;text-transform:none;">ROI · unidades · partidos</div></th><th class="num">Cuota media<div class="vip-dim" style="font-size:10px;text-transform:none;">y acierto</div></th><th class="num">Cuota mínima<div class="vip-dim" style="font-size:10px;text-transform:none;">a la cuota media</div></th><th class="num">Unidades en la prueba justa<div class="vip-dim" style="font-size:10px;text-transform:none;">cuota de referencia → cuota mínima</div></th></tr></thead><tbody>${filas}</tbody></table></div>
       <p class="vip-dim" style="font-size:12px;margin-top:6px;">«Unidades en la prueba justa»: cada partido (desde el 61 de cada señal) con la cuota mínima calculada solo con los partidos anteriores, 1 unidad por partido. Es el precio de equilibrio con un pequeño margen: la cifra se mueve ±0.1 por azar y <b>Footy no dice cuánto paga tu casa</b>, así que solo sirve si tu casa de verdad paga eso. En la Combinada la cuota es estimada. En las tarjetas de los partidos aparece como «💰 cuota mínima» junto a cada señal. No es garantía ni consejo financiero.</p>
     </div>`;
 }
@@ -4934,7 +4934,7 @@ function renderVipGoles(data, picks, modo){
     const obs25 = p.alerta_o25 == null && estP(p) === "obs";      // 28 nov 2026: grupo en observación, aún no enviado
     const yaNoEnvia = conVistas && p.alerta_o25 != null && estP(p) !== "tg";      // salió antes del cambio; su grupo ya no se envía
     const fren25 = obs25 && (g === "1" || g === "2" || g === "4") && p.frenado_alza === true && p.resultado_o25 == null;      // la cuota de Ambos Marcan ya subió: no se anota
-    // 4 dic 2026: cuota mínima para ROI positivo (según su acierto histórico) contra Footy y contra Betano
+    // 4 dic 2026: cuota mínima para ROI positivo (según su acierto histórico) contra la referencia y contra Betano
     const cmL25 = (!obs25 && !yaNoEnvia && p.resultado_o25 == null) ? cmLineaPick(p, "o25", p.vip_o25_grupo, cu) : "";
     const base = (g === "1" || g === "2" || g === "4") ? `Del VIP de Ambos Marcan${nombreBtts(p) ? ": " + vipEsc(nombreBtts(p)) : ""}`
       : (g === "5" ? `Señal nueva de Over 2.5, en prueba: ${vipEsc((GO["5"] || {}).nota || "")}` : (g === "6" ? `Señal nueva de Over 2.5 (28 nov): ${vipEsc((GO["6"] || {}).nota || "")}` : "Señal propia de Over 2.5 (Favorito claro)"));
@@ -4943,7 +4943,7 @@ function renderVipGoles(data, picks, modo){
         <div class="conf-teams">${vipEsc(p.local)} vs ${vipEsc(p.visitante)}</div>
         <div class="conf-liga">${vipEsc(p.liga || "")} · ${diaBadge(p)}${notaLigaConfianza(p)}</div>${notasProb(p,"o25")}
         <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11px;">${fren25 ? '<span class="vip-chip" style="border-color:var(--loss);color:var(--loss);" title="Su grupo está en observación y la cuota de Ambos Marcan de este partido ya subió 2% o más: el sistema no lo anota mientras siga así">✋ NO SE ANOTA · CUOTA SUBIENDO</span>' : (obs25 ? '<span class="vip-chip" style="border-color:var(--amber);color:var(--amber);">🔬 EN OBSERVACIÓN · NO SE ENVÍA</span>' : `${chipNivel(p.vip_o25_nivel)}${p.vip_o25_media_tope && p.vip_o25_nivel === "NIVEL_2" ? '<span class="vip-dim">ya va en Ambos Marcan: ½ unidad para no cargar el partido dos veces</span>' : ""}`)}${enviadoTxt(p, "alerta_o25")}${yaNoEnvia ? '<span class="vip-dim">· su grupo ya no se envía</span>' : ""}</div>
-        <div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">${base}${isFinite(cmin) && cmin > 0 ? (cmL25 ? ` · entra al VIP con cuota de Footy desde ${cmin.toFixed(2)}` : ` · cuota mínima ${cmin.toFixed(2)}`) : ""}</div>
+        <div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">${base}${isFinite(cmin) && cmin > 0 ? (cmL25 ? ` · entra al VIP con cuota de referencia desde ${cmin.toFixed(2)}` : ` · cuota mínima ${cmin.toFixed(2)}`) : ""}</div>
         ${copaLigaTxt(p)}
         ${cmL25}${(cmL25 && cmCasa()) ? "" : vipCasaTxt(p, "o25", cu, cmin)}
       </div>
@@ -5312,14 +5312,14 @@ function renderVip(data, picks){
     const aviso = (sent && res == null && !(cumpleHoy(p) || enPruebaSinJugar(p)))
       ? `<div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">Hoy ya no cumple: ${motivoFuera(p)}. Como ya salió al Telegram, se queda aquí.</div>` : "";
     const EPg = vipEnPruebaDeGrupo(p.vip_grupo);      // 25 nov 2026: grupos en prueba (9 y 10)
-    // 4 dic 2026: cuota mínima para ROI positivo según el acierto histórico de su señal, contra Footy y contra Betano (reemplaza «Mejor casa» y el 💵 del grupo)
+    // 4 dic 2026: cuota mínima para ROI positivo según el acierto histórico de su señal, contra la referencia y contra Betano (reemplaza «Mejor casa» y el 💵 del grupo)
     const cmL = (!obs && res == null) ? cmLineaPick(p, "btts", p.vip_grupo, precio) : "";
     const segTxt = c === "SEGUNDA_LINEA"
       ? (EPg && obs
         ? `<div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">Por: <b>${vipEsc(vipNombreRaw(EPg.lab))}</b> · cuota ${Number((EPg.rango || [])[0]).toFixed(2)}–${Number((EPg.rango || [])[1]).toFixed(2)} · 🔬 en observación: se anota, no se envía${p.nivel_final !== "JUGAR" ? " (entra aunque el sistema diga EVITAR)" : ""}</div>`
         : EPg
         ? `<div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">Por: <b>${vipEsc(vipNombreRaw(EPg.lab))}</b> · 🧪 en prueba · cuota ${Number((EPg.rango || [])[0]).toFixed(2)}–${Number((EPg.rango || [])[1]).toFixed(2)} · ½ unidad${EPg.cuota_min ? ` · <b>apuesta solo si tu casa paga ${Number(EPg.cuota_min).toFixed(2)} o más</b>` : ""}${p.nivel_final !== "JUGAR" ? (EPg.lab === "topacio" ? " (entra aunque el sistema diga EVITAR: su regla está apagada con todas las cuotas)" : " (entra aunque el sistema diga EVITAR)") : ""}${vipEnPruebaAutoTxt(EPg)}</div>`
-        : `<div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">Por: <b>${vipEsc(vipSenalesSegunda(p).map(vipNombreRaw).join(" + ") || "señal de la segunda línea")}</b>${cmL ? " · entra al VIP con cuota de Footy desde " : " · cuota desde "}${(vipSenalesSegunda(p).length ? Math.min(...vipSenalesSegunda(p).map(vipPisoSeg)) : Number(pol.segunda_cuota_min || 1.5)).toFixed(2)}</div>`) : "";
+        : `<div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">Por: <b>${vipEsc(vipSenalesSegunda(p).map(vipNombreRaw).join(" + ") || "señal de la segunda línea")}</b>${cmL ? " · entra al VIP con cuota de referencia desde " : " · cuota desde "}${(vipSenalesSegunda(p).length ? Math.min(...vipSenalesSegunda(p).map(vipPisoSeg)) : Number(pol.segunda_cuota_min || 1.5)).toFixed(2)}</div>`) : "";
     // 2 nov 2026: cuota de mayor confianza de la señal principal, con la cuota con que SALIO (o la de ahora si aun no sale)
     const ccR = ((((DATA && DATA.cuota_confianza) || {}).BTTS) || {})[p.motivo_btts];
     // 27 nov 2026 (auditoria): la prueba justa del rango (cada dia con el rango que tenia la señal antes de ese dia)
@@ -5860,7 +5860,7 @@ function casiVipEnLista(picks){
         <div class="conf-liga">${vipEsc(p.liga || "")} · ${diaBadge(p)}</div>${notasProb(p,"btts")}
         <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11px;">
           <span class="vip-chip" style="border-color:var(--amber);color:var(--amber);">🔎 CASI VIP · NO SE ENVÍA</span></div>
-        <div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">Cumple la señal del VIP, pero FootyStats lo da a ${isFinite(cu) ? cu.toFixed(2) : "—"} (piso ${PISO.toFixed(2)}).<br>${precio}</div>
+        <div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">Cumple la señal del VIP, pero la cuota de referencia es ${isFinite(cu) ? cu.toFixed(2) : "—"} (piso ${PISO.toFixed(2)}).<br>${precio}</div>
         ${histTxt(histDe("BTTS", p.motivo_btts), cu, p.motivo_btts ? `señal «${ccNombre("BTTS", p.motivo_btts)}»` : "")}
       </div>
       <div class="conf-tier"><div class="conf-tier-val">Casi VIP</div><div class="conf-cuota">cuota ${isFinite(cu) ? cu.toFixed(2) : "—"}</div></div>
@@ -5868,7 +5868,7 @@ function casiVipEnLista(picks){
     </div>`;
   }).join("");
   return `<div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:18px 0 8px;padding:6px 10px;border-left:3px solid var(--amber);background:var(--pitch-900);border-radius:6px;">
-      <b style="font-size:14px;">🔎 Casi VIP · la cuota quedó bajo el piso</b><span class="vip-dim" style="font-size:12px;">${L.length} ${L.length === 1 ? "partido" : "partidos"}</span>${cifrasTxt((DATA && DATA.casi_vip_record) || null, `📊 histórico (cuota de Footy 1.30–1.50${DATA && DATA.casi_vip_record && DATA.casi_vip_record.desde ? ", desde el " + vipFechaCorta(DATA.casi_vip_record.desde) : ""}):`)}
+      <b style="font-size:14px;">🔎 Casi VIP · la cuota quedó bajo el piso</b><span class="vip-dim" style="font-size:12px;">${L.length} ${L.length === 1 ? "partido" : "partidos"}</span>${cifrasTxt((DATA && DATA.casi_vip_record) || null, `📊 histórico (cuota de referencia 1.30–1.50${DATA && DATA.casi_vip_record && DATA.casi_vip_record.desde ? ", desde el " + vipFechaCorta(DATA.casi_vip_record.desde) : ""}):`)}
       <span style="font-size:12px;color:var(--amber);">🔭 no se envía al Telegram</span></div>${tarj}`;
 }
 
@@ -6168,7 +6168,7 @@ function obsItemCard(it){
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><span class="vip-chip gris">${mk} · ${it.tipo}</span>${est}</div>
     <div class="cand-bar"><span style="width:${Math.min(100, Math.round(it.n / it.meta * 100))}%;"></span></div>
     <p style="margin:8px 0 2px;"><b>Desde el ${vipFechaCorta(it.desde)}:</b> ${linea(it.rec)}</p>
-    ${it.hoy ? `<p style="margin:6px 0 2px;font-size:13px;">🧮 <b>Hoy y próximos días: ${vipN(it.hoy.n)}</b> ${it.hoy.n === 1 ? "partido cumple" : "partidos cumplen"} 9 de 9 · <b>${vipN(it.hoy.si)}</b> con mejor cuota (Footy o tu casa) de ${F9_CASA_MIN.toFixed(2)} o más · <b>${vipN(it.hoy.n - it.hoy.si)}</b> por debajo. Los partidos van abajo ↓</p>` : ""}
+    ${it.hoy ? `<p style="margin:6px 0 2px;font-size:13px;">🧮 <b>Hoy y próximos días: ${vipN(it.hoy.n)}</b> ${it.hoy.n === 1 ? "partido cumple" : "partidos cumplen"} 9 de 9 · <b>${vipN(it.hoy.si)}</b> con mejor cuota (referencia o tu casa) de ${F9_CASA_MIN.toFixed(2)} o más · <b>${vipN(it.hoy.n - it.hoy.si)}</b> por debajo. Los partidos van abajo ↓</p>` : ""}
     ${it.queEs ? `<p class="vip-dim" style="margin:6px 0 2px;font-size:12px;"><b>Qué es:</b> ${vipEsc(it.queEs)}</p>` : ""}
     <p class="vip-dim" style="margin:2px 0;font-size:12px;"><b>Por qué está aquí:</b> ${it.porque}</p>
     ${it.ojo ? `<p style="margin:4px 0;font-size:12px;color:var(--amber);">⚠️ ${vipEsc(it.ojo)}</p>` : ""}
@@ -6197,7 +6197,7 @@ function f9Tarjeta(p, s){
   const piso = (s && s.cuota && s.cuota[0]) || F9_CASA_MIN;
   const pr = f9Precios(p), est = f9Estado(p, piso), nomCasa = vipEsc(p.mejor_casa_btts || "tu casa");
   const casaTxt = pr.casa != null ? `${nomCasa} paga ${pr.casa.toFixed(2)}` : `${nomCasa}: sin precio en el comparador`;
-  const quien = pr.deCasa ? nomCasa : "Footy";
+  const quien = pr.deCasa ? nomCasa : "Referencia";
   const linea = est === "si"
     ? `<span style="color:var(--win);">✅ Mejor cuota <b>${pr.mejor.toFixed(2)}</b> (${quien}): alcanza ${piso.toFixed(2)} · cuenta para la prueba</span>`
     : (est === "no" ? `Mejor cuota ${pr.mejor.toFixed(2)} (${quien}) · no alcanza ${piso.toFixed(2)}: no cuenta` : `<span class="vip-dim">Sin precio todavía</span>`);
@@ -6208,7 +6208,7 @@ function f9Tarjeta(p, s){
       <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11px;">
         <span class="vip-chip" style="border-color:var(--amber);color:var(--amber);">🔭 EN OBSERVACIÓN · NO SE ENVÍA</span>
         <span class="vip-chip gris">🧮 9 de 9</span>${p.alerta_btts ? '<span class="vip-chip fuerte">📨 YA SALIÓ EN EL VIP</span>' : ""}</div>
-      <div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">Footy da ${pr.footy != null ? pr.footy.toFixed(2) : "—"} · ${casaTxt} · se toma la mejor y tiene que ser ${piso.toFixed(2)} o más.<br>${linea}</div>
+      <div class="vip-dim" style="font-size:11px;line-height:1.5;margin-top:5px;">Cuota de referencia ${pr.footy != null ? pr.footy.toFixed(2) : "—"} · ${casaTxt} · se toma la mejor y tiene que ser ${piso.toFixed(2)} o más.<br>${linea}</div>
     </div>
     <div class="conf-tier"><div class="conf-tier-val">9 de 9</div><div class="conf-cuota">${pr.mejor != null ? "mejor " + pr.mejor.toFixed(2) : "sin precio"}</div></div>
     <div class="conf-prob">⏳</div>
@@ -6437,7 +6437,7 @@ function renderMapaMercados(data){
     <div class="vip-verdict" style="margin:0 0 12px;">
       <p>Cada fila apuesta <b>todos</b> los partidos de ese mercado a la cuota de la página. Es la vara de partida: una señal de ese mercado tiene que ganarle a esto. ${mejor && mejor.roi < 0 ? `<b>Ningún mercado gana apostándolo entero</b>: el que menos pierde es «${vipEsc(mejor.nombre)}» (${vipPct(mejor.roi)}).` : ""} El margen de la casa va de ${vipFmt(Math.min(...L.filter(r => r.margen != null).map(r => r.margen)), 1, false)}% a ${vipFmt(Math.max(...L.filter(r => r.margen != null).map(r => r.margen)), 1, false)}% según el mercado.</p>
       <p>Prueba justa del 26 nov (cada mes juzgado solo con los meses anteriores): las estadísticas de equipos de FootyStats <b>no agregaron información sobre la cuota</b> en ninguno de los 7 mercados con historia larga (ambos marcan, más de 1.5, más de 2.5, 1er tiempo 0.5 y 1.5, gana local y gana visitante), y las ligas o equipos que le ganaron a la cuota un mes no lo repitieron el siguiente. La ventaja tiene que venir de la selección fina (como el VIP) o del precio.</p>
-      <p>Córners y tarjetas: se empezaron a guardar con la versión del 26 nov, solo para medir (no se envían). Van ${vipN(oc.con_ambos || 0)} partidos de córners con cuota y resultado${oc.con_cuota === 0 && (oc.con_resultado || 0) > 0 ? " (FootyStats no está mandando cuotas de córners: solo resultados)" : ""} y ${vipN(ot.con_ambos || 0)} de tarjetas. Con unos 1.000 se podrán medir igual que estos.</p>
+      <p>Córners y tarjetas: se empezaron a guardar con la versión del 26 nov, solo para medir (no se envían). Van ${vipN(oc.con_ambos || 0)} partidos de córners con cuota y resultado${oc.con_cuota === 0 && (oc.con_resultado || 0) > 0 ? " (sin cuotas de córners guardadas)" : ""} y ${vipN(ot.con_ambos || 0)} de tarjetas. Con unos 1.000 se podrán medir igual que estos.</p>
     </div>
     <div class="vip-scroll rango-tabla"><table class="cmp-table"><thead><tr><th>Mercado</th><th class="num">Partidos</th><th class="num">ROI a la cuota</th><th class="num">Margen de la casa</th><th class="num">ROI sin margen</th><th>Mes a mes</th><th>Rango de cuota que menos pierde</th></tr></thead><tbody>${filas}</tbody></table></div>
     <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:8px 0 0;">Margen y «sin margen»: solo partidos con la cuota de los dos lados (desde el 29 oct). Los rangos necesitan 150+ partidos. No es garantía ni consejo financiero.</p></section>`;
@@ -6630,7 +6630,7 @@ function cargarDatos(){
         document.getElementById("app").innerHTML = `
           <div class="error">
             No se pudo cargar dashboard_data.json.<br/>(${err.message})<br/><br/>
-            Si acabas de configurar esto, corre el workflow de GitHub Actions una vez para generar el archivo.
+            Si acabas de configurar esto, ejecuta el workflow «Señales BTTS - API-Football» para generar el archivo.
           </div>`;
       }
     });
