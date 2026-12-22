@@ -552,6 +552,16 @@
 #panel-control .vip-scroll{overflow-x:auto}#panel-control h3{font-size:15px;color:var(--chalk);margin:14px 0 6px}#panel-control p:not(.section-title){line-height:1.5;font-size:13px}
 #panel-control .rb-guide>summary{font-size:14px} .rev-linea{overflow-wrap:anywhere}
 @media(max-width:580px){.vip-subtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.vip-subtab{min-width:0;overflow-wrap:anywhere}.match-row>div:first-child{min-width:0}.match-pct{min-width:0}.match-badge{white-space:normal;overflow-wrap:anywhere}}
+.imp-panel{padding:15px 17px!important;margin:14px 0;background:#102e30;border:1px solid #396364;border-radius:12px;color:var(--chalk);font-size:14px;line-height:1.45}
+.imp-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.imp-title b{font-size:17px}.imp-title span,.imp-id span{color:var(--amber);font-size:12px}
+.imp-panel p{font-size:12px;color:var(--chalk-dim);margin:6px 0}
+.imp-line{border-top:1px solid #315456;padding:12px 0 8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,1.3fr);column-gap:15px;align-items:center}
+.imp-line small{display:block;color:var(--chalk-dim);font-size:11px;line-height:1.45}
+.imp-values{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;font-variant-numeric:tabular-nums;text-align:right}
+.imp-values strong{font-size:15px}.imp-line details{grid-column:1/-1}.imp-line .imp-id{overflow-wrap:anywhere}
+@media(max-width:760px){.imp-line{grid-template-columns:1fr;row-gap:6px}.imp-values{text-align:left}.imp-values strong{font-size:13px}.imp-values small{min-height:30px;font-size:10px}.imp-panel{padding:12px!important}}
+@media(max-width:390px){.imp-values{grid-template-columns:repeat(3,minmax(0,1fr))}.imp-values small{min-height:0}}
 </style>
 </head>
 <body>
@@ -5428,6 +5438,51 @@ function filtroO25Resumen(){
       Ojo: en julio–octubre esta marca no separaba ganados de perdidos; por eso solo se mide hacia adelante. Si con ~60 picks nuevos los marcados siguen perdiendo y los demás no, se propone sacarlos del envío.
     </div></details>`;
 }
+// Reserva informativa. La detección prospectiva pertenece al motor, sin recalcular el pasado.
+function impLista(picks,sen){
+ const unicos=new Map(), emitido=x=>x!=null&&x!==false&&!["","0","false","none","nan","null","—"].includes(String(x).trim().toLowerCase());
+ for(const p of picks||[]){
+  if(p.resultado_btts!=null||!Array.isArray(p.obs_senales)||!p.obs_senales.includes("imperio_btts"))continue;
+  if([p.alerta_btts,p.alerta_combo,p.alerta_o25].some(emitido))continue;
+  const tags=["motivo_btts","motivos_btts_todos","motivos_btts_alerta","motivo_combo","motivos_combo_todos"].flatMap(k=>Array.isArray(p[k])?p[k]:String(p[k]||"").split("|")).map(x=>String(x).trim());
+  if(Number(p.vip_grupo)===1||Number(p.vip_combo_grupo)===2||tags.includes("corona")||tags.includes("combo_foxtrot_gcmax_failedmax"))continue;
+  const dia=String(p.fecha_partido||"").slice(0,10),nombre=p.local+" vs "+p.visitante;
+  const ix=[dia,p.liga,nombre].join("|");
+  if(unicos.has(ix)||!dia||!p.local||!p.visitante)continue;
+  const capturas=(Array.isArray(sen?.proximos)?sen.proximos:[]).filter(x=>x.fecha===dia&&x.partido===nombre&&x.liga===p.liga);
+  if(capturas.some(x=>x.enviado===true))continue;
+  const cap=capturas.length===1?revQ(capturas[0].cuota):null;
+  const q=revDatos(p,"btts").q,v=vistaProb(p,"btts").v2;
+  const ve=v!=null&&q!=null?100*(v*q-1):null;
+  const eq=v>0?Math.ceil(100/v-1e-9)/100:null;
+  const fuera=q!=null&&(q<1.60||q>1.80);
+  unicos.set(ix,{p,dia,nombre,cap,q,v,ve,eq,fuera});
+ }
+ return [...unicos.values()].sort((a,b)=>(b.v??-1)-(a.v??-1)||a.nombre.localeCompare(b.nombre,"es"));
+}
+function impPanel(data,picks){
+ const sen=(data?.obs_senales?.senales||[]).find(s=>s.clave==="imperio_btts"&&s.mercado==="btts");
+ if(!sen)return "";
+ const lista=impLista(picks,sen),qf=x=>x==null?"—":x.toFixed(2).replace(".",",");
+ const cards=lista.map(({p,dia,nombre,q,cap,v,ve,eq,fuera})=>{
+  const estado=p.frenado_alza?"Freno activo":p.copa_liga?"Revisar datos de copa":!q?"Sin referencia":fuera?"Fuera del rango":v==null?"V2 pendiente":ve<=0?"Sin ventaja V2":"VE positivo en simulación";
+  const item=(label,value)=>'<div><small>'+label+'</small><strong>'+value+'</strong></div>';
+  return '<article class="imp-line"><div class="imp-id"><b>'+vipEsc(nombre)+'</b><small>'+vipEsc(p.liga||"")+' · '+vipEsc(dia)+'</small><span>'+estado+'</span></div><div class="imp-values">'+
+    item("Captura",qf(cap))+item("Referencia",qf(q))+item("V2",pctVisual(v))+item("Equilibrio V2",qf(eq))+item("VE",ve==null?"—":(ve>0?"+":"")+revPct(ve))+
+    '</div><details class="rb-fold"><summary>Comparar con mi casa</summary>'+rbCampoManual(p,"btts")+
+    '<p>El equilibrio usa V2 sin redondear. La regla de Imperio usa la cuota de referencia al detectarse. Cambiar el precio en el simulador no altera la señal.</p>'+
+    rbFichaAudit(p,"btts")+'</details></article>';
+ }).join("");
+ const notaHist='<details class="rb-fold"><summary>Regla y prueba histórica de Imperio</summary>'+
+  '<p>Cada equipo anota al menos 1,60 y recibe como máximo 1,50 goles por partido. Las cuatro medias suman 6 o más. Cuota BTTS al detectar entre 1,60 y 1,80 inclusive. No requiere xG ni tiros.</p>'+
+  '<p>Del 1 ago al 20 dic 2026, usando la primera foto diaria previa que cumplía y excluyendo Corona y Foxtrot, hubo 121/178 y ROI +13,97%. Al excluir además partidos con alerta BTTS, combinada o más de 2,5 quedaron 115/168 y ROI +14,85% en 80 fechas. Este corte retrospectivo se usó para diseñar la regla. No exigía VE positivo.</p></details>';
+ const live=sen.prueba?prioCifra(sen.prueba):"sin registro";
+ return '<section class="imp-panel"><div class="imp-title"><b>Imperio BTTS · '+lista.length+' adicionales</b><span>Observación · sin envío</span></div>'+
+  '<p>Señal completa desde '+vipEsc(vipFechaCorta(sen.desde||"2026-12-21"))+' · '+live+'</p>'+
+  (cards||'<p>Sin partidos pendientes de Imperio fuera de las alertas de esta fecha.</p>')+
+  (cards?'<p>Sin alerta de BTTS, combinada o más de 2,5 en la exportación. Equilibrio V2 = 1 / V2 redondeado hacia arriba al céntimo. El VE usa la última referencia disponible. Los precios de las casas requieren confirmación.</p>':'')+notaHist+'</section>';
+}
+
 function rbGuiaVIP(picks){
  const estrella=picks.some(p=>String(p.vip_grupo)==="1"||String(p.vip_combo_grupo)==="2"||String(p.alerta_combo)==="2"||(p.alerta_btts&&String(p.motivos_btts_alerta||"").split("|").includes("corona")));
  if(!picks.length||estrella)return "";
@@ -5842,7 +5897,7 @@ function renderVip(data, picks){
     return vipSubBar("vip", `va al Telegram · ${selVipVista.length} ${diaTxt}`, `${obsItems(data, ["btts"]).length} en observación · ${selObs.length} ${diaTxt}`)
       + renderObsUnificada(data, ["btts"], hoyObsInner, picks, renderCopasLiga(data));
   }
-  return (conVistas ? vipSubBar("vip", `va al Telegram · ${selVipVista.length} ${diaTxt}`, `${obsItems(data, ["btts"]).length} en observación · ${selObs.length} ${diaTxt}`) : "") + renderTableroVip(data) + `
+  return (conVistas ? vipSubBar("vip", `va al Telegram · ${selVipVista.length} ${diaTxt}`, `${obsItems(data, ["btts"]).length} en observación · ${selObs.length} ${diaTxt}`) : "") + impPanel(data,picks) + renderTableroVip(data) + `
     <section>${titulo}${hoyHtml}</section>
     ${conVistas ? "" : renderCandidatasVip(data)}
     ${vipApagadosHtml(V) ? `<section><p class="section-title">⛔ Apagados por tendencia perdedora · no se envían</p>${vipApagadosHtml(V)}</section>` : ""}
@@ -6563,6 +6618,7 @@ function prioFichaRendimiento(g,data,mk,detalles=false){
   const f9=g.clave==="obs_9de9_casa";
   const fecha=vipEsc(vipFechaCorta(s.desde||data?.obs_senales?.desde));
   const previo=prioAntesAlta(s);
+  const imperio=g.clave==='imperio_btts';
   const desde=s.prueba||s.nuevos;
   const soloNuevos=!s.prueba&&!!s.nuevos;
   const adicional=s.nuevos&&s.prueba&&s.nuevos.n!==s.prueba.n;
@@ -6571,9 +6627,9 @@ function prioFichaRendimiento(g,data,mk,detalles=false){
   return `${over?'<div class="vip-dim" style="font-size:12px;color:var(--amber);">Resultados de la regla original (puede incluir datos incompletos). La variante de datos completos todavía no tiene registro separado.</div>':""}
     ${f9?'<div class="vip-dim" style="font-size:12px;">Rendimiento del 9/9 con filtro de precio, no de todos los 9/9.</div>':""}
     ${linea("Desde alta "+fecha+(soloNuevos?" · adicionales":""),desde)}
-    ${previo?linea("Antes del alta · retrospectivo",previo):linea("Histórico total · retrospectivo",s.historial)}
+    ${imperio?'<div class="tarj-hist">Reconstrucción ago–20 dic · primera foto diaria válida · 121/178 · ROI +13,97%. Usada en el diseño.</div>':previo?linea("Antes del alta · retrospectivo",previo):linea("Histórico total · retrospectivo",s.historial)}
     ${adicional?linea("Adicionales desde alta",s.nuevos):""}
-    ${detalles&&previo?linea("Histórico total (incluye desde alta)",s.historial):""}`;
+    ${detalles&&previo&&!imperio?linea("Histórico total (incluye desde alta)",s.historial):""}`;
 }
 function renderVipPrioritarias(data,picks,mk){
   picks=picks||[];
@@ -6584,7 +6640,7 @@ function renderVipPrioritarias(data,picks,mk){
     return `<div class="cand-card"><h4>${vipEsc(g.nombre)}</h4><span class="vip-chip gris">${nivel}</span>
       <p style="margin:8px 0;"><b>${g.n} del día</b> · ${vipEsc(g.nota)}</p>
       ${prioFichaRendimiento(g,data,mk,true)}
-      ${s?.prueba_elegida?`<details><summary>Contexto del análisis</summary><p>${vipEsc(s.prueba_elegida)}</p></details>`:""}
+      ${s?.prueba_elegida&&g.clave!=="imperio_btts"?`<details><summary>Contexto del análisis</summary><p>${vipEsc(s.prueba_elegida)}</p></details>`:""}
       ${g.faltan?`<p class="vip-dim">${g.faltan} coincidencias omitidas por datos incompletos.</p>`:""}</div>`;
   }).join("");
   const cards=filas.map(({p,grupos:gs})=>{
@@ -6600,7 +6656,7 @@ function renderVipPrioritarias(data,picks,mk){
       <div class="conf-tier"><div class="conf-cuota">Cuota ${q!=null?q.toFixed(2):"—"}${mk==="combo"?" (est.)":""}</div><div class="conf-prob"><small>V2</small> ${pctVisual(v.v2)}</div></div></div>`;
   }).join("");
   return `<section class="lista-fija"><p class="section-title">🔭 Observación prioritaria · ${vipEsc(OBS_SEN_MK[mk]||mk)}</p>
-    <div class="vip-verdict" style="border-left-color:var(--amber);"><p><b>Solo seguimiento, sin envío al Telegram.</b> Selección de líneas para estudiar; no sustituye el VIP oficial. Desde alta: coincidencias resueltas desde su activación según el historial del motor, no registro prospectivo independiente con precio congelado. Antes del alta: reconstrucción retrospectiva; ROI aproximado (≈) si se obtiene por diferencia de unidades redondeadas. En combinada el ROI usa precios estimados.</p></div>
+    <div class="vip-verdict" style="border-left-color:var(--amber);"><p><b>Solo seguimiento, sin envío al Telegram.</b> Selección de líneas para estudiar; no sustituye el VIP oficial. Desde el alta se muestran las coincidencias resueltas del motor. Imperio BTTS conserva su primera cuota de detección. El tramo anterior al alta se reconstruye y el ROI es aproximado (≈) si se obtiene por diferencia de unidades redondeadas. En combinada el ROI usa precios estimados.</p></div>
     <div class="cand-grid">${tarjetas}</div></section>
     <section class="lista-fija"><p class="section-title">Partidos del día · ${filas.length} sin duplicar</p>
     <p class="vip-dim" style="font-size:12px;">Por prioridad de seguimiento y probabilidad V2 dentro de cada nivel. No es una clasificación de rentabilidad.</p>
