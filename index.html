@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ReyBetIA — El Rey de Ambos Marcan</title>
+<title>REYBETIA · Panel privado</title>
+<meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="./favicon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
@@ -19,7 +20,7 @@
     --amber-dim:#6b4a1a;
     --win:#4cb56d;
     --win-bg:rgba(76,181,109,0.12);
-    --loss:#e2564c;
+    --loss:#ff938b;
     --loss-bg:rgba(226,86,76,0.12);
     --mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
     --sans: -apple-system, "Segoe UI", Roboto, system-ui, sans-serif;
@@ -562,6 +563,33 @@
 .imp-values strong{font-size:15px}.imp-line details{grid-column:1/-1}.imp-line .imp-id{overflow-wrap:anywhere}
 @media(max-width:760px){.imp-line{grid-template-columns:1fr;row-gap:6px}.imp-values{text-align:left}.imp-values strong{font-size:13px}.imp-values small{min-height:30px;font-size:10px}.imp-panel{padding:12px!important}}
 @media(max-width:390px){.imp-values{grid-template-columns:repeat(3,minmax(0,1fr))}.imp-values small{min-height:0}}
+.je-card{border-radius:12px;border:1px solid #386360;padding:16px;margin:13px 0;background:#102d2c;color:var(--chalk)}
+.je-row,.je-card form{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.je-row{justify-content:space-between}
+.je-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.je-grid small,.je-desc{display:block;color:var(--chalk-dim);font-size:13px;line-height:1.5}
+.je-grid strong{font-variant-numeric:tabular-nums;font-size:16px}
+.je-card input,.je-card button,.je-link{font:inherit;background:#183f3b;border:1px solid #48736f;border-radius:6px;color:var(--chalk);padding:6px 9px}
+.je-card input{width:92px;font-size:16px}.je-card button,.je-link{cursor:pointer;font-size:13px;color:var(--amber)}
+.je-card button:disabled,.je-card input:disabled{opacity:.6;cursor:default}
+.je-link{display:inline-block;margin-top:4px}.je-card form{font-size:14px;margin:12px 0}
+.je-card output{display:block;line-height:1.55;font-size:13px}.je-status{font-size:12px;font-weight:700;letter-spacing:.03em;color:#ffb7a5}
+.je-status[data-je-ok=true]{color:#80e0b0}
+@media(max-width:640px){.je-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.je-card{padding:12px}.je-row strong{overflow-wrap:anywhere}}
+.plg > .section-title:focus-visible{outline:2px solid #ffcb75;outline-offset:4px}
+#rcEstado{background:#4c3620;color:#ffdda5;padding:12px 20px;text-align:center}
+#tabs,#diasTabs{flex-wrap:wrap;overflow:visible;padding:10px;gap:5px}
+#tabs button,#diasTabs button,#rcMas{min-height:42px}
+#rcMas{color:var(--chalk);background:var(--pitch-800);border:1px solid var(--line);border-radius:6px;padding:7px;max-width:100%}
+.rcCard{border:1px solid var(--line);background:var(--pitch-900);padding:clamp(14px,3vw,26px);border-radius:14px;margin-bottom:14px}
+.rcCard p,.rcCard summary{font-size:15px;line-height:1.55;color:var(--chalk-dim);margin:.65em 0}
+.rcCard summary{color:var(--chalk);cursor:pointer}
+.rcCard h2{letter-spacing:-.03em;font-size:clamp(22px,4vw,30px);margin:6px 0}
+.rcCard .rcMini{font:13px var(--mono);text-transform:uppercase;color:#f4c16a}
+.rcTabla{overflow-x:auto}.rcTabla table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse}
+.rcTabla td,.rcTabla th{font-size:14px;text-align:right;white-space:nowrap;padding:11px 10px;border-bottom:1px solid var(--line)}
+.rcTabla th:first-child{text-align:left}.rcTabla tbody tr:first-child{background:var(--pitch-800);font-weight:700}
+:focus-visible{outline:3px solid #ffd687;outline-offset:3px}
+@media(max-width:680px){#tabs button,#diasTabs button{padding:7px;font-size:11px}#tabs,#diasTabs{justify-content:center}}
 </style>
 </head>
 <body>
@@ -569,17 +597,17 @@
 <header class="top">
   <img class="logo-img" src="./logo-header.png" alt="ReyBetIA" />
   <p class="brand">REY<span>BET</span>IA</p>
-  <p class="tagline">El Rey de Ambos Marcan</p>
+  <p class="tagline">Panel privado · El Rey de Ambos Marcan</p>
   <p class="updated" id="updatedTxt"><span class="dot"></span>Cargando…</p>
 </header>
 
 <div class="fuente-bar">Datos: <b>API-Football</b> · FootyStats complementa xG y tiros donde están disponibles.</div>
 
-<div class="hero-pick" id="heroPick"></div>
+<div id="rcEstado" role="status" hidden></div>
 
-<nav class="tabs dias-tabs" id="diasTabs"></nav>
+<nav aria-label="Fecha de partidos" class="tabs dias-tabs" id="diasTabs"></nav>
 
-<nav class="tabs" id="tabs"></nav>
+<nav aria-label="Secciones" class="tabs" id="tabs"></nav>
 
 <div class="wrap" id="app">
   <div class="loading">Cargando pronósticos…</div>
@@ -588,8 +616,10 @@
 <script>
 
 const TABS = [
+  {id:"inicio",label:"Resumen"},
   {id:"btts",  label:"Ambos Marcan"},
   {id:"vip",   label:"💎 Selección VIP"},
+  {id:"decidir", label:"JUGAR / EVITAR"},
   {id:"control", label:"Control del sistema"},
   {id:"vipgol", label:"💎 VIP Over 2.5"},   // 20 nov 2026 (5 dic 2026: la combinada pasa a su propia pestaña)
   {id:"vipcombo", label:"💎 VIP Combinada"},
@@ -1363,7 +1393,7 @@ function mejorCasaBadge(p, mercado){
   const bonito = nombres[casa] || casa;
   const txtMejora = (mejora != null && mejora > 0.5)
     ? ` <span style="color:var(--win);">+${mejora.toFixed(1)}%</span>` : "";
-  return ` · <span title="Casa colombiana que mejor paga este mercado">💰 ${bonito} ${cuota.toFixed(2)}${txtMejora}</span>`;
+  return ` · <span title="Cotización consultada, sin confirmar">Comparador · ${bonito} ${cuota.toFixed(2)}${txtMejora} · sin confirmar</span>`;
 }
 
 // 25 nov 2026: comparador de casas REPARADO (main._agregar_mejores_cuotas): linea de la tarjeta VIP y estado
@@ -1375,13 +1405,7 @@ function vipCasaTxt(p, mercado, ref, cmin){
   const dif = r > 1 ? (cu / r - 1) * 100 : null;
   const fc = String(p.mejor_cuota_fecha || "");
   const cuando = fc ? ` <span class="vip-dim">· buscada el ${vipEsc(vipFechaCorta(fc.slice(0, 10)))}${fc.length >= 16 ? " " + vipEsc(fc.slice(11, 16)) : ""}</span>` : "";
-  const txt = (dif != null && dif >= 0.5) ? `💰 <b>Mejor casa: ${vipEsc(nom)} a ${cu.toFixed(2)}</b> <span style="color:var(--win);">(+${dif.toFixed(1)}% sobre la cuota de la página)</span>`
-    : (dif != null && dif <= -0.5) ? (Number(cmin) > 1
-        ? (cu >= Number(cmin)
-          ? `💰 Mejor casa colombiana: <b>${vipEsc(nom)} a ${cu.toFixed(2)}</b> <span style="color:var(--amber);">(paga ${Math.abs(dif).toFixed(1)}% menos que la página, pero está por encima de la mínima ${Number(cmin).toFixed(2)}: sí se puede apostar)</span>`
-          : `💰 Mejor casa colombiana: <b>${vipEsc(nom)} a ${cu.toFixed(2)}</b> <span style="color:var(--loss);">(por debajo de la mínima ${Number(cmin).toFixed(2)}: no apostar ahí)</span>`)
-        : `💰 Mejor casa colombiana: <b>${vipEsc(nom)} a ${cu.toFixed(2)}</b> <span style="color:var(--loss);">(paga ${Math.abs(dif).toFixed(1)}% menos que la página: revisa la cuota mínima)</span>`)
-    : `💰 <b>Mejor casa: ${vipEsc(nom)} a ${cu.toFixed(2)}</b> (igual que la página)`;
+  const txt=`Comparador · <b>${vipEsc(nom)} ${cu.toFixed(2)}</b> · sin confirmar${dif==null?"":" · "+revPct(dif)+" frente a la referencia"}${Number(cmin)>1?" · umbral histórico "+Number(cmin).toFixed(2):""}`;
   return `<div style="font-size:11px;line-height:1.5;margin-top:5px;">${txt}${cuando}</div>`;
 }
 // ===================================================================================================================
@@ -1424,18 +1448,16 @@ function cmBaseTxt(u){      // de dónde sale el % de acierto de esa cuota míni
 function cmVeredicto(r, precio){      // un precio frente a los umbrales de la señal
   const u = cmUmbrales(r), c = Number(precio);
   if(!u || !(c > 1)) return null;
-  if(u.seg != null && c >= u.seg - 1e-9) return {k: "margen", c: "var(--win)", t: "✅ entra con margen", ico: "✅"};
-  if(c >= u.min - 1e-9) return {k: "entra", c: "var(--win)", t: "✅ entra", ico: "✅"};
-  if(c >= u.eq - 1e-9) return {k: "justo", c: "var(--amber)", t: "🟡 casi: ganaría menos de " + vipFmt(cmMargen(), 0, false) + "%", ico: "🟡"};
-  return {k: "no", c: "var(--loss)", t: "❌ no entra", ico: "❌"};
+  if(u.seg != null && c >= u.seg - 1e-9) return {k: "margen", c: "var(--win)", t: "Alcanza el umbral ajustado", ico: "≥"};
+  if(c >= u.min - 1e-9) return {k: "entra", c: "var(--win)", t: "Alcanza el umbral", ico: "≥"};
+  if(c >= u.eq - 1e-9) return {k: "justo", c: "var(--amber)", t: "Entre equilibrio y umbral", ico: "≈"};
+  return {k: "no", c: "var(--loss)", t: "Por debajo del equilibrio", ico: "↓"};
 }
 function cmGlobo(r){
   const u = cmUmbrales(r);
   if(!u) return "";
   const m = vipFmt(cmMargen(), 0, false);
-  return `«${r.nombre}» acierta ${vipFmt(u.acierto, 1, false)}% desde que funciona en el sistema${u.desde ? " (" + vipFechaCorta(u.desde) + ")" : ""}: ${vipN(u.ganados)} de ${vipN(u.n)}. Con ese acierto: a cuota ${u.eq.toFixed(2)} el ROI es 0; a ${u.min.toFixed(2)} (la mínima) gana ~${m}%`
-    + (u.seg ? `; a ${u.seg.toFixed(2)} (más segura) sigue ganando ~${m}% aunque acierte un error estándar menos.` : ".")
-    + ` Por debajo de ${u.eq.toFixed(2)} pierde en promedio.`;
+  return `${r.nombre} · ${vipN(u.ganados)} de ${vipN(u.n)} en el historial (${vipFmt(u.acierto,1,false)}%). Equilibrio aproximado ${u.eq.toFixed(2)}. Umbral con margen de ${m}% bajo el mismo supuesto ${u.min.toFixed(2)}.${u.seg?" Si la tasa cae un error estándar, el umbral pasa a "+u.seg.toFixed(2)+".":""} La tasa futura puede variar.`;
 }
 const CM_PRECIO_VIEJO_H = 12;      // precio de la casa buscado hace más de 12 h: se avisa que hay que confirmarlo antes de apostar
 function cmEdadH(p){      // horas entre la búsqueda del precio de la casa y la última actualización de la página (null si no hay fecha)
@@ -1463,14 +1485,14 @@ function cmLineaPick(p, mercado, grupo, precio){
     const vB = cb > 1 ? cmVeredicto(r, cb) : null, cuando = cb > 1 ? cmFechaBusq(p) : "", hv = cb > 1 ? cmEdadH(p) : null;
     txtCasa = vB
       ? ` · ${vipEsc(casa.nombre)} <b>${cb.toFixed(2)}</b> <b style="color:${vB.c};">${vB.t}</b>${cuando ? ` <span class="vip-dim">(${vipEsc(cuando)})</span>` : ""}${(hv != null && hv > CM_PRECIO_VIEJO_H) ? ` <span style="color:var(--amber);">⚠️ precio ${cmEdadTxt(hv)}: confírmalo en ${vipEsc(casa.nombre)} antes de apostar</span>` : ""}`
-      : ` · ${vipEsc(casa.nombre)}: <span class="vip-dim">sin precio todavía · entra si paga ${u.min.toFixed(2)} o más</span>`;
+      : ` · ${vipEsc(casa.nombre)}: <span class="vip-dim">sin precio confirmado · umbral histórico ${u.min.toFixed(2)}</span>`;
   }
-  return `<div class="cm-linea" title="${vipEsc(cmGlobo(r))}">💵 Cuota mínima <b>${u.min.toFixed(2)}</b> <span class="vip-dim">(${cmBaseTxt(u)})</span> · Ref. ${cf > 1 ? cf.toFixed(2) : "—"}${vF ? " " + vF.ico : ""}${txtCasa}</div>`;
+  return `<div class="cm-linea" title="${vipEsc(cmGlobo(r))}">Umbral histórico <b>${u.min.toFixed(2)}</b> <span class="vip-dim">(${cmBaseTxt(u)})</span> · Ref. ${cf > 1 ? cf.toFixed(2) : "—"}${vF ? " " + vF.ico : ""}${txtCasa}</div>`;
 }
 function cmChip(mercado, g){      // en la cabecera de cada grupo de la lista
   const r = cmFila(mercado, g), u = cmUmbrales(r);
   if(!r || !u) return "";
-  return `<span class="vip-chip gris" title="${vipEsc(cmGlobo(r))}">💵 mínima ${u.min.toFixed(2)}</span>`;
+  return `<span class="vip-chip gris" title="${vipEsc(cmGlobo(r))}">Umbral hist. ${u.min.toFixed(2)}</span>`;
 }
 function cmVivoLinea(r){      // lo enviado al Telegram desde que el grupo se envía: segunda cifra, la más honesta
   const v = r.vivo, G = cmGrupoDe(r), d0 = G && G.en_vivo && G.en_vivo.desde, desde = d0 ? ` desde el ${vipFechaCorta(d0)}` : "";
@@ -1490,7 +1512,7 @@ function cmTarjeta(r){      // una señal: acierto histórico → equilibrio →
     <div class="cm-nums">
       <div><div class="k">Acierto</div><div class="v">${vipFmt(u.acierto, 1, false)}%</div><div class="s">${vipN(u.ganados)} de ${vipN(u.n)}</div></div>
       <div class="min"><div class="k">Cuota mínima</div><div class="v">${u.min.toFixed(2)}</div><div class="s">equilibrio ${u.eq.toFixed(2)}</div></div>
-      <div><div class="k">Más segura</div><div class="v">${u.seg ? u.seg.toFixed(2) : "—"}</div><div class="s">con colchón</div></div>
+      <div><div class="k">Umbral ajustado</div><div class="v">${u.seg ? u.seg.toFixed(2) : "—"}</div><div class="s">acierto − 1 error estándar</div></div>
     </div>
     <div class="cm-viv">${cmVivoLinea(r)}</div>
   </div>`;
@@ -1523,8 +1545,8 @@ function cmHoyHtml(mercado, lista, precioDe, diaTxt){
       <td style="white-space:normal;font-size:12px;"><b style="color:${dec ? dec.c : "var(--chalk-dim)"};">${dec ? dec.t : "—"}</b></td></tr>`;
   }).join("");
   return `<p class="section-title obs-sub" style="margin-top:14px;">💵 Partidos de ${vipEsc(diaTxt)} · cuota mínima contra ${casa ? vipEsc(casa.nombre) : "Referencia"}</p>
-    <div class="vip-scroll vip-corta"><table class="cmp-table"><thead><tr><th>Partido</th><th class="num">Mínima</th><th class="num">Referencia</th>${casa ? `<th class="num">${vipEsc(casa.nombre)}</th>` : ""}<th>¿Entra?</th></tr></thead><tbody>${filas}</tbody></table></div>
-    <p class="vip-dim" style="font-size:11px;line-height:1.55;margin:4px 0 0;">✅ entra: ${casa ? vipEsc(casa.nombre) : "la casa"} paga la mínima o más · ✅ con margen: paga la «más segura» o más · 🟡 casi: está entre el equilibrio y la mínima · ❌ no entra: por debajo del equilibrio${casa ? ` · ❔ ${vipEsc(casa.nombre)} todavía sin precio: el comparador gasta pocas consultas al día y lo busca en la próxima corrida` : ""}${hayViejo ? ` · ⚠️ precio buscado hace más de ${CM_PRECIO_VIEJO_H} h: confírmalo en ${vipEsc(casa.nombre)} antes de apostar` : ""}.</p>`;
+    <div class="vip-scroll vip-corta"><table class="cmp-table"><thead><tr><th>Partido</th><th class="num">Mínima</th><th class="num">Referencia</th>${casa ? `<th class="num">${vipEsc(casa.nombre)}</th>` : ""}<th>Comparación histórica</th></tr></thead><tbody>${filas}</tbody></table></div>
+    <p class="vip-dim" style="font-size:11px;line-height:1.55;margin:4px 0 0;">Los umbrales suponen que se repite el acierto histórico. El ajustado usa un error estándar menos. Esta comparación no decide la simulación.${hayViejo ? ` Hay precios con más de ${CM_PRECIO_VIEJO_H} h de antigüedad.` : ""}</p>`;
 }
 function cmObsHtml(mercado){
   const C = cmData();
@@ -1553,16 +1575,16 @@ function cuotasMinimasHtml(mercado, opt){
     ? `<div class="cm-grid">${sent.map(cmTarjeta).join("")}</div>`
     : `<div class="vip-pick-vacio">Ninguna señal de ${vipEsc(nomMk)} se envía ahora mismo.</div>`;
   return `<div class="cm-bloque">
-    <p class="section-title">💰 Cuota mínima de cada señal para ROI positivo · ${vipEsc(nomMk)}</p>
+    <p class="section-title">💰 Umbrales históricos por señal · ${vipEsc(nomMk)}</p>
     ${opt.sinRegla ? "" : `    <div class="vip-verdict" style="margin:0 0 12px;border-left-color:var(--win);">
-      <p><b>La regla: entra solo si ${vipEsc(nomCasa)} paga la cuota mínima de la señal o más.</b> Con menos, esa señal pierde plata en promedio aunque siga acertando como siempre.</p>
-      <p class="vip-dim" style="font-size:12px;">La mínima sale del acierto de cada señal desde que funciona en el sistema (la fecha está en cada tarjeta): 1 ÷ acierto, más ${m}% para que haya ganancia. Aparte se muestra lo enviado al Telegram desde que el grupo se envía: tiene menos picks, pero es la prueba más limpia.</p>
+      <p><b>Umbral de referencia para ${vipEsc(nomCasa)}.</b> Superarlo no confirma una ventaja ni genera una alerta.</p>
+      <p class="vip-dim" style="font-size:12px;">El cálculo usa el acierto histórico de la señal. Los resultados de alertas enviadas se muestran por separado.</p>
     </div>`}
     ${tabla}
     ${opt.sinRegla ? "" : `    <details class="vip-det"><summary>¿Cómo se calcula cada cuota?</summary>
-      <p style="font-family:var(--sans);line-height:1.55;margin:6px 0 0;"><b>Equilibrio = 1 ÷ acierto.</b> Es la cuota a la que la señal queda en ROI 0: si acierta 75%, 1 ÷ 0.75 = 1.33. Por debajo se pierde.<br>
-      <b>Cuota mínima = equilibrio + ${m}%.</b> Es el equilibrio con un colchón de ${m}% para que haya ganancia y no solo «quedar tablas».<br>
-      <b>Más segura</b> = lo mismo, pero suponiendo que la señal acierta un error estándar menos de lo que lleva.${ejTxt}<br>
+      <p style="font-family:var(--sans);line-height:1.55;margin:6px 0 0;"><b>Equilibrio = 1 ÷ tasa de acierto.</b> Un 75% equivale a 1,333… antes del redondeo.<br>
+      <b>Umbral histórico = equilibrio × (1 + ${m}/100).</b> El margen es una hipótesis de cálculo.<br>
+      <b>Umbral ajustado</b> = lo mismo, pero suponiendo que la señal acierta un error estándar menos de lo que lleva.${ejTxt}<br>
       <b>De dónde sale el % de acierto:</b> de lo que lleva la señal desde que funciona en el sistema (cada partido se etiqueta al detectarlo). <b>Enviado</b> = lo que salió al Telegram desde que el grupo se envía: con menos de ${CM_MIN_VIVO} picks todavía no dice nada.<br>
       Todas las cuotas se redondean hacia arriba al centavo.${casa ? ` La que cuenta es la de ${vipEsc(casa.nombre)}, la casa donde apuestas.` : ""}</p>
     </details>`}
@@ -1714,7 +1736,7 @@ function estadisticasRankingHtml(data){
 function estadisticasCuotaMinimaHtml(data){
   const q = (mk) => cuotasMinimasHtml(mk, {sinRegla: mk !== "btts"}).replace(/<p class="section-title">[^<]*<\/p>/, `<p class="bar-label" style="margin:12px 0 8px;">${mk === "btts" ? "Ambos Marcan" : "Over 2.5"}</p>`);
   const h = q("btts") + q("o25").replace(/^/, "");
-  return h.trim() ? `<section><p class="section-title">💰 Cuota mínima de cada señal para ROI positivo</p>${h}</section>` : "";
+  return h.trim() ? `<section><p class="section-title">💰 Umbrales históricos por señal</p>${h}</section>` : "";
 }
 function estadisticasObservacionHtml(data){
   const partes = [renderNoBtts(data), renderValorObs(data, [], "o15", true), renderValorObs(data, [], "ht05", true)].filter(Boolean);
@@ -1735,7 +1757,7 @@ function vipCminVista(data, picks, mks, listaTg, mercadoTg, precioDe, diaTxt){
   const tabla = cmHoyHtml(mercadoTg, L, precioDe, diaTxt);
   const otros = cminPicksDia(picks, mks);
   return `<section><p class="section-title">💰 Cuota mínima · partidos de ${vipEsc(diaTxt)}</p>
-    <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:0 0 12px;">Entra solo si <b>${vipEsc(nom)}</b> paga la cuota mínima del partido o más. Van de mayor a menor probabilidad. Cómo se calcula cada cuota y las cifras de cada señal: <a href="#" onclick="switchTab('stats');return false;" style="color:var(--chalk);text-decoration:underline;">Estadísticas</a>.</p>
+    <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:0 0 12px;">El umbral histórico sirve para comparar precios de ${vipEsc(nom)}. No valida la apuesta ni sustituye la simulación. Las cuotas de combinada son estimadas. Cómo se calcula cada cuota y las cifras de cada señal: <a href="#" onclick="switchTab('stats');return false;" style="color:var(--chalk);text-decoration:underline;">Estadísticas</a>.</p>
     ${tabla || `<div class="vip-pick-vacio">Ningún partido de las señales que se envían ${vipEsc(diaTxt)} con cuota mínima calculada.</div>`}
     ${otros.length ? `<p class="section-title obs-sub" style="margin-top:16px;">Otras señales estables · partidos de ${vipEsc(diaTxt)}</p>${cminPorSenal(otros)}` : ""}
   </section>`;
@@ -2006,9 +2028,16 @@ function formulaConteoDe(p){
 function formulaFallas(p){
   const c = p && p.chk;
   if(!c || !Array.isArray(c.i)) return "";
-  const f = c.i.filter(x => x[3] === false).map(([k, v, thr]) => `${VIP_CHK_CORTO[k] || k} ${vipFmtChk(k, v)} (pide ${vipRangoChk(k, thr)})`);
+  const f = c.i.filter(x => x[1]!=null && x[3] === false).map(([k, v, thr]) => `${VIP_CHK_CORTO[k] || k} ${vipFmtChk(k, v)} (pide ${vipRangoChk(k, thr)})`);
   const s = c.i.filter(x => x[1] == null || x[3] == null).map(x => (VIP_CHK_CORTO[x[0]] || x[0]).toLowerCase());
   return f.concat(s.length ? ["sin dato: " + s.join(", ")] : []).join(" · ");
+}
+function criterioVipVisible(p){
+  const n=formulaConteoDe(p);
+  if(n==null)return "";
+  const faltan=p.chk.i.filter(x=>x[1]==null||x[3]==null).length;
+  if(!faltan)return n+"/9";
+  return (faltan===9?"Sin evaluar":n+" de "+(9-faltan)+" evaluables")+" · "+faltan+" sin dato";
 }
 function formulaConteoTxt(p){
   const n = formulaConteoDe(p);
@@ -2016,9 +2045,9 @@ function formulaConteoTxt(p){
   const CT = ((DATA && DATA.fuera_vip) || {}).conteo || {};
   const fila = (CT.filas || []).find(x => x.ok === n);
   const fallas = n < 9 ? formulaFallas(p) : "";
-  const rec = CT.solo_completos && p.chk.i.every(x=>x[1]!=null) && fila && fila.n >= 30 && n >= 7
+  const rec = CT.solo_completos && p.chk.i.every(x=>x[1]!=null&&x[3]!=null) && fila && fila.n >= 30 && n >= 7
     ? ` · histórico ${vipN(fila.n)} p.: <b>${vipFmt(fila.acierto, 0, false)}% ac. </b> · ROI <b style="color:${vipCol(fila.roi)};">${vipPct(fila.roi)}</b>` : "";
-  return `<div class="tarj-formula" title="Fórmula VIP+ calculada con la probabilidad original">🧮 VIP+ · cumple <b>${n} de 9</b>${fallas ? ` · le falla: ${vipEsc(fallas)}` : ""}${rec}</div>`;
+  return `<div class="tarj-formula" title="Fórmula VIP+ calculada con la probabilidad original">🧮 VIP+ · <b>${criterioVipVisible(p)}</b>${fallas ? ` · le falla: ${vipEsc(fallas)}` : ""}${rec}</div>`;
 }
 // Probabilidades para presentación. No modifica registros ni reglas.
 function vistaProb(p,k){
@@ -2040,7 +2069,9 @@ function ordenVisual(k){
 function pctVisual(v){return v==null?"—":(100*v).toFixed(1).replace(".",",")+"%";}
 function ladoProb(p,k){
   const x=vistaProb(p,k);
-  return '<span class="modelo-lado"><small>'+x.fuente+'</small><strong>'+pctVisual(x.pct)+'</strong></span>';
+  const v=p.probabilidades_v2?.principal;
+  const rotulo=x.fuente==="V2"&&["A","B","C","AC"].includes(v)?"V2 "+v:x.fuente;
+  return '<span class="modelo-lado"><small>'+rotulo+'</small><strong>'+pctVisual(x.pct)+'</strong></span>';
 }
 // Clasificación informativa. La decisión registrada y las alertas del motor se conservan.
 function revNum(v){return v===null||v===undefined||v===""||typeof v==="boolean"||!Number.isFinite(Number(v))?null:Number(v);}
@@ -2132,7 +2163,7 @@ function rbControl(data){
  return '<section class="lista-fija"><p class="section-title">Control del sistema</p>'+
  '<p class="vip-dim">Por fecha de partido, con una unidad por registro. Las alertas usan la cuota del mensaje. En combinada es estimada. Los conjuntos se solapan y no se suman.</p>'+
  (control.length?control.map((c,i)=>`<details class="rb-fold rb-guide" ${c.dias===7?"open":""}><summary>${c.dias===1?"Hoy":"Últimos "+c.dias+" días"} · ${vipEsc(c.desde)} a ${vipEsc(c.hasta)} · ${c.resueltos} resueltos BTTS</summary>
- <h3>Alertas registradas</h3>${tabla(c.alertas,"Mercado y grupo")}
+ <h3>Alertas registradas</h3><p>${c.solo_etiquetas?"BTTS sin etiqueta de emisión figura por separado.":"Exportación anterior. Algunas atribuciones pueden ser reconstruidas."}</p>${tabla(c.alertas,"Mercado y grupo")}
  <p>${c.evitar} alertas BTTS con estado final EVITAR · ${c.cruces} alertas combinadas también con alerta BTTS · ${c.sin_cuota} alertas sin precio excluidas.</p>
  <h3>Motor BTTS</h3>${tabla(c.motor,"Decisión y momento")}
  <p>JUGAR y EVITAR usan la última referencia guardada. Las filas «Captura» se calculan con la decisión y el precio guardados junto a V2 antes del inicio. Hay ${c.capturados} partidos resueltos con el nuevo registro.</p></details>`).join(""):"<div class='empty'>El desglose de decisiones requiere una exportación con el motor actualizado.</div>")+
@@ -2157,6 +2188,197 @@ function rbCampoManual(p,k){
   return '<div class="rev-linea"><label>Simular cuota de tu casa · '+({btts:"BTTS",combo:"BTTS + más de 2,5",o25:"Más de 2,5"})[k]+' <input type="text" maxlength="12" inputmode="decimal" autocomplete="off" style="width:78px;color:inherit;border:1px solid #588b88;border-radius:5px;background:transparent;padding:4px;font-size:16px" placeholder="1,54" data-prob="'+(v??"")+'" oninput="rbPrecioManual(this)"><output aria-live="polite"></output></label> <small>Simulación sin guardar · no afecta al VIP</small></div>';
 }
 
+// Política de evaluación local. No altera el estado ni las comunicaciones del motor.
+const jePrecios=new WeakMap();
+let jeFilas=[];
+function jeGrupo(p,m){
+ if(m==="btts"){
+   if(String(p.vip_grupo)==="1")return "Corona";
+   if(p.obs_senales?.includes?.("imperio_btts"))return "Imperio";
+ }else if(m==="combo"&&String(p.vip_combo_grupo)==="2")return "Foxtrot";
+ return "";
+}
+function jeQ(n){return n==null||!Number.isFinite(n)?"—":n.toFixed(2).replace(".",",");}
+function jeLeer(raw){
+ const t=String(raw??"").trim().replace(",",".");
+ if(!/^\d{1,4}(?:\.\d{1,2})?$/.test(t))return null;
+ const q=Number(t);return q>1&&q<=1000?q:null;
+}
+function jePositivo(p){return p>0&&p<=1&&Number.isFinite(p)?(Math.floor(100/p+1e-9)+1)/100:null;}
+function jeDictamen(p,m,data,precio=null,ahora=Date.now()){
+ const nombre=jeGrupo(p,m),esB=m==="btts",s=p.probabilidades_v2||{},dia=String(p.fecha_partido||"").slice(0,10);
+ const dec={nombre,m,estado:"EVITAR",razones:[],q:jeLeer(precio),cerrado:false,modelo:null,minima:null,limite:null};
+ const falla=t=>dec.razones.push(t);
+ if(p["resultado_"+m]!=null){dec.cerrado=true;dec.estado="CERRADO";falla("Mercado resuelto");return dec;}
+ if(!nombre){falla(esB?"Fuera de Corona e Imperio":"Fuera de Foxtrot");return dec;}
+ const bloqueo=rcBloqueo(data,ahora);
+ if(bloqueo){falla(bloqueo);dec.cerrado=true;}
+ const imp=nombre==="Imperio";
+ const snap=Date.parse(s.captura),inicio=Date.parse(s.inicio);
+ const conZona=t=>typeof t==="string"&&/(Z|[+-]\d\d:\d\d)$/.test(t);
+ const valida=dia&&s.dia===dia&&String(s.inicio||"").slice(0,10)===dia&&conZona(s.captura)&&conZona(s.inicio)&&
+   Number.isFinite(snap)&&Number.isFinite(inicio)&&snap<inicio&&snap<=ahora;
+ dec.inicio=inicio;
+ if(!valida)falla("Falta una captura previa válida para esta fecha");
+ else if(ahora>=inicio){dec.cerrado=true;falla("Ya llegó la hora de inicio");}
+ const prob=v=>typeof v==="number"&&v>0&&v<1?v:null;
+ dec.a=valida?prob(s.variantes?.A?.[m]):null;
+ dec.c=valida?prob(s.variantes?.C?.[m]):null;
+ if(valida&&(!dec.a||!dec.c))falla("Falta la variante A o C de V2");
+ if(dec.a&&dec.c){dec.modelo=Math.min(dec.a,dec.c);dec.minModelos=jePositivo(dec.modelo);}
+ if(imp)falla("Imperio sigue en observación");
+ const pol=esB?data?.vip_btts?.politica:data?.vip_goles?.politica;
+ const habil=esB?pol?.grupos_telegram:pol?.combo_grupos_telegram;
+ if(!imp&&(!Array.isArray(habil)||!habil.some(v=>Number(v)===(esB?1:2))||(!esB&&pol?.combo_auto?.["2"]?.apagada)))falla("Grupo inactivo o sin política de envío");
+ const ctrl=(data?.auditoria_movimiento?.control||[]).find(x=>x.dias===30&&x.hasta===data.hoy_referencia);
+ const h=imp?null:ctrl?.alertas?.[esB?"BTTS · grupo 1":"Combinada · grupo 2"];
+ if(!imp){
+  if(esB&&ctrl?.solo_etiquetas!==true)falla("Exporta el control con etiquetas de emisión verificadas");
+  if(!h||!Number.isInteger(h.n)||h.n<=0||!Number.isInteger(h.g)||h.g<0||h.g>h.n||!Number.isFinite(h.roi)){
+   falla("Falta el historial de alertas de 30 días");
+  }else{
+   dec.h=h;
+   if(h.roi<=0||h.g===0)falla("ROI de alertas de 30 días sin beneficio");
+   if(dec.modelo&&h.g>0){
+    dec.limite=Math.min(dec.modelo,h.g/h.n);
+    dec.minima=jePositivo(dec.limite);
+   }
+  }
+ }
+ if(p.copa_liga)falla("Copa analizada con datos de liga");
+ const b=revDatos(p,"btts"),ini=revQ(b.m.inicial)||revQ(p.cuota_btts_inicial),act=revQ(b.m.actual)||revQ(p.cuota_btts_actual);
+ dec.mov=ini&&act?100*(act/ini-1):revNum(b.m.mov);
+ if(!Number.isFinite(dec.mov))falla("Falta movimiento de la referencia BTTS");
+ if(p.frenado_alza===true||dec.mov>=2-1e-8)falla("Freno por subida BTTS de al menos 2%");
+ if(!dec.q)falla(esB?"Confirma la cuota de tu casa para BTTS Sí":"Confirma la cuota directa de la combinada");
+ if(dec.q&&dec.modelo){
+  dec.ea=100*(dec.q*dec.a-1);dec.ec=100*(dec.q*dec.c-1);
+  if(dec.q+1e-9<dec.minModelos)falla("El precio no supera el equilibrio de ambos modelos");
+  if(dec.h&&dec.q*dec.h.g<=dec.h.n+1e-9)falla("El precio no supera el equilibrio de la señal");
+ }
+ if(!dec.razones.length&&dec.minima!=null&&dec.q!=null&&dec.q+1e-9>=dec.minima)dec.estado="JUGAR";
+ return dec;
+}
+function jeActual(p,m,ahora=Date.now()){
+ const v=jePrecios.get(p)?.[m];
+ return jeDictamen(p,m,DATA,v?.q,ahora);
+}
+function jeId(p,m){return PICKS_DIA.indexOf(p)+"-"+m;}
+function jeVinculo(p,m){
+ if(!jeGrupo(p,m)||p["resultado_"+m]!=null)return "";
+ const id=jeId(p,m);
+ return '<button type="button" class="je-link" onclick="jeAbrir(\''+id+'\')">Ver decisión y confirmar cuota</button>';
+}
+function jeAbrir(id){
+ switchTab("decidir");
+ const row=document.getElementById("je-"+id);
+ if(row){row.scrollIntoView({block:"center"});row.querySelector("input")?.focus({preventScroll:true});}
+}
+function jeEtiqueta(p,m){
+ const d=jeActual(p,m);
+ return '<span class="je-status" data-je-estado="'+jeId(p,m)+'" data-je-ok="'+(d.estado==="JUGAR")+'">'+d.estado+'</span>';
+}
+function jeTexto(d){
+ const detalle=d.q&&d.modelo?"Cuota confirmada "+jeQ(d.q)+" · VE según A "+revPct(d.ea)+" · según C "+revPct(d.ec)+" · ":"";
+ return detalle+(d.razones.join(" · ")||"Los tres controles de precio se cumplen. Solo simulación.");
+}
+function jePintar(){
+ for(const f of jeFilas){
+  const d=jeActual(f.p,f.m);
+  const row=document.getElementById("je-"+f.id);
+  const salida=row?.querySelector("output");
+  if(salida&&salida.textContent!==jeTexto(d))salida.textContent=jeTexto(d);
+  for(const el of document.querySelectorAll('[data-je-estado="'+f.id+'"]')){
+   if(el.textContent!==d.estado){el.textContent=d.estado;el.dataset.jeOk=String(d.estado==="JUGAR");}
+  }
+  for(const el of document.querySelectorAll('[data-je-razon="'+f.id+'"]'))if(el.textContent!==jeTexto(d))el.textContent=jeTexto(d);
+  if(d.cerrado&&row)row.querySelectorAll("input,button").forEach(el=>el.disabled=true);
+ }
+}
+function jePrecio(el,confirmar){
+ const form=el.closest("form"),f=jeFilas.find(x=>x.id===form.dataset.jeId);
+ if(!f)return;
+ const input=form.querySelector("input"),q=jeLeer(input.value);
+ const book=jePrecios.get(f.p)||{};
+ const casa=String(form.querySelector("[data-casa]")?.value||"").trim().slice(0,60);
+ delete book[f.m];
+ input.setCustomValidity("");
+ if(confirmar&&q===null){
+  input.setCustomValidity("Escribe una cuota mayor que 1, con uno o dos decimales como máximo.");
+  input.reportValidity();
+ }
+ if(confirmar&&q!==null){
+  const ahora=Date.now(),d=jeDictamen(f.p,f.m,DATA,q,ahora);
+  if(!d.cerrado)book[f.m]={q,casa,hora:new Date(ahora).toISOString(),estado:d.estado,motivos:[...d.razones]};
+ }
+ jePrecios.set(f.p,book);jePintar();
+}
+function jeRegistro(ahora=Date.now()){
+ return {version:"REYBETIA-JE-2",exportado:new Date(ahora).toISOString(),datos:DATA?.actualizado||null,simulacion:true,
+  filas:jeFilas.map(f=>{
+   const {p,m}=f,d=jeActual(p,m,ahora),r=jePrecios.get(p)?.[m];
+   return {fecha:p.fecha_partido,inicio:p.probabilidades_v2?.inicio||null,local:p.local,visitante:p.visitante,liga:p.liga,mercado:m,
+    grupo:d.nombre,estado:d.estado,motivos:d.razones,captura:p.probabilidades_v2?.captura||null,
+    modelo_A:d.a??null,modelo_C:d.c??null,muestra_30d:d.h||null,cambio_btts_pct:d.mov??null,
+    cuota_minima:d.minima,cuota_confirmada:d.q,casa:r?.casa||null,hora_confirmacion:r?.hora||null,
+    estado_al_confirmar:r?.estado||null,motivos_al_confirmar:r?.motivos||null};
+  })};
+}
+function jeDescargar(){
+ const doc=jeRegistro(),url=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:"application/json"}));
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="REYBETIA_revision_"+String(doc.filas[0]?.fecha||"dia").replace(/[^0-9-]/g,"")+"_"+Date.now()+".json";
+ document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1200);
+}
+
+function jePreparar(picks){
+ const ids=new Set();jeFilas=[];
+ for(const p of picks)for(const m of ["btts","combo"]){
+  if(!jeGrupo(p,m)||p["resultado_"+m]!=null)continue;
+  const k=JSON.stringify([p.fecha_partido,p.liga,p.local,p.visitante,m]);
+  if(ids.has(k))continue;
+  ids.add(k);jeFilas.push({p,m,id:jeId(p,m)});
+ }
+}
+function jePanel(data,picks){
+ jePreparar(picks);
+ const tarjetas=jeFilas.map(({p,m,id})=>{
+  const d=jeActual(p,m),b=m==="btts",hist=d.h,imp=d.nombre==="Imperio";
+  const texto=b?"Ambos marcan · Sí":"Ambos marcan + más de 2,5";
+  const val=(k,x)=>'<div><small>'+k+'</small><strong>'+x+'</strong></div>';
+  const live=imp?data.obs_senales?.senales?.find(s=>s.clave==="imperio_btts")?.prueba:null;
+  const muestra=hist?hist.g+"/"+hist.n+" en 30 días · ROI "+(b?"":"estimado ")+revPct(hist.roi):live?.n?live.ganados+"/"+live.n+" desde el alta · ROI "+revPct(live.roi):"Historial insuficiente";
+  const precio=b?jeQ(revDatos(p,m).q):"Sin cuota directa";
+  return '<article id="je-'+id+'" class="je-card"><div class="je-row"><strong>'+vipEsc(p.local)+' vs '+vipEsc(p.visitante)+'</strong>'+jeEtiqueta(p,m)+'</div>'+
+   '<div class="je-desc">'+d.nombre+' · '+texto+' · '+vipEsc(p.liga||"")+' · '+(Number.isFinite(d.inicio)?rcHora(d.inicio)+' Bogotá':rcFecha(p.fecha_partido))+(p['alerta_'+m]?' · Alerta ya emitida':'')+'</div>'+
+   '<div class="je-grid">'+val("V2 A · estadísticas",pctVisual(d.a))+val("V2 C · mercado",pctVisual(d.c))+val("Referencia",precio)+val(imp?"Solo modelos":"Mínimo de precio",jeQ(imp?d.minModelos:d.minima))+'</div>'+
+   '<div class="je-desc">'+muestra+' · Cambio BTTS '+revPct(d.mov)+'</div>'+
+   '<form data-je-id="'+id+'" onsubmit="event.preventDefault();jePrecio(this,true)"><label>Cuota real de '+(b?"BTTS Sí":"la combinada")+' <input type="text" inputmode="decimal" autocomplete="off" maxlength="8" placeholder="0,00" value="'+(d.q?jeQ(d.q):"")+'" oninput="jePrecio(this,false)" '+(d.cerrado?'disabled':'')+'></label><label>Casa <input data-casa type="text" autocomplete="off" maxlength="60" placeholder="Opcional" value="'+vipEsc(jePrecios.get(p)?.[m]?.casa||"")+'" oninput="jePrecio(this,false)" '+(d.cerrado?'disabled':'')+'></label><button type="submit" '+(d.cerrado?'disabled':'')+'>Confirmar precio</button></form>'+
+   '<output aria-live="polite">'+vipEsc(jeTexto(d))+'</output></article>';
+ }).join("");
+ return '<section class="lista-fija"><p class="section-title">JUGAR / EVITAR · simulación previa</p>'+
+  '<p class="je-desc">Esta prueba aún no tiene ROI validado. Solo Corona y Foxtrot pueden marcar JUGAR. Imperio continúa en observación. Los partidos fuera de estos grupos quedan en EVITAR. La evaluación no cambia las alertas del VIP.</p>'+
+  (tarjetas||'<div class="empty">No hay detecciones pendientes de estos tres grupos en la fecha seleccionada.</div>')+
+  (tarjetas?'<button class="je-link" type="button" onclick="jeDescargar()">Descargar revisión del día · JSON</button><p class="je-desc">Guarda una copia local para comparar después con los resultados. Descarga antes del inicio. Incluye la última confirmación de cada mercado, hora y casa si la anotaste.</p>':'')+
+  '<details class="rb-fold rb-guide"><summary>Cómo se decide</summary><p>Con la cuota decimal confirmada de tu casa, tanto A × cuota como C × cuota y (ganados / resueltos) × cuota deben superar 1. El mínimo de precio es el primer céntimo que supera los tres equilibrios. La tasa de acierto del grupo es una comprobación histórica, no una predicción del partido.</p>'+
+  '<p>Se requiere grupo habilitado, ROI de alertas positivo en 30 días, captura válida anterior al inicio y movimiento de la referencia BTTS inferior a +2%. EVITAR también puede significar que faltan datos. En combinada solo sirve la cuota conjunta de la casa. El ROI histórico de Foxtrot usa precios estimados.</p>'+
+  '<p>El precio solo se conserva en esta página al cambiar de pestaña. Se borra al editarlo o recargar. La evaluación es local y caduca al inicio previsto, si falla la consulta o a los 150 minutos del corte. Una nueva exportación exige reconfirmar el precio. Confirma de nuevo si cambian las condiciones.</p>'+
+  '<p>Prueba estricta sin rentabilidad demostrada. En las fotos de diciembre, exigir que A y C superaran el equilibrio rechazó todas las coincidencias de estos tres grupos a la referencia. C se basa en cuotas. Una cuota de otra casa podría ser diferente.</p></details></section>';
+}
+if(typeof window!=="undefined"&&typeof window.setInterval==="function"){
+ // Solo repintar durante el primer segundo posterior al inicio o al volver a la pestaña.
+ let jeUltimo=0,rcPrevio="";
+ window.setInterval(()=>{
+  const ahora=Date.now();
+  const bloq=rcBloqueo(DATA,ahora);
+  if(bloq!==rcPrevio){rcPrevio=bloq;rcEstado();jePintar();}
+  if(jeFilas.some(f=>{const t=Date.parse(f.p.probabilidades_v2?.inicio);return t>jeUltimo&&t<=ahora;}))jePintar();
+  jeUltimo=ahora;
+ },1000);
+ if(typeof document.addEventListener==="function")document.addEventListener("visibilitychange",jePintar);
+}
+
 function revDecision(p,k){
   const {q,m}=revDatos(p,k), x=vistaProb(p,k), hist=revHist(p,k);
   const raw={btts:p.nivel_final,combo:p.senal_btts_o25,o15:p.sug_o15,o25:p.sug_o25,ht05:p.sug_ht05}[k];
@@ -2164,6 +2386,10 @@ function revDecision(p,k){
   const act=raw==="JUGAR"||raw==="VIP", motivo=p["motivo_"+k], valid=motivo&&esValidadaReal(motivo);
   const ev=x.v2!=null&&q!=null?100*(x.v2*q-1):null;
   const out=(txt,razon)=>({txt,razon,raw,ev});
+  if((k==="btts"||k==="combo")&&p["resultado_"+k]==null){
+    const d=jeActual(p,k);
+    return {...out(d.estado,jeTexto(d)),je:d};
+  }
   if(alerta) return out("Alerta VIP","Se conserva la alerta registrada. El motor general puede cambiar y el VIP tiene reglas propias.");
   if(k==="btts"||k==="combo"){
     const obs=Array.isArray(p.obs_senales)&&p.obs_senales.some(t=>VIP_PRIORITARIAS[k].some(h=>h.clave===t));
@@ -2234,17 +2460,17 @@ function revFicha(p,k,extra=""){
   const injury=joined([bajas("local"),bajas("visit")]);
   const movimiento=revMovimiento(p,k);
   const count=k==="btts"?formulaConteoDe(p):null;
-  const falta=count==null?0:p.chk.i.filter(x=>x[1]==null||x[3]==null).length;
   const slim=nombre&&hist?.[0]?hist[0]+" partidos · "+revPct(hist[1])+' acierto · <b style="color:'+vipCol(hist[2])+'">ROI '+(k==="combo"?"est. ":"")+revPct(hist[2])+'</b>':"";
-  const stats=count==null?"":"VIP+ "+count+"/9"+(falta?" ("+falta+" sin dato)":"");
+  const stats=count==null?"":"VIP+ "+criterioVipVisible(p);
   const move=m.mov!=null&&Math.abs(m.mov)>=2?'<span style="color:var(--amber)">Cuota '+(m.mov>0?"↑ ":"↓ ")+revPct(Math.abs(m.mov))+'</span>':"";
   const perfil=k==="btts"&&rbPerfil(p)?'<span title="GF ≥1,60, BTTS ≥65% y sin marcar ≤20% en ambos. Solo observación." style="color:var(--amber)">Perfil ofensivo · en estudio</span>':"";
   const motor=(k==="btts"||k==="combo")&&dec.raw&&dec.raw!=="—"?"Motor "+vipEsc(dec.raw):"";
   const registrado=(k==="btts"&&p.alerta_btts)||(k==="combo"&&p.alerta_combo);
   const vip=registrado?"Alerta VIP · G"+vipEsc(String(k==="btts"?p.vip_grupo??"—":p.alerta_combo)):"";
-  const head=[sig,slim,stats,perfil,motor,vip,move].filter(Boolean).map(t=>'<span>'+t+'</span>').join("");
+  const rotulo=dec.je&&dec.je.nombre?jeEtiqueta(p,k)+" · prueba":"";
+  const head=[sig,slim,stats,perfil,dec.je&&motor?motor.replace("Motor ","Motor previo "):motor,vip,move,rotulo].filter(Boolean).map(t=>'<span>'+t+'</span>').join("");
   const need=q&&x.v2!=null?"A cuota "+q.toFixed(2)+" se necesita "+revPct(100/q)+" de acierto. V2 estima "+pctVisual(x.v2)+".":"";
-  const body=row(joined([motor?"":estado,need,dec.razon?vipEsc(dec.razon):""]))+rbFichaAudit(p,k)+rbCampoManual(p,k)+
+  const body=row(joined([dec.je||motor?"":estado,need,dec.je?.nombre?'<span data-je-razon="'+jeId(p,k)+'">'+vipEsc(dec.razon)+'</span>':dec.razon?vipEsc(dec.razon):""]))+(dec.je?.nombre?jeVinculo(p,k):"")+rbFichaAudit(p,k)+(dec.je?.nombre?"":rbCampoManual(p,k))+
     row(nombre&&hist?.[3]?"Historial de la señal desde "+vipEsc(hist[3])+(k==="combo"?" · cuota estimada":""):"")+
     row(joined([mod,dec.ev!=null?"VE V2 a última referencia "+revPct(dec.ev):"",pr?'<span title="Probabilidades implícitas de cuotas; * bruta sin cuota opuesta. No son predicciones directas de la API."><b>Mercado (cuotas):</b> '+pr+'</span>':"",k==="combo"?"Cuota combinada estimada":""]))+
     row(joined([pred?"<b>API 1X2:</b> "+pred:"",atk,h2h]))+
@@ -2307,7 +2533,7 @@ function renderMercado(picks, probKey, senalKey, tierKey, cuotaKey, resultadoDes
             ${notasTarjeta(p, mercadoKey, p[senalKey] === "JUGAR")}
           </div>
           <div class="conf-tier">
-            <div class="conf-tier-val">${vipEsc(revDecision(p,mercadoKey).txt)}</div>
+            <div class="conf-tier-val">${mercadoKey==="btts"&&p.resultado_btts==null?jeEtiqueta(p,mercadoKey):vipEsc(revDecision(p,mercadoKey).txt)}</div>
             <div class="conf-cuota">cuota ${p[cuotaKey] ? p[cuotaKey].toFixed(2) : "—"}${edgeTxt(P(p), p[cuotaKey])}${mercadoKey === "btts" ? mejorCasaBadge(p, "btts") : (mercadoKey === "o25" ? mejorCasaBadge(p, "o25") : "")}</div>
           </div>
           ${resultadoHtml}
@@ -2360,7 +2586,7 @@ function renderMercado(picks, probKey, senalKey, tierKey, cuotaKey, resultadoDes
           // 31 oct 2026 (pedido del usuario): sin cuota publicada el partido queda SIN SEÑAL (no "Evitar"):
           // el sistema no puede saber si hay valor. Un JUGAR nunca sale sin cuota (candado_sin_cuota).
           const revision=revDecision(p,mercadoKey);
-          badgeTxt=revision.txt;
+          badgeTxt=revision.je?jeEtiqueta(p,mercadoKey):revision.txt;
           badgeClass=badgeTxt==="Evitar"?"no":"";
         }
         const tierTxt = (!sinCuota && (mercadoKey!=="btts" || p[senalKey]==="JUGAR") && p[tierKey] && p[tierKey] !== "Evitar") ? `<span style="color:var(--amber);">${p[tierKey]}</span> · ` : "";
@@ -2583,7 +2809,7 @@ function renderCombo(picks){
     let badgeClass, badgeTxt;
     if(resultado === true){ badgeClass = "ganada"; badgeTxt = "✓ Ganada"; }
     else if(resultado === false){ badgeClass = "perdida"; badgeTxt = "✕ Perdida"; }
-    else { badgeTxt=revDecision(p,"combo").txt; badgeClass=badgeTxt==="Evitar"?"no":""; }
+    else { badgeTxt=jeEtiqueta(p,"combo"); badgeClass=badgeTxt==="Evitar"?"no":""; }
     // 30 oct 2026: tambien las etiquetas en prueba (Índice Combinada) que aplican al partido
     const extraCombo = resumenSenales(p.motivos_combo_todos, p.motivo_combo, ETIQUETAS_COMBO, "idx_combo_", "Combinada", ccCuotaMercado(p, "Combinada"), p);
     const motivoPpal = ETIQUETAS_COMBO[p.motivo_combo] ? `<span style="color:var(--amber);">${ETIQUETAS_COMBO[p.motivo_combo]}</span>` : (p.motivo_combo && p.motivo_combo !== "ninguno_evitar_combo" ? `<span style="color:var(--amber);">${p.motivo_combo}</span>` : "");
@@ -3371,10 +3597,65 @@ function renderComodin(data, fecha){
   </section>`;
 }
 
+let rcVista="inicio",rcPanels={},rcError=false,rcTexto=null,rcBusy=false,rcCambio="",rcUltimo="";
+const rcFecha=d=>/^\d{4}-\d\d-\d\d$/.test(d)?d.split("-").reverse().join("/"):"—";
+const rcHora=t=>new Date(t).toLocaleString("es-CO",{dateStyle:"medium",timeStyle:"short",timeZone:"America/Bogota"});
+const rcPct=x=>Number.isFinite(x)?(x>0?"+":"")+x.toFixed(2).replace(".",",")+" %":"—";
+function rcBloqueo(d,now=Date.now()){
+ if(rcError)return "Falló la actualización. Revisión en pausa. Se invalidaron los precios confirmados.";
+ const stamp=Date.parse(d?.actualizado);
+ if(!Number.isFinite(stamp)||!/(?:Z|[+-]\d\d:\d\d)$/.test(d?.actualizado)||stamp>now)return "Comprueba la hora del corte y el reloj del dispositivo.";
+ if(now-stamp>=150*60000)return "Datos de hace 150 minutos o más. Revisión en pausa.";
+ return "";
+}
+function rcEstado(){
+ const el=document.getElementById("rcEstado");
+ if(!el)return;
+ const msg=rcBloqueo(DATA)||rcCambio;
+ el.textContent=msg+(msg&&rcUltimo?" Última consulta "+rcUltimo+" · Bogotá.":"");
+ el.hidden=!msg;
+}
+function rcPortada(d,picks,fecha){
+ const e=d.enviado_total||{},m=e.mercados||{},b=d.vip_btts?.vip;
+ const filas=[["Todos",e.todo],["Ambos marcan",m.btts],["Combinada*",m.combo],["Más de 2,5 goles",m.o25]].map(([nom,r])=>{
+   if(!r?.n||!Number.isFinite(r.uds_1u))return '<tr><th>'+nom+'</th><td colspan="5">Sin registros completos</td></tr>';
+   return '<tr><th>'+nom+'</th><td>'+r.ganados+' / '+r.n+'</td><td>'+(r.ganados*100/r.n).toFixed(1).replace(".",",")+' %</td><td>'+r.uds_1u.toFixed(2).replace(".",",")+'</td><td style="color:'+vipCol(r.uds_1u)+'">'+rcPct(r.uds_1u*100/r.n)+'</td><td>'+vipN(r.pendientes)+'</td></tr>';
+ }).join("");
+ const futuros=picks.filter(p=>p.resultado_btts==null&&Date.parse(p.probabilidades_v2?.inicio)>Date.parse(d.actualizado));
+ const list=futuros.filter(p=>jeGrupo(p,"btts")||jeGrupo(p,"combo"));
+ const acabados=picks.filter(p=>p.resultado_btts!=null).length;
+ const bloque='<p class="rcMini">Revisión privada · '+rcFecha(fecha)+' · al corte</p><h2>'+futuros.length+' por empezar de '+picks.length+' partidos</h2>'+
+ '<p>'+acabados+' con resultado · '+(picks.length-acabados-futuros.length)+' en curso, sin resolver o sin hora válida.</p>'+
+ '<p>'+list.length+' por revisar entre Corona, Foxtrot e Imperio. La simulación requiere cuota confirmada. Imperio sigue en observación.</p>';
+ return '<section class="rcCard lista-fija">'+bloque+
+ '<button class="je-link" onclick="switchTab(\'decidir\')">Revisar la simulación</button> <button class="je-link" onclick="switchTab(\'vip\')">Ver alertas VIP</button></section>'+
+ '<section class="rcCard lista-fija"><p class="rcMini">Todo el historial · '+rcFecha(e.desde)+' a '+rcFecha(e.hasta)+'</p><h2>Alertas registradas</h2>'+
+ '<p>Una unidad por alerta. La fecha de arriba solo cambia los partidos de la jornada.</p><div class="rcTabla" tabindex="0" role="region" aria-label="Rendimiento por mercado"><table><thead><tr><th>Mercado</th><th>Ganadas / resueltas</th><th>Acierto</th><th>Neto (u)</th><th>ROI</th><th>Pendientes</th></tr></thead><tbody>'+filas+'</tbody></table></div>'+
+ '<p>* La cuota conjunta es estimada. Hay partidos con varias alertas. El saldo es una simulación. No acredita apuestas ejecutadas.</p>'+
+ (b?.n?'<details><summary>Simulación retrospectiva de las reglas BTTS actuales</summary><p>'+b.ganados+' de '+b.n+' · ROI '+rcPct(b.roi)+' · '+rcFecha(b.desde)+' a '+rcFecha(b.hasta)+'. El período y la selección difieren de las alertas emitidas. Los cálculos que usan el histórico completo por grupo pueden incorporar etiquetas reconstruidas.</p></details>':'')+
+ '</section><p class="je-desc">18+ · Existe riesgo de pérdida. Una alerta enviada documenta una decisión anterior. JUGAR / EVITAR sigue en evaluación.</p>';
+}
+function rcNav(){
+ const principales=["inicio","btts","vip","decidir","control","america"];
+ const mas=TABS.filter(t=>!principales.includes(t.id));
+ document.getElementById("tabs").innerHTML=TABS.filter(t=>principales.includes(t.id)).map(t=>
+   '<button class="tab-btn '+(t.id===rcVista?'active':'')+'" aria-pressed="'+(t.id===rcVista)+'" data-tab="'+t.id+'" onclick="switchTab(\''+t.id+'\')">'+t.label+'</button>').join("")+
+ '<select aria-label="Más secciones" id="rcMas" onchange="if(this.value)switchTab(this.value)"><option value="">Más secciones</option>'+mas.map(t=>'<option value="'+t.id+'" '+(t.id===rcVista?'selected':'')+'>'+t.label+'</option>').join("")+'</select>';
+}
 function switchTab(id){
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
-  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + id));
-  if(id === "stats" && DATA) renderChart(DATA.serie_diaria);
+ if(!TABS.some(t=>t.id===id)||typeof rcPanels[id]!=="function")return;
+ const app=document.getElementById("app");
+ rcVista=id;
+ document.querySelectorAll(".tab-btn").forEach(b=>{b.classList.toggle("active",b.dataset.tab===id);b.setAttribute("aria-pressed",String(b.dataset.tab===id));});
+ const mas=document.getElementById("rcMas");
+ if(mas)mas.value=Array.from(mas.options).some(o=>o.value===id)?id:"";
+ const advertencia=id==="vip"||id==="vipcombo"||id==="vipgol"||id==="stats"?'<p class="je-desc">Los históricos por grupo pueden incluir atribuciones reconstruidas. Para las alertas recientes con etiqueta de envío consulta <button class="je-link" onclick="switchTab(\'control\')">Control del sistema</button>.</p>':"";
+ const tab=rcPanels[id]();
+ app.innerHTML='<div class="tab-panel active" id="panel-'+id+'">'+advertencia+tab+'</div>';
+ try{aplicarPlegables()}catch(err){console.error(err)}
+ if(id==="stats"&&DATA&&typeof Chart!=="undefined")renderChart(DATA.serie_diaria);
+ if(id==="vip")vipInitCurva();
+ jePintar();
 }
 
 // ============================================================================
@@ -5309,7 +5590,7 @@ function renderVipGoles(data, picks, modo){
   const ordG = (L) => L.sort((a, b) => Number(a) - Number(b));
   const filaGrupo25 = (g, conObs) => filaRec(GO[g].nombre + (apO[g] && apO[g].apagado ? " · ⛔ apagado" : ""), GO[g].nota, GO[g], GO[g].nivel, "", conVistas ? vipEstadoO25(g) : null, conObs ? obsCelda(g) : undefined);
   const refs25 = filaRec("Referencia: todo el VIP de Ambos Marcan → Over 2.5", `sin elegir grupos, cuota ${Number(pol.o25_cuota_min).toFixed(2)}–${Number(pol.o25_cuota_max).toFixed(2)}: lo más justo para saber qué esperar`, O.ref_vip_btts, "", "vip-tenue")
-    + filaRec("No entra: Rescate «fallo bajo» → Over 2.5", "asegura que los dos marquen, no que haya muchos goles", O.fallo_bajo, "", "vip-tenue")
+    + filaRec("No entra: Rescate «fallo bajo» → Over 2.5", "se diseñó para estudiar si ambos equipos marcan", O.fallo_bajo, "", "vip-tenue")
     + filaRec("Mercado entero de Over 2.5", "todos los partidos", O.mercado, "", "vip-tenue");
   const todos25 = (conObs) => filaRec(conVistas ? "Todos los grupos juntos (los que se envían y los de observación)" : "Todo el VIP Over 2.5", "1 unidad en todos", O.todo, "", "vip-dest", null, conObs ? "—" : undefined)
     + filaRec(conVistas ? "Todos los grupos juntos, con niveles" : "Todo el VIP Over 2.5 con niveles", "🟢 1 unidad · 🟡 ½ unidad", O.con_niveles, "", "vip-dest", null, conObs ? "—" : undefined);
@@ -5471,7 +5752,7 @@ function impPanel(data,picks){
     item("Captura",qf(cap))+item("Referencia",qf(q))+item("V2",pctVisual(v))+item("Equilibrio V2",qf(eq))+item("VE",ve==null?"—":(ve>0?"+":"")+revPct(ve))+
     '</div><details class="rb-fold"><summary>Comparar con mi casa</summary>'+rbCampoManual(p,"btts")+
     '<p>El equilibrio usa V2 sin redondear. La regla de Imperio usa la cuota de referencia al detectarse. Cambiar el precio en el simulador no altera la señal.</p>'+
-    rbFichaAudit(p,"btts")+'</details></article>';
+    jeVinculo(p,"btts")+rbFichaAudit(p,"btts")+'</details></article>';
  }).join("");
  const notaHist='<details class="rb-fold"><summary>Regla y prueba histórica de Imperio</summary>'+
   '<p>Cada equipo anota al menos 1,60 y recibe como máximo 1,50 goles por partido. Las cuatro medias suman 6 o más. Cuota BTTS al detectar entre 1,60 y 1,80 inclusive. No requiere xG ni tiros.</p>'+
@@ -5915,7 +6196,7 @@ function renderVip(data, picks){
     <section><p class="section-title">Comparación por grupo</p>${grupos}</section>
     <section><p class="section-title">Mes a mes (estabilidad)</p>${porMes}</section>
     <section><p class="section-title">Cuánto se queda la casa según la cuota</p>${bandas}</section>
-    ${mgHtml ? `<section><p class="section-title">¿Elegimos bien? Margen de la casa y ROI sin margen</p>${mgHtml}</section>` : ""}
+    ${mgHtml ? `<section><p class="section-title">Metodología · ROI hipotético sin margen</p>${mgHtml}</section>` : ""}
     <section><p class="section-title">¿Conseguimos mejor precio que el cierre? (CLV)</p>${clvHtml}</section>
     <section><p class="section-title">Lo que paga TU casa</p>${casaHtml}</section>
     <section><p class="section-title">Lo enviado contra lo contado</p>${integHtml}</section>
@@ -5961,7 +6242,7 @@ function elegirMejoresPorMercado(picks){
     // Combinada BTTS+O2.5
     if(p.alerta_combo!=null && p.resultado_combo==null) actualizar("BTTS + Over 2.5",600+(vistaProb(p,"combo").pct||0),p,"Alerta VIP · precio estimado");
     // 1er tiempo Over 0.5
-    if(p.senal_ht05 === "JUGAR" && esValidadaReal(p.motivo_ht05)) actualizar("1er tiempo O0.5", 500 + (p.prob_over05_ht||0), p, "Validada");
+    if(p.sug_ht05 === "JUGAR" && esValidadaReal(p.motivo_ht05)) actualizar("1er tiempo O0.5", 500 + (p.prob_over05_ht||0), p, "Validada");
   });
   return Object.values(mejorPorMercado).sort((a,b) => b.score - a.score);
 }
@@ -6023,16 +6304,6 @@ function renderHeroPick(picks){
 // relevante". Responde arriba de todo: ¿cómo va lo enviado?, ¿la ventaja sigue viva?, ¿cuánto puede caer?
 // Lee data.vip_btts.integridad (récord de las alertas), .margen (ROI sin margen), .clv y .banca.
 // ============================================================================
-function tbSemaforo(m, clv){
-  // 🟢 solo si el rango del 95% queda entero por encima de 0 (confirmado); con muestra chica, a lo sumo 🟡
-  const s = m && m.n ? m.roi_sin_margen : null;
-  if(s == null) return {txt: "Sin datos todavía", col: "var(--chalk-dim)", bg: "var(--pitch-900)"};
-  const piso = (m.se != null) ? s - 1.96 * m.se : null;
-  if(s < 0) return {txt: "🔴 Sin ventaja", col: "#fff", bg: "var(--loss)"};
-  if(piso != null && piso > 0 && (clv == null || clv >= 0)) return {txt: "🟢 Ventaja confirmada", col: "#0b1f14", bg: "var(--win)"};
-  if(s >= 3 && (clv == null || clv >= 0)) return {txt: "🟡 Va bien, falta confirmar", col: "#1b1405", bg: "var(--amber)"};
-  return {txt: "🟠 Dudoso", col: "#1b1405", bg: "#e0893a"};
-}
 function renderTableroVip(data){
   const V = (data && data.vip_btts) || {}, I = V.integridad || {}, MG = V.margen || {}, CV = (V.clv || {}).vip || {}, B = (V.banca || {}).enviado || {};
   const T = I.alertas_resueltas || {};
@@ -6041,7 +6312,6 @@ function renderTableroVip(data){
       <div class="tb-v" style="color:${vipCol(r && r.uds)};">${r && r.n ? (vipFmt(r.uds, 1) + " u") : "—"}</div>
       <div class="tb-s">${r && r.n ? `${vipN(r.n)} picks · ganó ${vipN(r.ganados)} (${vipFmt(r.acierto, 0, false)}%) · ROI <b style="color:${vipCol(r.roi)};">${vipPct(r.roi)}</b>` : "sin picks jugados"}${extra || ""}</div></div>`;
   const st = I.stake || {};
-  const sem = tbSemaforo(MG.enviadas, CV.medio_pct);
   const e = MG.enviadas || {};
   const semanas = (I.semanas || []).slice(-6).map(w => `<span>sem. ${vipFechaCorta(w.semana)}: <b style="color:${vipCol(w.uds)};">${vipFmt(w.uds, 1)} u</b> (${vipN(w.n)})</span>`).join("");
   // 27 nov 2026 (auditoria de ROI pedida por el usuario): el resultado REAL de TODO lo enviado (Ambos Marcan + Over 2.5 +
@@ -6058,9 +6328,9 @@ function renderTableroVip(data){
       return `<tr><td style="white-space:normal;">${vipEsc(x.nombre)}${nota}</td><td class="num">${vipN(x.n || 0)}</td><td class="num">${x.n ? vipFmt(x.acierto, 1, false) + "%" : "—"}</td><td class="num" style="color:${vipCol(x.roi_1u)};">${x.n ? vipPct(x.roi_1u) : "—"}</td><td class="num" style="color:${vipCol(x.uds)};">${x.n ? vipFmt(x.uds, 2) + " u" : "—"}</td><td class="num">${vipN(x.pendientes || 0)}</td></tr>`; };
     const tablaG = (k, nom) => (G[k] || []).length ? `<tr><td colspan="6" style="padding-top:10px;"><b>${nom}</b></td></tr>${G[k].map(x => filaG(x, k)).join("")}` : "";
     return `<div class="tb-grid">
-      <div class="tb-tile" style="grid-column:1 / -1;"><div class="tb-k">Todo lo enviado · Ambos Marcan + Over 2.5 + Combinada · desde el ${vipFechaCorta(E.desde)}</div>
+      <div class="tb-tile" style="grid-column:1 / -1;"><div class="tb-k">Alertas · Ambos Marcan + Over 2.5 + Combinada con cuota estimada · desde el ${vipFechaCorta(E.desde)}</div>
         <div class="tb-v" style="color:${vipCol(ET.uds)};">${vipFmt(ET.uds, 1)} u</div>
-        <div class="tb-s">${vipN(ET.n)} picks jugados · ganó ${vipN(ET.ganados)} (${vipFmt(ET.acierto, 0, false)}%) · ROI <b style="color:${vipCol(ET.roi)};">${vipPct(ET.roi)}</b> con el stake de cada mensaje (apostado ${vipFmt(ET.apostado, 1, false)} u) · a 1 unidad cada uno: <b style="color:${vipCol(ET.uds_1u)};">${vipFmt(ET.uds_1u, 1)} u</b> (ROI ${vipPct(ET.roi_1u)})${ET.pendientes ? ` · ${vipN(ET.pendientes)} sin jugar todavía` : ""}</div></div>
+        <div class="tb-s">${vipN(ET.n)} picks jugados · ganó ${vipN(ET.ganados)} (${vipFmt(ET.acierto, 0, false)}%) · ROI <b style="color:${vipCol(ET.roi)};">${vipPct(ET.roi)}</b> con las unidades indicadas en cada alerta (${vipFmt(ET.apostado, 1, false)} u) · a 1 unidad cada uno: <b style="color:${vipCol(ET.uds_1u)};">${vipFmt(ET.uds_1u, 1)} u</b> (ROI ${vipPct(ET.roi_1u)})${ET.pendientes ? ` · ${vipN(ET.pendientes)} sin jugar todavía` : ""}</div></div>
     </div>
     <div class="vip-scroll" style="margin:0 0 10px;"><table class="cmp-table"><thead><tr><th>Mercado</th><th class="num">Jugados</th><th class="num">Acierto</th><th class="num" style="white-space:normal;">Con el stake del mensaje</th><th class="num" style="white-space:normal;">A 1 unidad</th><th class="num">Pendientes</th></tr></thead><tbody>
       ${filaMk(EM.btts, "Ambos Marcan")}${filaMk(EM.o25, "Over 2.5" + (vipNombresO25Tg() ? ` <span class="vip-dim">(hoy solo se envía ${vipEsc(vipNombresO25Tg())})</span>` : ' <span class="vip-dim">(ya no se envía)</span>'))}${filaMk(EM.combo, "Combinada <span class=\"vip-dim\">(cuota estimada; ya no se envía)</span>")}
@@ -6078,13 +6348,14 @@ function renderTableroVip(data){
       ${tile(`Ambos Marcan · desde el ${vipFechaCorta(I.desde)}`, T, st.n_medio != null ? `<br>con el stake indicado (🟢 1 u · 🟡 ½ u): <b style="color:${vipCol(st.uds)};">${vipFmt(st.uds, 1)} u</b> · ROI ${vipPct(st.roi)}` : "")}
       ${(I.ult30 && I.ult30.n && I.ult30.n !== T.n) ? tile("Ambos Marcan · últimos 30 días", I.ult30) : ""}
       ${tile("Ambos Marcan · últimos 7 días", I.ult7, I.pendientes ? `<br>${vipN(I.pendientes)} enviados sin jugar todavía` : "")}
-      <div class="tb-tile"><div class="tb-k">¿Elegimos bien? (sin el margen de la casa)</div>
-        <div style="margin:6px 0 4px;"><span class="tb-sem" style="background:${sem.bg};color:${sem.col};">${sem.txt}</span></div>
-        <div class="tb-s">Lo enviado sin margen: <b style="color:${vipCol(e.roi_sin_margen)};">${vipPct(e.roi_sin_margen)}</b>${e.se ? ` (±${vipFmt(1.96 * e.se, 0, false)})` : ""} · margen de la casa ${e.n ? vipFmt(e.margen_pct, 1, false) + "%" : "—"}<br>Precio contra el cierre (CLV): <b style="color:${vipCol(CV.medio_pct)};">${CV.n ? vipFmt(CV.medio_pct, 2) + "%" : "—"}</b></div></div>
+      <div class="tb-tile"><div class="tb-k">Ambos Marcan · ROI a 1 u por alerta</div>
+        <div class="tb-v" style="color:${vipCol(T.roi)};">${vipPct(T.roi)}</div>
+        <div class="tb-s">${vipN(T.n)} resueltas${Array.isArray(T.ic95)&&T.ic95.length===2?` · intervalo 95% de ${vipPct(T.ic95[0])} a ${vipPct(T.ic95[1])}`:""}<br>Resultados históricos. Puedes perder lo apostado.</div></div>
     </div>
     <!-- 29 nov 2026: «qué se envía» ya lo dice la Selección VIP; aquí solo la guía, plegada -->
     <details class="vip-det"><summary>Cómo leer el tablero · peor caída · semanas</summary><div class="vip-verdict" style="margin:8px 0 0;">
-      <p><b>Cómo leerlo:</b> arriba va TODO lo que salió al Telegram (Ambos Marcan, Over 2.5 y Combinada), a la cuota del mensaje, con el stake que decía cada mensaje (🟢 1 u · 🟡 ½ u; la combinada siempre ½ u y con cuota estimada) y también a 1 unidad cada uno. Las tarjetas de abajo son solo Ambos Marcan, a 1 unidad cada una. El semáforo dice si la selección le gana al mercado <b>sin contar el margen de la casa</b>: 🟢 confirmada (todo el rango ± queda por encima de 0 y el precio no empeora antes del partido), 🟡 va bien pero falta muestra (+3% o más), 🟠 dudoso (entre 0% y +3%, o el precio empeora), 🔴 sin ventaja (negativo).</p>
+      <p>El total reconstruye las alertas de los tres mercados con las unidades indicadas y, por separado, a una unidad fija. Incluye cuotas estimadas de combinada. No acredita apuestas ejecutadas. Las tarjetas inferiores corresponden a Ambos Marcan.</p>
+      <p>${e.n?`Simulación sin margen · ROI hipotético ${vipPct(e.roi_sin_margen)} en ${vipN(e.n)} casos. Se elimina el margen de la casa para estudiar el modelo. Ese precio no se ha ofrecido necesariamente.`:""}${CV.n?` Diferencia media frente al cierre (CLV) · ${vipFmt(CV.medio_pct,2)}% en ${vipN(CV.n)} casos.`:""}</p>
       <p>Peor caída de lo enviado: <b>${B.caida_max_u != null ? vipFmt(B.caida_max_u, 1, false) + " u" : "—"}</b> · peor racha: ${B.peor_racha != null ? vipN(B.peor_racha) + " perdidas seguidas" : "—"} · peor día: ${B.peor_dia_u != null ? vipFmt(B.peor_dia_u, 1) + " u" : "—"}.</p>
       ${semanas ? `<div class="tb-semanas">${semanas}</div>` : ""}
     </div></details>
@@ -6201,7 +6472,7 @@ function renderObservacionVip(data, mercado){
     const pr = x.prueba || {}, n = pr.n || 0;
     const ref = x.mercado === "btts" ? (GB[String(x.grupo)] || {}) : (x.mercado === "combo" ? (GCo[String(x.grupo)] || {}) : (GO[String(x.grupo)] || {}));
     const est = x.estado === "lista" ? `<span class="tb-sem" style="background:var(--win);color:#0b1f14;">✅ Lista para proponer al Telegram · pídela y se agrega</span>`
-      : x.estado === "no_llega" ? `<span class="tb-sem" style="background:var(--loss);color:#fff;">⛔ Llegó a ${vipN(meta)} sin ${vipPct(rmin)}: sigue fuera</span>`
+      : x.estado === "no_llega" ? `<span class="tb-sem" style="background:var(--loss);color:var(--pitch-950);">⛔ Llegó a ${vipN(meta)} sin ${vipPct(rmin)}: sigue fuera</span>`
       : `<span class="tb-sem" style="background:var(--amber);color:#1b1405;">⏳ En observación · ${vipN(n)} de ${vipN(meta)} jugados</span>`;
     const jug = x.jugados || [];
     const ev = ref.en_vivo || {};
@@ -6275,7 +6546,7 @@ function renderCandidatasVip(data){
   const tarjetas = L.map(c => {
     const nn = (c.nuevos && c.nuevos.n) || 0;
     const est = c.estado === "lista" ? `<span class="tb-sem" style="background:var(--win);color:#0b1f14;">✅ Lista para el VIP · pídela y se agrega</span>`
-      : c.estado === "descartada" ? `<span class="tb-sem" style="background:var(--loss);color:#fff;">⛔ Descartada · llegó a ${vipN(meta)} en negativo</span>`
+      : c.estado === "descartada" ? `<span class="tb-sem" style="background:var(--loss);color:var(--pitch-950);">⛔ Descartada · llegó a ${vipN(meta)} en negativo</span>`
       : `<span class="tb-sem" style="background:var(--amber);color:#1b1405;">⏳ En prueba · ${vipN(nn)} de ${vipN(meta)} picks nuevos</span>`;
     return `<div class="cand-card">
       <h4>${vipEsc(c.nombre)}</h4>
@@ -6372,7 +6643,7 @@ function renderObsSenales(data, mks){
   const tarjetas = L.map(s => {
     const nn = (s.nuevos && s.nuevos.n) || 0;
     const est = s.estado === "lista" ? `<span class="tb-sem" style="background:var(--win);color:#0b1f14;">✅ Lista para el VIP · pídela y se agrega</span>`
-      : s.estado === "no_llega" ? `<span class="tb-sem" style="background:var(--loss);color:#fff;">⛔ Llegó a ${vipN(meta)} sin ${vipPct(rmin)}: no entra</span>`
+      : s.estado === "no_llega" ? `<span class="tb-sem" style="background:var(--loss);color:var(--pitch-950);">⛔ Llegó a ${vipN(meta)} sin ${vipPct(rmin)}: no entra</span>`
       : `<span class="tb-sem" style="background:var(--amber);color:#1b1405;">⏳ En observación · ${vipN(nn)} de ${vipN(meta)} picks</span>`;
     const nProx = (s.proximos || []).length, nJug = (s.jugados || []).length;
     return `<div class="cand-card">
@@ -6451,7 +6722,7 @@ function obsItems(data, mks){
 function obsItemCard(it){
   const linea = (r) => r && r.n ? `${vipN(r.n)} picks · ganó ${vipN(r.ganados)} (${vipFmt(r.acierto, 0, false)}%) · ROI <b style="color:${vipCol(r.roi)};">${vipPct(r.roi)}</b> · <span style="color:${vipCol(r.uds)};">${vipFmt(r.uds, 1)} u</span>` : '<span class="vip-dim">todavía sin picks jugados</span>';
   const est = it.estado === "lista" ? `<span class="tb-sem" style="background:var(--win);color:#0b1f14;">✅ Lista para el VIP · pídela y se agrega</span>`
-    : it.estado === "no_llega" ? `<span class="tb-sem" style="background:var(--loss);color:#fff;">⛔ Llegó a ${vipN(it.meta)} sin ${vipPct(it.rmin)}: no entra</span>`
+    : it.estado === "no_llega" ? `<span class="tb-sem" style="background:var(--loss);color:var(--pitch-950);">⛔ Llegó a ${vipN(it.meta)} sin ${vipPct(it.rmin)}: no entra</span>`
     : `<span class="tb-sem" style="background:var(--amber);color:#1b1405;">⏳ ${vipN(it.n)} de ${vipN(it.meta)} picks</span>`;
   const mk = {btts: "Ambos Marcan", o25: "⚽ Over 2.5", combo: "🎁 Combinada"}[it.mercado] || it.mercado;
   return `<div class="cand-card">
@@ -6699,7 +6970,7 @@ function renderNoBtts(data){
   const tarj = L.map(c => {
     const n = (c.prueba && c.prueba.n) || 0;
     const est = c.estado === "lista" ? `<span class="tb-sem" style="background:var(--win);color:#0b1f14;">✅ Pasó la prueba · pídela y se evalúa para el VIP</span>`
-      : c.estado === "descartada" ? `<span class="tb-sem" style="background:var(--loss);color:#fff;">⛔ Descartada · llegó a ${vipN(meta)} en negativo</span>`
+      : c.estado === "descartada" ? `<span class="tb-sem" style="background:var(--loss);color:var(--pitch-950);">⛔ Descartada · llegó a ${vipN(meta)} en negativo</span>`
       : `<span class="tb-sem" style="background:var(--amber);color:#1b1405;">⏳ En prueba · ${vipN(n)} de ${vipN(meta)} picks</span>`;
     return `<div class="cand-card"><h4>${vipEsc(c.nombre)}</h4><div>${est}</div>
       <div class="cand-bar"><span style="width:${Math.min(100, Math.round(n / meta * 100))}%;"></span></div>
@@ -6793,7 +7064,7 @@ function renderValorObs(data, picks, clave, soloRecord){
   const meta = VO.meta || 100, rmin = VO.roi_min != null ? VO.roi_min : 3, pr = R.prueba || {};
   const n = pr.n || 0;
   const est = R.estado === "lista" ? `<span class="tb-sem" style="background:var(--win);color:#0b1f14;">✅ Pasó la prueba · pídela y se evalúa para enviarse</span>`
-    : R.estado === "descartada" ? `<span class="tb-sem" style="background:var(--loss);color:#fff;">⛔ Descartada · llegó a ${vipN(meta)} en negativo</span>`
+    : R.estado === "descartada" ? `<span class="tb-sem" style="background:var(--loss);color:var(--pitch-950);">⛔ Descartada · llegó a ${vipN(meta)} en negativo</span>`
     : `<span class="tb-sem" style="background:var(--amber);color:#1b1405;">⏳ En prueba · ${vipN(n)} de ${vipN(meta)} picks</span>`;
   const dia = (picks || []).map(p => {
     const pb = Number(p[F.prob]), c = Number(p[F.cuota]);
@@ -6877,12 +7148,13 @@ function plgGuardar(){ try { localStorage.setItem("plg_estado_v2", JSON.stringif
 function plgToggle(el){
   const sec = el.closest("section"); if(!sec) return;
   const cerrada = sec.classList.toggle("plg-cerrada");
+  el.setAttribute("aria-expanded", String(!cerrada));
   plgCargar()[sec.dataset.plg] = cerrada ? 0 : 1; plgGuardar();
   if(!cerrada){ try { window.dispatchEvent(new Event("resize")); } catch(e) {} }
 }
 function plgTodas(tab, abrir){
   const panel = document.getElementById("panel-" + tab); if(!panel) return;
-  panel.querySelectorAll("section.plg").forEach(sec => { sec.classList.toggle("plg-cerrada", !abrir); plgCargar()[sec.dataset.plg] = abrir ? 1 : 0; });
+  panel.querySelectorAll("section.plg").forEach(sec => { sec.classList.toggle("plg-cerrada", !abrir); sec.querySelector(":scope > .section-title")?.setAttribute("aria-expanded",String(abrir)); plgCargar()[sec.dataset.plg] = abrir ? 1 : 0; });
   plgGuardar();
   if(abrir){ try { window.dispatchEvent(new Event("resize")); } catch(e) {} }
 }
@@ -6899,6 +7171,12 @@ function aplicarPlegables(){
       const abiertaDef = PLG_ABIERTAS_DEF[tab].some(rx => rx.test(tit.innerText || tit.textContent));
       const abierta = (clave in est) ? est[clave] === 1 : abiertaDef;
       sec.classList.toggle("plg-cerrada", !abierta);
+      tit.setAttribute("aria-expanded",String(abierta));
+      tit.onkeydown = ev => {
+        if(ev.target!==tit || !["Enter"," "].includes(ev.key))return;
+        ev.preventDefault();
+        if(!ev.repeat)plgToggle(tit);
+      };
     });
     if(secs.length && !panel.querySelector(".plg-bar")){
       const bar = document.createElement("div"); bar.className = "plg-bar";
@@ -6950,8 +7228,8 @@ function render(data){
   const fechaManana = data.manana_referencia || "";
   const fechaPasado = data.pasado_manana_referencia || "";
   const DIAS_DEF = [
-    {id: "hoy", label: "Hoy", fecha: fechaHoy},
-    {id: "manana", label: "Mañana", fecha: fechaManana},
+    {id: "hoy", label: "Corte", fecha: fechaHoy},
+    {id: "manana", label: "Día +1", fecha: fechaManana},
     {id: "pasado", label: "", fecha: fechaPasado},
   ];
   const contarDia = (fecha) => picksTodas.filter(p => (p.fecha_partido || p.fecha) === fecha).length;
@@ -6959,7 +7237,7 @@ function render(data){
   if(diasTabsEl){
     diasTabsEl.innerHTML = DIAS_DEF.map(d => {
       const n = contarDia(d.fecha);
-      const fechaCorta = d.fecha ? d.fecha.slice(5).replace("-", "/") : "";
+      const fechaCorta = d.fecha ? rcFecha(d.fecha).slice(0,5) : "";
       return `<button class="dia-btn ${d.id===DIA_SELECCIONADO?'active':''}" onclick="cambiarDia('${d.id}')">
         ${d.label ? d.label + " " : ""}<span style="opacity:.6;font-weight:400;">${fechaCorta}</span><span class="dia-count">(${n})</span>
       </button>`;
@@ -6972,82 +7250,80 @@ function render(data){
   PICKS_DIA = picks;      // 29 nov 2026: para el contador de la vista «💰 Cuota mínima»
 
   document.getElementById("updatedTxt").innerHTML =
-    `<span class="dot"></span>Actualizado ${new Date(data.actualizado).toLocaleString("es-CO", {dateStyle:"medium", timeStyle:"short"})} · ${totalHist} partidos evaluados en total${avisoDatosViejos(data.actualizado)}`;
+    `<span class="dot"></span>Actualizado ${rcHora(data.actualizado)} Bogotá · ${totalHist} partidos evaluados en total${avisoDatosViejos(data.actualizado)}`;
 
-  renderHeroPick(picks);
-
-  // Mantener la pestaña que el usuario ya tenia abierta (importante ahora
-  // que la pagina se refresca sola cada 5 min - sin esto, cada refresco
-  // te sacaba de vuelta a la primera pestaña).
-  const tabActivaAntes = document.querySelector(".tab-btn.active")?.dataset.tab || TABS[0].id;
-
-  document.getElementById("tabs").innerHTML = TABS.map((t) =>
-    `<button class="tab-btn ${t.id===tabActivaAntes?'active':''}" data-tab="${t.id}" onclick="switchTab('${t.id}')">${t.label}</button>`
-  ).join("");
-
-  const historialBtts = `<section><p class="section-title">📅 Historial de picks — Ambos Marcan</p>${renderHistorialMercado(data.picks_recientes, "nivel_final", "senal_btts_optimizada", "resultado_btts", "cuota_btts", false)}</section>`;
-  const historialO15 = `<section><p class="section-title">📅 Historial de picks — Over 1.5</p>${renderHistorialMercado(data.picks_recientes, "sug_o15", "senal_o15_tier", "resultado_o15", "cuota_o15", false)}</section>`;
-  const historialO25 = `<section><p class="section-title">📅 Historial de picks — Over 2.5</p>${renderHistorialMercado(data.picks_recientes, "sug_o25", "senal_o25", "resultado_o25", "cuota_o25", false)}</section>`;
-  const historialCombo = `<section><p class="section-title">📅 Historial de picks — BTTS+O2.5</p>${renderHistorialMercado(data.picks_recientes, null, null, null, null, true)}</section>`;
-  const historialHt05 = `<section><p class="section-title">📅 Historial de picks — 1er Tiempo O0.5</p>${renderHistorialMercado(data.picks_recientes, "sug_ht05", "senal_ht05_tier", "resultado_ht05", "cuota_ht_over05", false)}</section>`;
+  rcNav();
+  jePreparar(picks);
+  rcEstado();
+  const historialBtts = () => `<section><p class="section-title">📅 Historial de picks — Ambos Marcan</p>${renderHistorialMercado(data.picks_recientes, "nivel_final", "senal_btts_optimizada", "resultado_btts", "cuota_btts", false)}</section>`;
+  const historialO15 = () => `<section><p class="section-title">📅 Historial de picks — Over 1.5</p>${renderHistorialMercado(data.picks_recientes, "sug_o15", "senal_o15_tier", "resultado_o15", "cuota_o15", false)}</section>`;
+  const historialO25 = () => `<section><p class="section-title">📅 Historial de picks — Over 2.5</p>${renderHistorialMercado(data.picks_recientes, "sug_o25", "senal_o25", "resultado_o25", "cuota_o25", false)}</section>`;
+  const historialCombo = () => `<section><p class="section-title">📅 Historial de picks — BTTS+O2.5</p>${renderHistorialMercado(data.picks_recientes, null, null, null, null, true)}</section>`;
+  const historialHt05 = () => `<section><p class="section-title">📅 Historial de picks — 1er Tiempo O0.5</p>${renderHistorialMercado(data.picks_recientes, "sug_ht05", "senal_ht05_tier", "resultado_ht05", "cuota_ht_over05", false)}</section>`;
 
   const notaHt05 = `<div class="empty" style="margin-bottom:16px;">⚠️ Mercado nuevo (agosto 2026) — todavía no hay suficiente historial para confirmar en qué franja de cuota da ganancia real. Revisa esto con cuidado hasta que se acumule más muestra.</div>`;
 
-  const panels = {
-    control: rbControl(data),
-    vip: rbGuiaVIP(picks)+renderVip(data, picks),      // 26 nov 2026: tablero arriba (28 nov: dentro de la vista «VIP»; la barra de vistas va primero)
-    vipgol: renderVipGoles(data, picks, "o25"),
-    vipcombo: renderVipGoles(data, picks, "combo"),      // 5 dic 2026
-    america: renderAmerica(data),      // 6 dic 2026
-    comodin: renderComodin(data, diaElegido.fecha),
-    rango: renderEnRango(data),
-    btts_no: renderNoBttsTab(data, picks),      // 26 nov 2026
-    btts: renderMercado(picks, "prob_btts_calibrada", "nivel_final", "senal_btts_optimizada", "cuota_btts", "¿Ambos equipos marcan?", "resultado_btts", "btts", "motivo_btts") + revTabla(data,"btts") + historialBtts,
-    o15: renderValorObs(data, picks, "o15") + renderMercado(picks, "prob_o15_calibrada", "sug_o15", "senal_o15_tier", "cuota_o15", "¿Más de 1.5 goles?", "resultado_o15", "o15", "motivo_o15") + revTabla(data,"o15") + historialO15,
-    o25: renderMercado(picks, "prob_o25_calibrada", "sug_o25", "senal_o25", "cuota_o25", "¿Más de 2.5 goles?", "resultado_o25", "o25", "motivo_o25") + revTabla(data,"o25") + historialO25,
-    combo: `<section><p class="section-title">BTTS + Over 2.5</p>${renderCombo(picks)}</section>` + historialCombo,
-    ht05: notaHt05 + renderValorObs(data, picks, "ht05") + renderMercado(picks, "prob_over05_ht_calibrada", "sug_ht05", "senal_ht05_tier", "cuota_ht_over05", "¿Gol antes del descanso?", "resultado_ht05", "ht05", "motivo_ht05") + revTabla(data,"ht05") + historialHt05,
-    ht15: renderHt15Nota(picks),
-    score: renderMarcadorExacto(picks, data.comparativo.historico.marcador_exacto),
+  rcPanels = {
+    inicio: () => rcPortada(data,picks,diaElegido.fecha),
+    decidir: () => jePanel(data,picks),
+    control: () => rbControl(data),
+    vip: () => '<div class="je-desc">Las alertas conservan la decisión de envío. <button type="button" class="je-link" onclick="switchTab(\'decidir\');window.scrollTo(0,0)">Consultar JUGAR / EVITAR</button></div>'+rbGuiaVIP(picks)+renderVip(data, picks),      // 26 nov 2026: tablero arriba (28 nov: dentro de la vista «VIP»; la barra de vistas va primero)
+    vipgol: () => renderVipGoles(data, picks, "o25"),
+    vipcombo: () => '<div class="je-desc">El precio de la combinada es estimado. <button type="button" class="je-link" onclick="switchTab(\'decidir\');window.scrollTo(0,0)">Consultar JUGAR / EVITAR</button></div>'+renderVipGoles(data, picks, "combo"),      // 5 dic 2026
+    america: () => renderAmerica(data),      // 6 dic 2026
+    comodin: () => renderComodin(data, diaElegido.fecha),
+    rango: () => renderEnRango(data),
+    btts_no: () => renderNoBttsTab(data, picks),      // 26 nov 2026
+    btts: () => renderMercado(picks, "prob_btts_calibrada", "nivel_final", "senal_btts_optimizada", "cuota_btts", "¿Ambos equipos marcan?", "resultado_btts", "btts", "motivo_btts") + revTabla(data,"btts") + historialBtts(),
+    o15: () => renderValorObs(data, picks, "o15") + renderMercado(picks, "prob_o15_calibrada", "sug_o15", "senal_o15_tier", "cuota_o15", "¿Más de 1.5 goles?", "resultado_o15", "o15", "motivo_o15") + revTabla(data,"o15") + historialO15(),
+    o25: () => renderMercado(picks, "prob_o25_calibrada", "sug_o25", "senal_o25", "cuota_o25", "¿Más de 2.5 goles?", "resultado_o25", "o25", "motivo_o25") + revTabla(data,"o25") + historialO25(),
+    combo: () => `<section><p class="section-title">BTTS + Over 2.5</p>${renderCombo(picks)}</section>` + historialCombo(),
+    ht05: () => notaHt05 + renderValorObs(data, picks, "ht05") + renderMercado(picks, "prob_over05_ht_calibrada", "sug_ht05", "senal_ht05_tier", "cuota_ht_over05", "¿Gol antes del descanso?", "resultado_ht05", "ht05", "motivo_ht05") + revTabla(data,"ht05") + historialHt05(),
+    ht15: () => renderHt15Nota(picks),
+    score: () => renderMarcadorExacto(picks, data.comparativo.historico.marcador_exacto),
     // 29 nov 2026 (pedido: "que la información no sea repetitiva entre pestañas"): «💎 Señales del VIP · todas» pasó al
     // bloque de análisis de la pestaña VIP; aquí va primero el mapa de señales de Ambos Marcan (la tabla única del tema)
-    stats: statsMapaSenalesHtml(data) + renderMapaMercados(data) + renderEstadisticas(data),
+    stats: () => statsMapaSenalesHtml(data) + renderMapaMercados(data) + renderEstadisticas(data),
   };
 
-  document.getElementById("app").innerHTML = TABS.map((t) =>
-    `<div class="tab-panel ${t.id===tabActivaAntes?'active':''}" id="panel-${t.id}">${panels[t.id]}</div>`
-  ).join("");
-
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabActivaAntes));
-  try { aplicarPlegables(); } catch(e) { console.error("aplicarPlegables", e); }      // 26 nov 2026
-
-  if(tabActivaAntes === "stats"){
-    renderChart(data.serie_diaria);
-  }
-  try { vipInitCurva(); } catch(e) { console.error("vipInitCurva", e); }
+  switchTab(rcVista);
 
   if(totalHist === 0 && picks.length === 0){
     document.getElementById("app").innerHTML = '<div class="empty">Todavía no hay partidos evaluados. Vuelve pronto.</div>';
   }
 }
 
-function cargarDatos(){
-  const url = "./dashboard_data.json?t=" + Date.now();
-  fetch(url, {cache:"no-store"})
-    .then(r => { if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-    .then(render)
-    .catch(err => {
-      // Si ya habia datos cargados antes, no reemplaces la pagina con el
-      // error solo porque un refresco automatico fallo una vez - se
-      // reintenta solo en el proximo ciclo.
-      if(!DATA){
-        document.getElementById("app").innerHTML = `
-          <div class="error">
-            No se pudo cargar dashboard_data.json.<br/>(${err.message})<br/><br/>
-            Si acabas de configurar esto, ejecuta el workflow «Señales BTTS - API-Football» para generar el archivo.
-          </div>`;
-      }
-    });
+async function cargarDatos(){
+ if(rcBusy)return;
+ rcBusy=true;
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),30000);
+ try{
+   const r=await fetch("./dashboard_data.json?t="+Date.now(),{cache:"no-store",signal:ac.signal});
+   if(!r.ok)throw new Error("Respuesta "+r.status);
+   const txt=await r.text();
+   rcUltimo=rcHora(Date.now());
+   if(txt!==rcTexto){
+     const d=JSON.parse(txt);
+     if(!d?.comparativo?.historico||!Array.isArray(d.picks_hoy)||!Number.isFinite(Date.parse(d.actualizado)))throw new Error("Exportación incompleta");
+     if(DATA&&Date.parse(d.actualizado)<Date.parse(DATA.actualizado))throw new Error("Corte anterior");
+     const tenia=!!(DATA?.picks_hoy||[]).some(p=>Object.values(jePrecios.get(p)||{}).some(Boolean));
+     rcCambio=tenia?"Se actualizaron los datos. Vuelve a confirmar los precios.":"";
+     rcError=false;
+     render(d);
+     rcTexto=txt;
+   }else if(rcError){rcError=false;render(DATA);}
+ }catch(err){
+   console.error(err);
+   rcError=true;
+   rcUltimo=rcHora(Date.now());
+   if(!DATA)document.getElementById("app").innerHTML='<div class="error">No hay una exportación privada válida. Verifica el archivo de datos y su hora. Se volverá a intentar en cinco minutos.</div>';
+   if(DATA)for(const p of DATA.picks_hoy||[])jePrecios.delete(p);
+   if(DATA){rcCambio="Se restableció la consulta. Confirma los precios de nuevo.";rcTexto=null;}
+ }finally{
+   clearTimeout(to);rcBusy=false;
+   rcEstado();jePintar();
+   if(rcError)document.querySelectorAll(".je-card input").forEach(i=>{i.value=""});
+ }
 }
 
 cargarDatos();
