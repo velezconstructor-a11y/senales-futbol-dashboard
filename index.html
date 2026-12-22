@@ -6443,16 +6443,58 @@ function prioridadVIPDatos(data, picks, mk){
   const filas=[...mapa.values()].sort((a,b)=>rank(a)-rank(b)||(vistaProb(b.p,mk).v2??-1)-(vistaProb(a.p,mk).v2??-1)||String(a.p.local||"").localeCompare(String(b.p.local||""),"es"));
   return {grupos,filas};
 }
+// Cifras de la misma cohorte: historial total menos todas las coincidencias desde el alta.
+// Las unidades llegan redondeadas a centésimas; el ROI anterior calculado así es aproximado.
+function prioAntesAlta(s){
+  if(!s)return null;
+  if(s.antes_alta && Number.isInteger(s.antes_alta.n) && s.antes_alta.n>=0)return s.antes_alta;
+  const h=s.historial, a=s.prueba;
+  if(!h||!a||!Number.isInteger(h.n)||!Number.isInteger(a.n)||a.n<0||h.n<a.n)return null;
+  const n=h.n-a.n;
+  if(!n)return {n:0};
+  const ganados=(h.ganados??(h.n===0?0:null)), ga=(a.ganados??(a.n===0?0:null));
+  const uh=(h.uds??(h.n===0?0:null)), ua=(a.uds??(a.n===0?0:null));
+  if(!Number.isInteger(ganados)||!Number.isInteger(ga)||ga<0||ga>a.n||ganados>h.n||ganados-ga<0||ganados-ga>n)return null;
+  const okU=Number.isFinite(uh)&&Number.isFinite(ua);
+  const u=okU?uh-ua:null;
+  return {n,ganados:ganados-ga,acierto:100*(ganados-ga)/n,uds:u,roi:u==null?null:100*u/n,aprox:true};
+}
+function prioCifra(r){
+  if(!r||!Number.isInteger(r.n)||r.n<0)return "sin datos";
+  if(!r.n)return "0 partidos liquidados";
+  const ac=Number.isFinite(r.acierto)?vipFmt(r.acierto,1,false)+"% acierto":"acierto —";
+  const ro=Number.isFinite(r.roi)?(r.aprox?"≈ ":"")+vipPct(r.roi):"—";
+  return `${vipN(r.n)} p.${Number.isInteger(r.ganados)?" · "+vipN(r.ganados)+" ganados":""} · ${ac} · ROI <b style="color:${vipCol(r.roi)};">${ro}</b>${Number.isFinite(r.cuota_media)?" · cuota media "+vipFmt(r.cuota_media,2,false):""}`;
+}
+function prioFichaRendimiento(g,data,mk,detalles=false){
+  const s=g.s;
+  if(!s)return '<div class="vip-dim" style="font-size:12px;">Rendimiento no disponible en el JSON.</div>';
+  const over=g.clave==="obs_o25_gctotal";
+  const f9=g.clave==="obs_9de9_casa";
+  const fecha=vipEsc(vipFechaCorta(s.desde||data?.obs_senales?.desde));
+  const previo=prioAntesAlta(s);
+  const desde=s.prueba||s.nuevos;
+  const soloNuevos=!s.prueba&&!!s.nuevos;
+  const adicional=s.nuevos&&s.prueba&&s.nuevos.n!==s.prueba.n;
+  const estimado=mk==="combo"?" (estimado)":"";
+  const linea=(label,r)=>`<div class="tarj-hist"><b>${label}:</b> ${prioCifra(r)}${estimado}</div>`;
+  return `${over?'<div class="vip-dim" style="font-size:12px;color:var(--amber);">Resultados de la regla original (puede incluir datos incompletos). La variante de datos completos todavía no tiene registro separado.</div>':""}
+    ${f9?'<div class="vip-dim" style="font-size:12px;">Rendimiento del 9/9 con filtro de precio, no de todos los 9/9.</div>':""}
+    ${linea("Desde alta "+fecha+(soloNuevos?" · adicionales":""),desde)}
+    ${previo?linea("Antes del alta · retrospectivo",previo):linea("Histórico total · retrospectivo",s.historial)}
+    ${adicional?linea("Adicionales desde alta",s.nuevos):""}
+    ${detalles&&previo?linea("Histórico total (incluye desde alta)",s.historial):""}`;
+}
 function renderVipPrioritarias(data,picks,mk){
   picks=picks||[];
   const {grupos,filas}=prioridadVIPDatos(data,picks,mk);
-  const rec=r=>r&&r.n ? `${vipN(r.n)} partidos · ${vipFmt(r.acierto,1,false)}% acierto · ROI <b style="color:${vipCol(r.roi)};">${vipPct(r.roi)}</b>` : "sin partidos resueltos";
   const tarjetas=grupos.map(g=>{
-    const s=g.s, over=g.clave==="obs_o25_gctotal";
+    const s=g.s;
     const nivel={principal:"Prioridad de seguimiento",investigacion:"Investigación",diagnostico:"Diagnóstico"}[g.nivel];
     return `<div class="cand-card"><h4>${vipEsc(g.nombre)}</h4><span class="vip-chip gris">${nivel}</span>
       <p style="margin:8px 0;"><b>${g.n} del día</b> · ${vipEsc(g.nota)}</p>
-      ${!s?'<p class="vip-dim">Sin ficha de esta señal en el JSON actual.</p>':over?'<p class="vip-dim">El histórico de la regla original puede incluir datos incompletos; no se presenta como resultado de la versión corregida.</p>':`<p style="margin:6px 0;"><b>Seguimiento desde ${vipFechaCorta(s.desde||data.obs_senales.desde)}:</b> ${rec(s.nuevos)}${mk==="combo"?" (estimado)":""}</p><details><summary>Histórico exploratorio (no validación nueva)</summary><p>${vipEsc(s.prueba_elegida||"Sin referencia")}</p></details>`}
+      ${prioFichaRendimiento(g,data,mk,true)}
+      ${s?.prueba_elegida?`<details><summary>Contexto del análisis</summary><p>${vipEsc(s.prueba_elegida)}</p></details>`:""}
       ${g.faltan?`<p class="vip-dim">${g.faltan} coincidencias omitidas por datos incompletos.</p>`:""}</div>`;
   }).join("");
   const cards=filas.map(({p,grupos:gs})=>{
@@ -6462,12 +6504,12 @@ function renderVipPrioritarias(data,picks,mk){
     const alertas=["alerta_btts","alerta_o25","alerta_combo"].some(k=>p[k]!=null&&p[k]!==false&&p[k]!=="");
     return `<div class="conf-card" style="border-style:dashed;"><div><div class="conf-teams">${vipEsc(p.local)} vs ${vipEsc(p.visitante)}</div>
       <div class="conf-liga">${vipEsc(p.liga||"")} · ${diaBadge(p)}</div>
-      <div class="tarj-hist"><b>${gs.map(g=>vipEsc(g.nombre)).join(" · ")}</b>${extra}</div>
+      ${gs.map(g=>`<div style="margin:6px 0 4px;"><div class="tarj-hist"><b>Señal: ${vipEsc(g.nombre)}</b>${g===f9?extra:""}</div>${prioFichaRendimiento(g,data,mk)}</div>`).join("")}
       <div class="vip-dim" style="font-size:12px;">${alertas?"Ya tiene alerta VIP en algún mercado · no es adicional confirmado.":"Observación · sin envío desde esta vista."}</div></div>
       <div class="conf-tier"><div class="conf-cuota">Cuota ${q!=null?q.toFixed(2):"—"}${mk==="combo"?" (est.)":""}</div><div class="conf-prob"><small>V2</small> ${pctVisual(v.v2)}</div></div></div>`;
   }).join("");
   return `<section class="lista-fija"><p class="section-title">🔭 Observación prioritaria · ${vipEsc(OBS_SEN_MK[mk]||mk)}</p>
-    <div class="vip-verdict" style="border-left-color:var(--amber);"><p><b>Solo seguimiento, sin envío al Telegram.</b> Selección de líneas para estudiar; no sustituye el VIP oficial. Los resultados desde la fecha declarada por el motor no equivalen a un registro prospectivo independiente con precio congelado. En la combinada el ROI usa precios estimados.</p></div>
+    <div class="vip-verdict" style="border-left-color:var(--amber);"><p><b>Solo seguimiento, sin envío al Telegram.</b> Selección de líneas para estudiar; no sustituye el VIP oficial. Desde alta: coincidencias resueltas desde su activación según el historial del motor, no registro prospectivo independiente con precio congelado. Antes del alta: reconstrucción retrospectiva; ROI aproximado (≈) si se obtiene por diferencia de unidades redondeadas. En combinada el ROI usa precios estimados.</p></div>
     <div class="cand-grid">${tarjetas}</div></section>
     <section class="lista-fija"><p class="section-title">Partidos del día · ${filas.length} sin duplicar</p>
     <p class="vip-dim" style="font-size:12px;">Por prioridad de seguimiento y probabilidad V2 dentro de cada nivel. No es una clasificación de rentabilidad.</p>
