@@ -647,25 +647,139 @@
 @media(min-width:800px){.rx-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,42%);column-gap:20px}.rx-top{grid-column:1/-1}.rx-scoregrid{grid-column:2;grid-row:2/5;margin:12px 0 0;align-self:start}.rx-description{grid-column:1;grid-row:2;margin-top:10px}.rx-stats{grid-column:1;grid-row:3}.rx-profileline{grid-column:1;grid-row:4}}
 @media(max-width:480px){.rx-main{padding:13px}.rx-metric{padding:10px 8px}.rx-metric small{font-size:11px}.rx-metric strong{font-size:22px}.rx-details>summary,.rx-detailbody{padding-left:13px;padding-right:13px}.rx-tag{max-width:40%}.rx-head h1{font-size:25px}.rx-stats{gap:4px 10px}}
 
+/* REYBETIA — sistema visual del panel privado. Sin dependencias nuevas. */
+:root{
+ --pitch-950:#0c1c1d;--pitch-900:#112627;--pitch-800:#173435;--pitch-700:#224345;
+ --line:#2b4645;--chalk:#f1f5f1;--chalk-dim:#adc3be;--amber:#e2ba72;
+ --win:#79d1a5;--loss:#ff9a8e;--sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+ --rb-gutter:clamp(14px,3vw,36px);--rb-width:1360px;
+}
+body{background:var(--pitch-950);font-family:var(--sans);padding-bottom:40px}
+.wrap{max-width:var(--rb-width);padding:0 var(--rb-gutter)}
+header.top{padding:0;background:#102323;text-align:left;border-bottom:1px solid #28413f}
+.rb-header{max-width:var(--rb-width);margin:auto;padding:16px var(--rb-gutter);display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:86px}
+.rb-brand{display:flex;gap:13px;align-items:center;min-width:0}
+.logo-img{height:48px;width:48px;margin:0;border:1px solid #896c42;box-shadow:none;flex:none}
+.brand{font-family:var(--sans);font-size:24px;letter-spacing:-.035em;line-height:1;font-weight:800}
+.tagline{font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:12px;margin-top:5px;line-height:1.3;color:#adc3be}
+.rb-status{text-align:right;font-size:12px;color:var(--chalk-dim);line-height:1.55;max-width:50%}
+.updated{font-family:var(--sans);font-size:12px;margin:0;line-height:1.55}
+.dot{height:7px;width:7px;background:#87c8a7;box-shadow:none}
+.rb-sources{font-size:11px;color:#adc3be;margin-top:3px}.rb-sources b{color:#d4e2dd}
+#rcEstado{font-size:13px;text-align:center;padding:10px var(--rb-gutter)}
+.rb-nav-shell{border-bottom:1px solid #294442;background:#102323}
+.rb-navigation{max-width:var(--rb-width);padding:10px var(--rb-gutter) 9px;margin:auto}
+#diasTabs,#tabs{padding:0;overflow:visible;scrollbar-width:auto;border:0;margin:0}
+#diasTabs{display:flex;gap:7px;align-items:stretch;flex-wrap:wrap;margin-bottom:12px}
+#diasTabs .dia-btn{display:flex;align-items:center;gap:8px;padding:8px 13px;font-family:var(--sans);font-size:13px;font-weight:720;text-transform:none;letter-spacing:0;min-height:38px;border-radius:8px;border:1px solid #34504b;white-space:nowrap;background:#132b2b;color:#d4e2dd}
+#diasTabs .dia-btn.active{background:#e2ba72;color:#1d281f;border-color:#e2ba72}
+.rb-date{font-size:12px;font-weight:500;opacity:.78}.rb-count{font-size:11px;opacity:.87;background:#ffffff12;border-radius:4px;padding:2px 5px}
+#diasTabs .dia-btn.active .rb-count{background:#42301620}
+#tabs{display:flex;flex-direction:column;gap:4px}
+.rb-navrow{display:grid;grid-template-columns:87px minmax(0,1fr);gap:10px;align-items:center}
+.rb-navlabel{font-size:11px;font-weight:700;color:#9eb7b0;letter-spacing:.035em;text-transform:uppercase}
+.rb-navitems{display:flex;gap:3px 5px;align-items:center;flex-wrap:wrap}
+#tabs .tab-btn{font-family:var(--sans);font-size:13px;text-transform:none;letter-spacing:0;font-weight:570;border:1px solid transparent;border-radius:6px;padding:7px 10px;min-height:34px;line-height:1.22;color:#bed0c9;background:transparent;white-space:nowrap}
+#tabs .tab-btn.active{color:#f1d4a0;background:#233a32;border-color:#736443;font-weight:750}
+#tabs .tab-btn:hover:not(.active){background:#193536;color:#f5f7f4}
+.tab-panel{padding-top:22px}
+.rx-page{max-width:none;margin:0;padding:0 0 26px}
+.rx-head{align-items:center;margin:0 0 12px;gap:10px}
+.rx-head h1{font-size:clamp(23px,3vw,30px);line-height:1.2;letter-spacing:-.035em;margin:0 0 3px}
+.rx-head p{color:#a9c0ba;font-size:12px;line-height:1.5;margin:0}
+.rb-histlink{font-size:12px;line-height:1.35;min-height:36px;padding:8px 11px;color:#e6cc96;border:1px solid #50614d;background:#152c29;border-radius:7px;cursor:pointer;font-weight:650}
+.rb-histlink:hover{background:#263a30}
+.rb-filterrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 13px;padding-bottom:10px;border-bottom:1px solid #2a4240}
+.rb-pill{font:600 12px/1.3 var(--sans);min-height:34px;padding:6px 10px;border:1px solid #34504c;background:#102725;border-radius:6px;color:#b6cbc4;cursor:pointer;white-space:nowrap}
+.rb-pill[aria-pressed=true]{background:#2d463b;border-color:#81916c;color:#e8f0e7}
+.rb-pill:hover{border-color:#c19960}
+.rb-pill .rb-filtercount{margin-left:5px;color:#b7c8c1;font-size:11px;font-weight:500}
+.rb-vipmarkets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.rb-vipmarkets .rb-pill{min-width:95px}
+.rx-list{display:grid;gap:9px}
+.rx-card{border:1px solid #304a48;border-radius:10px;background:#112627;box-shadow:none;overflow:hidden}
+.rx-card.rx-observa{border-left:3px solid #bda16c}.rx-card.rx-vip{border-left:3px solid #79cda4}
+.rx-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:12px 22px;padding:15px 18px 10px;align-items:start}
+.rb-match{min-width:0;grid-column:1;grid-row:1}
+.rx-top{display:flex;align-items:start;justify-content:space-between;gap:10px}
+.rx-teams{font-size:clamp(16px,1.6vw,19px);font-weight:730;line-height:1.25;letter-spacing:-.015em;overflow-wrap:anywhere}
+.rx-meta{font-family:var(--sans);font-size:11px;text-transform:none;color:#a6bdb7;letter-spacing:.01em;margin-top:4px;line-height:1.4}
+.rx-tag{font-size:11px;line-height:1.2;padding:4px 7px;align-self:flex-start;white-space:normal;max-width:44%;border-radius:5px}
+.rx-tag.rx-watch{background:#3c3628;color:#edcd91}.rx-tag.rx-off{background:#233b3a;color:#bdcdca}
+.rb-signal{margin-top:9px;font-size:12px;line-height:1.4;min-width:0;color:#a8beb8}
+.rb-signal-name{font-weight:690;color:#e5eee9;overflow-wrap:anywhere}
+.rb-record{margin-top:2px;font-size:12px;line-height:1.4;color:#a8beb8}
+.rb-record b{color:#e9f2ed;font-weight:680}
+.rb-context{display:flex;gap:4px 10px;align-items:center;flex-wrap:wrap;margin-top:8px;color:#b9cec4;font-size:12px;line-height:1.35}
+.rb-context .rb-check{color:#e6cb92;font-weight:720}
+.rb-context .rb-profile{color:#a8d5ba}
+.rb-context .rb-motor{font-weight:600}
+.rx-scoregrid{grid-column:2;grid-row:1;display:grid;grid-template-columns:1.05fr .9fr 1.05fr;align-self:stretch;margin:0;border:0;border-radius:7px;background:#0d2021;overflow:hidden}
+.rx-metric{padding:10px 10px 9px;display:flex;justify-content:center;gap:3px;min-width:0;line-height:1.2}
+.rx-metric+.rx-metric{border-left:1px solid #294441}
+.rx-metric small{font-size:11px;font-family:var(--sans);line-height:1.35;color:#a9c0ba}
+.rx-metric strong{font-size:clamp(20px,2vw,27px);font-weight:760;line-height:1.12;letter-spacing:-.03em;white-space:nowrap}
+.rx-metric .rb-v2-sub{font-size:10px;color:#8ca8a0}
+.rx-stats{grid-row:2;grid-column:1/-1;display:flex;gap:5px 17px;flex-wrap:wrap;align-items:center;margin:0;padding:8px 0 0;border-top:1px solid #26413f;font-size:12px;line-height:1.4;color:#a8beb8}
+.rx-stats b{font-weight:670;font-variant-numeric:tabular-nums;color:#e7efea;white-space:nowrap}
+.rb-stat-label{font-size:10px;color:#90aba4;font-weight:650;text-transform:uppercase;letter-spacing:.045em}
+.rx-profileline{grid-row:3;grid-column:1/-1;margin:0;color:#c2d1bd;line-height:1.35;font-size:11px}
+.rx-details{border-top:1px solid #294240;background:#102424}
+.rx-details>summary{padding:9px 18px;min-height:34px;font-size:12px;color:#e4c78e;font-weight:650}
+.rx-details>summary::after{content:"+";font-size:16px;color:#e3c78f}
+.rx-details[open]>summary::after{content:"−"}
+.rx-detailbody{padding:0 18px 18px}
+.rx-detailbody h3{font-size:15px}
+.rx-detailbody p{font-size:13px}
+.rb-detail-folds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rb-detail-box{border:1px solid #304b47;padding:12px 14px;border-radius:8px;min-width:0;background:#122b29}
+.rb-detail-box h3{margin-top:0}.rb-detail-box .rx-histnote{margin:9px 0}
+.rb-detail-box.rb-full{grid-column:1/-1}
+.rx-scroll{overflow-x:auto}.rx-dtable th,.rx-dtable td{padding:7px 8px}
+.rb-legacy-back{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.rb-histlink:focus-visible,.rb-pill:focus-visible,#tabs button:focus-visible,#diasTabs button:focus-visible,.rx-details summary:focus-visible{outline:2px solid #e7c37f;outline-offset:2px}
+@media(min-width:1200px){.rx-main{grid-template-columns:minmax(0,1fr) minmax(350px,36%)}}
+@media(max-width:900px){.rb-navrow{grid-template-columns:68px minmax(0,1fr);gap:6px}#tabs .tab-btn{font-size:12px;padding:6px 8px}.rx-main{grid-template-columns:minmax(0,1fr) minmax(285px,42%);gap:10px 14px}.rx-metric{padding:9px 8px}.rx-metric strong{font-size:23px}}
+@media(max-width:680px){
+ .rb-header{padding-top:12px;padding-bottom:12px;align-items:flex-start;min-height:0;flex-wrap:wrap;gap:8px}.logo-img{width:39px;height:39px}.brand{font-size:21px}.tagline{font-size:11px}.rb-status{max-width:none;width:100%;text-align:left;padding-left:0}.updated{font-size:11px}.rb-sources{font-size:10px}
+ #diasTabs{gap:5px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px;margin-bottom:8px}
+ #diasTabs .dia-btn{flex:1 0 auto;padding:7px 8px;font-size:12px;gap:5px;min-height:36px}
+ .rb-date{font-size:11px}.rb-count{font-size:10px;padding:1px 3px}
+ .rb-navrow{grid-template-columns:1fr;gap:2px}.rb-navlabel{font-size:10px}.rb-navitems{gap:2px 3px}
+ #tabs .tab-btn{font-size:11px;padding:6px 7px;min-height:33px}.rb-navigation{padding-top:8px;padding-bottom:8px}
+ .tab-panel{padding-top:16px}.rx-main{grid-template-columns:1fr;padding:12px 13px 9px;gap:10px}.rb-match,.rx-scoregrid,.rx-stats,.rx-profileline{grid-column:1;grid-row:auto}.rx-scoregrid{width:100%}.rx-metric{padding:9px 10px}.rx-metric strong{font-size:24px}.rx-stats{gap:5px 12px;font-size:11px}.rx-teams{font-size:17px}
+ .rx-details>summary{padding:8px 13px}.rx-detailbody{padding:0 13px 13px}.rb-detail-folds{grid-template-columns:1fr;gap:9px}.rb-detail-box{padding:10px}.rb-record,.rb-context{font-size:11px}.rb-histlink{font-size:11px;min-height:32px;padding:7px 8px}.rb-filterrow{gap:4px}.rb-pill{font-size:11px;padding:6px 7px;min-height:33px}
+}
+@media(max-width:370px){#diasTabs .dia-btn{font-size:11px;padding:7px 6px;gap:4px}.rb-date{font-size:10px}.rx-metric strong{font-size:20px}.rb-scoregrid{gap:0}.rx-metric{padding:8px 6px}.rx-metric small{font-size:10px}}
+@media(max-width:680px){
+ #diasTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:5px;padding:0}
+ #diasTabs .dia-btn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 4px;text-align:left;padding:7px 8px;white-space:normal;min-width:0}
+ #diasTabs .dia-btn>span:first-child{grid-column:1/-1;font-size:12px;line-height:1.15;overflow-wrap:normal}
+ #diasTabs .dia-btn .rb-date{white-space:nowrap}.rb-count{justify-self:end}
+}
+@media(max-width:370px){#diasTabs .dia-btn>span:first-child{font-size:11px}#diasTabs .dia-btn{padding-left:6px;padding-right:6px}}
+
 </style>
 </head>
 <body>
 
 <header class="top">
-  <img class="logo-img" src="./logo-header.png" alt="ReyBetIA" />
-  <p class="brand">REY<span>BET</span>IA</p>
-  <p class="tagline">Panel privado · El Rey de Ambos Marcan</p>
-  <p class="updated" id="updatedTxt"><span class="dot"></span>Cargando…</p>
+  <div class="rb-header">
+    <div class="rb-brand">
+      <img class="logo-img" src="./logo-header.png" alt="Logo El Rey de Ambos Marcan" />
+      <div><p class="brand">REY<span>BET</span>IA</p><p class="tagline">Panel privado · El Rey de Ambos Marcan</p></div>
+    </div>
+    <div class="rb-status">
+      <p class="updated" id="updatedTxt"><span class="dot"></span>Cargando…</p>
+      <div class="rb-sources"><b>API-Football</b> · Complemento FootyStats (xG y tiros)</div>
+    </div>
+  </div>
 </header>
-
-<div class="fuente-bar">Datos: <b>API-Football</b> · FootyStats complementa xG y tiros donde están disponibles.</div>
-
 <div id="rcEstado" role="status" hidden></div>
-
-<nav aria-label="Fecha de partidos" class="tabs dias-tabs" id="diasTabs"></nav>
-
-<nav aria-label="Secciones" class="tabs" id="tabs"></nav>
-
+<div class="rb-nav-shell"><div class="rb-navigation">
+  <nav aria-label="Fecha de partidos" class="tabs dias-tabs" id="diasTabs"></nav>
+  <nav aria-label="Secciones" class="tabs" id="tabs"></nav>
+</div></div>
 <div class="wrap" id="app">
   <div class="loading">Cargando pronósticos…</div>
 </div>
@@ -3766,12 +3880,20 @@ function rxPair(s,a,b,pct=false){
  if(x==null&&y==null)return "—";
  return (x==null?"—":rxFmt(x,pct?0:2)+(pct?"%":""))+" / "+(y==null?"—":rxFmt(y,pct?0:2)+(pct?"%":""));
 }
+function rbMarkProb(api,key,opp){
+ const q=revQ(api[key]),o=revQ(api[opp]);
+ return q?pctVisual(o?o/(q+o):1/q)+(o?"":"*"):"—";
+}
 function rxQuickStats(p){
- const s=revDatos(p,"btts").s;
- return [["GF","gf_local","gf_visitante"],["GC","gc_local","gc_visitante"],["BTTS","btts_pct_local","btts_pct_visitante",true],["Sin marcar","failed_local_pct","failed_visit_pct",true]].map(([n,a,b,pc])=>{
-  const v=rxPair(s,a,b,pc);
-  return v==="—"?"":"<span>"+n+" <b>"+v+"</b></span>";
- }).join("");
+ const {s,a}=revDatos(p,"btts");
+ const pairs=[["Goles anotados","gf_local","gf_visitante"],["Goles recibidos","gc_local","gc_visitante"],["BTTS","btts_pct_local","btts_pct_visitante",true],["Sin marcar","failed_local_pct","failed_visit_pct",true]];
+ const out=pairs.map(([n,h,v,pc])=>{
+   const val=rxPair(s,h,v,pc);
+   return val==="—"?"":'<span>'+n+' <b>'+val+'</b></span>';
+ }).filter(Boolean);
+ const l=rbMarkProb(a,"api_marca_local","api_no_marca_local"),v=rbMarkProb(a,"api_marca_visit","api_no_marca_visit");
+ if(l!=="—"||v!=="—")out.push('<span title="Probabilidades derivadas de las cuotas de marcar. * implica que no se dispone de la cuota opuesta.">Marca (cuotas) <b>'+l+' / '+v+'</b></span>');
+ return out.length?'<span class="rb-stat-label">Local / visitante</span>'+out.join(""):"";
 }
 function rxStatsTable(p){
  const {s,a}=revDatos(p,"btts");
@@ -3832,43 +3954,41 @@ function rxDetail(p,k,cs){
  const hes=rxNombre(p,k);
  const raw=k==="btts"?p.nivel_final:p.senal_btts_o25;
  return '<details class="rx-details"><summary>Ver análisis del partido</summary><div class="rx-detailbody">'+
-  '<h3>Precio de tu casa · simulación</h3><div class="rx-priceline"><label>Cuota directa <input class="rx-priceinput" data-rx-input inputmode="decimal" autocomplete="off" maxlength="8" placeholder="1,65" value="'+(qManual!=null?rxFmt(qManual):"")+'" oninput="rxManual(this)"></label><span>Equilibrio V2: <b>'+rxFmt(rxMin(prob))+'</b></span></div>'+
+  '<div class="rb-detail-folds"><div class="rb-detail-box"><h3>Cuota de tu casa · simulación</h3><div class="rx-priceline"><label>Cuota directa <input class="rx-priceinput" data-rx-input inputmode="decimal" autocomplete="off" maxlength="8" placeholder="1,65" value="'+(qManual!=null?rxFmt(qManual):"")+'" oninput="rxManual(this)"></label><span>Equilibrio V2: <b>'+rxFmt(rxMin(prob))+'</b></span></div>'+
   '<output class="rx-out" data-rx-out aria-live="polite">'+vipEsc(rxManualText(p,k,qManual||(k==="btts"?ref:null),cs))+'</output><p class="rx-help">El valor es una estimación. El escenario histórico conserva los mismos partidos y supone esta cuota en todos; no acredita que estuviera disponible. '+(k==="combo"?"Introduce la cuota conjunta de la casa; la referencia estimada no se usa para el VE. ":"")+'La simulación no modifica el VIP ni verifica una cuota disponible.</p>'+
   (movement?'<p>'+vipEsc(movement)+'</p>':"")+
   (k==="btts"&&revQ(p.detalle_partido?.comparador?.btts?.max_api)?'<p>Mayor cuota observada por API: '+rxFmt(p.detalle_partido.comparador.btts.max_api)+' · '+vipEsc(p.detalle_partido.comparador.btts.casa_max_api||"")+' · pendiente de verificar.</p>':"")+
-  '<h3>Estadísticas deportivas · local y visitante</h3>'+rxStatsTable(p)+(soccer?'<p>'+soccer+'</p>':"")+
+  '</div><div class="rb-detail-box"><h3>Estadísticas deportivas</h3>'+rxStatsTable(p)+(soccer?'<p>'+soccer+'</p>':"")+
   (versions?'<p>'+vipEsc(versions)+'</p>':"")+
   (h?.[3]?'<p>Coincidencias de la señal '+vipEsc(hes.actual||hes.nom||"")+' desde '+vipEsc(h[3])+'. ROI '+rxSigned(Number(h[2]))+(k==="combo"?" a cuota estimada":"")+'.</p>':"")+
   (raw?'<p>Motor registrado: '+vipEsc(raw)+'. '+(rxAlert(p,k)?"Alerta VIP registrada.":"Sin alerta registrada para este mercado.")+'</p>':"")+
-  rxCheckDetail(p)+rxCohortTable(p,k,cs,qManual)+'</div></details>';
+  '</div>'+(rxCheckDetail(p)?'<div class="rb-detail-box">'+rxCheckDetail(p)+'</div>':"")+(cs.length?'<div class="rb-detail-box">'+rxCohortTable(p,k,cs,qManual)+'</div>':"")+'</div></div></details>';
 }
 function rxCard(p,k,cs){
  const st=rxState(p,k),v=rxP(p,k),ref=rxRefQ(p,k),manual=rxPrices.get(p)?.[k]??null;
  const q=manual??(k==="btts"?ref:null),ev=rxValue(v.prob,q),c=rxCheck(p),pr=rxProfile(p);
- const hist=rxHistLine(p,k);
- const prof=pr.ofensivo?"Perfil ofensivo":pr.frecuente?"BTTS frecuente · poco fallo":"";
+ const h=revHist(p,k),nam=rxNombre(p,k),sig=nam.actual||nam.nom||"Sin señal activa";
+ const hist=h?.[0]?Number(h[0])+" partidos · <b>"+rxFmt(Number(h[1]),1)+"%</b> acierto · ROI <b class='"+rxClass(Number(h[2]))+"'>"+rxSigned(Number(h[2]))+"</b>"+(k==="combo"?" est.":""):"";
+ const prof=pr.ofensivo?"Perfil ofensivo":pr.frecuente?"BTTS frecuente":"";
  const chk=c.n!=null?(k==="combo"?"VIP+ BTTS ":"VIP+ ")+criterioVipVisible(p):"";
  const original=k==="btts"?p.nivel_final:p.senal_btts_o25;
  const motor=original?"Motor: "+original:"";
- const desc=[rxGroup(p,k),chk,prof,motor].filter(Boolean).map(vipEsc).join(" · ");
- // La primera cohorte es orientativa y sus datos históricos no se mezclan con el V2.
- const chosen=cs[0], nine=cs.find(x=>x.key==="9");
- const mini=[chosen,nine&&nine!==chosen?nine:null].filter(Boolean).map(x=>rxCohortShort(x,k)).filter(Boolean).join("<br>");
- const max=k==="btts"?revQ(p.detalle_partido?.comparador?.btts?.max_api):null;
- const maxLabel=max&&max>=(ref??0)+.009?"Máx. API "+rxFmt(max)+" · "+(p.detalle_partido?.comparador?.btts?.casa_max_api||"")+" · verificar":"";
- const time=rxStart(p);
- const dia=vipEsc(rcFecha(String(p.fecha_partido||p.fecha).slice(0,10)).slice(0,5));
+ const chosen=cs[0],nine=cs.find(x=>x.key==="9");
+ const mini=[chosen,nine&&nine!==chosen?nine:null].filter(Boolean).map(x=>rxCohortShort(x,k)).filter(Boolean).join(" · ");
+ const time=rxStart(p),dia=vipEsc(rcFecha(String(p.fecha_partido||p.fecha).slice(0,10)).slice(0,5));
  const hh=time?new Date(time).toLocaleTimeString("es-CO",{timeZone:"America/Bogota",hour:"2-digit",minute:"2-digit",hour12:false}):"";
- const id=PICKS_DIA.indexOf(p);
- const score=st.final&&p.marcador_exacto_real?' · '+vipEsc(p.marcador_exacto_real):"";
+ const score=st.final&&p.marcador_exacto_real?" · "+vipEsc(p.marcador_exacto_real):"",id=PICKS_DIA.indexOf(p);
+ const stats=rxQuickStats(p);
+ const context=[chk?'<span class="rb-check">'+vipEsc(chk)+'</span>':"",prof?'<span class="rb-profile">'+vipEsc(prof)+'</span>':"",nam.nom&&nam.nom!==sig?'<span>'+vipEsc(nam.nom)+'</span>':"",motor?'<span class="rb-motor">'+vipEsc(motor)+'</span>':""].filter(Boolean).join("");
  return '<article class="rx-card '+(rxAlert(p,k)?"rx-vip":rxObs(p,k)?"rx-observa":"")+'" data-rx-index="'+id+'" data-rx-market="'+k+'">'+
- '<div class="rx-main"><div class="rx-top"><div><div class="rx-teams">'+vipEsc(p.local)+' vs '+vipEsc(p.visitante)+'</div><div class="rx-meta">'+vipEsc(p.liga||"")+' · '+dia+(hh?' '+hh:'')+score+'</div></div><span class="rx-tag '+st.cls+'">'+st.t+'</span></div>'+
- '<div class="rx-scoregrid"><div class="rx-metric"><small>Probabilidad · '+vipEsc(v.source)+'</small><strong>'+pctVisual(v.shown)+'</strong></div>'+
- '<div class="rx-metric"><small data-rx-qlabel>'+(manual?"Cuota ingresada":k==="combo"?"Cuota estimada":"Cuota referencia")+'</small><strong data-rx-q>'+rxFmt(manual??ref)+'</strong><small data-rx-ref>'+(manual&&ref?"Ref. "+rxFmt(ref):"")+'</small>'+(maxLabel?'<small>'+vipEsc(maxLabel)+'</small>':"")+'</div>'+
- '<div class="rx-metric"><small>VE estimado V2</small><strong data-rx-ve class="'+rxClass(ev)+'">'+rxSigned(ev)+'</strong><small data-rx-vlabel>'+(ev==null?(k==="combo"?"Falta cuota directa":"Sin V2 válida"):"Equilibrio "+rxFmt(rxMin(v.prob)))+'</small></div></div>'+
- '<div class="rx-description"><p class="rx-line">'+hist+'</p>'+(desc?'<p class="rx-line">'+desc+'</p>':"")+'</div>'+
- '<div class="rx-stats">'+rxQuickStats(p)+'</div>'+
- (mini?'<div class="rx-profileline">'+mini+' · histórico al 20/12</div>':"")+'</div>'+rxDetail(p,k,cs)+'</article>';
+ '<div class="rx-main"><div class="rb-match"><div class="rx-top"><div><div class="rx-teams">'+vipEsc(p.local)+' vs '+vipEsc(p.visitante)+'</div><div class="rx-meta">'+vipEsc(p.liga||"")+' · '+dia+(hh?" · "+hh:"")+score+'</div></div><span class="rx-tag '+st.cls+'">'+st.t+'</span></div>'+
+ '<div class="rb-signal"><span class="rb-signal-name">'+vipEsc(sig)+'</span></div>'+(hist?'<div class="rb-record">'+hist+'</div>':"")+
+ (context?'<div class="rb-context">'+context+'</div>':"")+'</div>'+
+ '<div class="rx-scoregrid"><div class="rx-metric"><small>Probabilidad '+vipEsc(v.source)+'</small><strong>'+pctVisual(v.shown)+'</strong></div>'+
+ '<div class="rx-metric"><small data-rx-qlabel>'+(manual?"Cuota ingresada":k==="combo"?"Cuota estimada":"Cuota referencia")+'</small><strong data-rx-q>'+rxFmt(manual??ref)+'</strong><small data-rx-ref>'+(manual&&ref?"Ref. "+rxFmt(ref):"")+'</small></div>'+
+ '<div class="rx-metric"><small>Valor esperado V2</small><strong data-rx-ve class="'+rxClass(ev)+'">'+rxSigned(ev)+'</strong><small data-rx-vlabel>'+(ev==null?(k==="combo"?"Falta cuota directa":"Sin V2 válida"):"Equilibrio "+rxFmt(rxMin(v.prob)))+'</small></div></div>'+
+ (stats?'<div class="rx-stats">'+stats+'</div>':"")+(mini?'<div class="rx-profileline">Perfil similar: '+mini+' <span title="Auditoría retrospectiva fija hasta 20 de diciembre">(al 20/12)</span></div>':"")+
+ '</div>'+rxDetail(p,k,cs)+'</article>';
 }
 function rxManual(el){
  const card=el.closest(".rx-card"),p=PICKS_DIA[Number(card.dataset.rxIndex)],k=card.dataset.rxMarket;
@@ -3890,23 +4010,29 @@ function rxUnique(picks){
   if(seen.has(key))return false;seen.add(key);return true;
  });
 }
+
 function rxFilterChange(el,view){rxFilters[view]=el.value;switchTab(view);}
 function rxMarketChange(el){rxVipMarket=el.value;switchTab("vip");}
+function rbFilterBy(p,k,f,now){
+ return f==="alertas"?rxAlert(p,k):f==="grupo"?rxAlert(p,k)||rxVipGrupo(p,k):
+ f==="deportivo"?rxProfile(p).frecuente:f==="nueve"?rxCheck(p).full&&rxCheck(p).n===9:
+ f==="perfil"?rxObs(p,k)&&!rxAlert(p,k):f==="pendientes"?rxUpcoming(p,k,now):
+ f==="resultados"?p["resultado_"+k]===true||p["resultado_"+k]===false:true;
+}
 function rxListado(data,picks,k,view=k){
  const a=rxUnique(picks),filter=rxFilters[view]||"todos",now=Date.now();
- const opts=view==="vip"?[["alertas","Alertas VIP"],["grupo","Grupos VIP"],["perfil","Observación / perfiles"],["deportivo","Perfiles deportivos"],["nueve","9/9 completos"],["todos","Todos"]]:[["todos","Todos los partidos"],["pendientes","Por jugar"],["deportivo","Perfiles deportivos"],["nueve","9/9 completos"],["perfil","Observación / VIP+ 7 o más"],["alertas","Alertas VIP"],["resultados","Con resultado"]];
- const matches=a.filter(p=>filter==="alertas"?rxAlert(p,k):filter==="grupo"?rxAlert(p,k)||rxVipGrupo(p,k):filter==="deportivo"?rxProfile(p).frecuente:filter==="nueve"?rxCheck(p).full&&rxCheck(p).n===9:filter==="perfil"?rxObs(p,k)&&!rxAlert(p,k):filter==="pendientes"?rxUpcoming(p,k,now):filter==="resultados"?p["resultado_"+k]===true||p["resultado_"+k]===false:true);
+ const opts=view==="vip"?[["alertas","Alertas VIP"],["grupo","Grupos VIP"],["perfil","Observación"],["deportivo","Perfiles deportivos"],["nueve","9/9 completos"],["todos","Todos"]]:[["todos","Todos"],["pendientes","Por jugar"],["deportivo","Perfiles deportivos"],["nueve","9/9 completos"],["perfil","Observación"],["alertas","Alertas VIP"],["resultados","Resultados"]];
+ const matches=a.filter(p=>rbFilterBy(p,k,filter,now));
  matches.sort((a,b)=>Number(rxUpcoming(b,k,now))-Number(rxUpcoming(a,k,now))||(rxP(b,k).shown??-1)-(rxP(a,k).shown??-1)||String(a.local).localeCompare(String(b.local),"es"));
  const name=view==="vip"?"Selección VIP":k==="btts"?"Ambos marcan":"Combinada";
- const opt=(values,selected)=>values.map(([v,l])=>'<option value="'+v+'" '+(v===selected?"selected":"")+'>'+l+'</option>').join("");
- return '<section class="rx-page lista-fija"><div class="rx-head"><div><h1>'+name+'</h1><p>'+matches.length+' de '+a.length+' partidos · '+(k==="combo"?"Ambos marcan + más de 2,5 goles · cuota conjunta estimada":"Pendientes primero · orden por probabilidad mostrada")+'</p></div><div style="display:flex;gap:7px;flex-wrap:wrap">'+
- (view==="vip"?'<select class="rx-filter" aria-label="Mercado VIP" onchange="rxMarketChange(this)">'+opt([["btts","BTTS"],["combo","Combinada"]],k)+'</select>':"")+
- '<select class="rx-filter" aria-label="Filtrar partidos" onchange="rxFilterChange(this,\''+view+'\')">'+opt(opts,filter)+'</select></div></div>'+
- (view==="vip"?'<div class="rx-sub"><button class="rx-link" onclick="switchTab(\''+(k==="combo"?"vipcombo":"vipdetalle")+'\')">Historial, observación y cuota mínima del VIP</button></div>':"")+
- '<div class="rx-list">'+(matches.length?matches.map(p=>rxCard(p,k,rxCohorts(p,k))).join(""):'<div class="rx-empty">'+(view==="vip"&&filter==="alertas"?"No hay alertas registradas para esta jornada. Puedes revisar los perfiles en observación desde el selector.":"No hay partidos para este filtro.")+'</div>')+'</div>'+
- '<p class="rx-help">La probabilidad mostrada es una estimación; el perfil deportivo es una descripción. Los ROI de perfiles son retrospectivos y no avalan nuevas alertas. Las decisiones del motor siguen en sus secciones de control.</p></section>';
+ const more=view==="vip"?(k==="combo"?"vipcombo":"vipdetalle"):(k==="combo"?"combodetalle":"bttsdetalle");
+ const marketButtons=view==="vip"?'<div class="rb-vipmarkets" role="group" aria-label="Mercado VIP">'+[["btts","BTTS"],["combo","Combinada"]].map(([v,l])=>'<button class="rb-pill" type="button" value="'+v+'" aria-pressed="'+(v===k)+'" onclick="rxMarketChange(this)">'+l+'</button>').join("")+'</div>':"";
+ const chips='<div class="rb-filterrow" role="group" aria-label="Filtrar partidos">'+opts.map(([v,l])=>'<button type="button" class="rb-pill" value="'+v+'" aria-pressed="'+(v===filter)+'" onclick="rxFilterChange(this,\''+view+'\')">'+l+' <span class="rb-filtercount">'+a.filter(p=>rbFilterBy(p,k,v,now)).length+'</span></button>').join("")+'</div>';
+ return '<section class="rx-page lista-fija"><div class="rx-head"><div><h1>'+name+'</h1><p>'+matches.length+' de '+a.length+' partidos · '+(k==="combo"?"Ambos marcan + más de 2,5 goles · cuota conjunta estimada":"Por jugar primero · orden por probabilidad")+'</p></div>'+
+ '<button type="button" class="rb-histlink" onclick="switchTab(\''+more+'\')">'+(view==="vip"?"Historial, señales y cuota mínima":"Historial y estadísticas")+'</button></div>'+marketButtons+chips+
+ '<div class="rx-list">'+(matches.length?matches.map(p=>rxCard(p,k,rxCohorts(p,k))).join(""):'<div class="rx-empty">'+(view==="vip"&&filter==="alertas"?"Sin alertas VIP registradas para esta jornada. Revisa Observación si quieres consultar otros partidos.":"No hay partidos para este filtro.")+'</div>')+'</div>'+
+ '<p class="rx-help">La probabilidad es una estimación. El rendimiento del perfil es retrospectivo; no confirma rentabilidad futura. La decisión registrada del motor no cambia al revisar el precio.</p></section>';
 }
-
 
 let rcVista="btts",rcPanels={},rcError=false,rcTexto=null,rcBusy=false,rcCambio="",rcUltimo="";
 const rcFecha=d=>/^\d{4}-\d\d-\d\d$/.test(d)?d.split("-").reverse().join("/"):"—";
@@ -3946,23 +4072,28 @@ function rcPortada(d,picks,fecha){
  (b?.n?'<details><summary>Simulación retrospectiva de las reglas BTTS actuales</summary><p>'+b.ganados+' de '+b.n+' · ROI '+rcPct(b.roi)+' · '+rcFecha(b.desde)+' a '+rcFecha(b.hasta)+'. El período y la selección difieren de las alertas emitidas. Los cálculos que usan el histórico completo por grupo pueden incorporar etiquetas reconstruidas.</p></details>':'')+
  '</section><p class="je-desc">18+ · Existe riesgo de pérdida. Una alerta enviada documenta una decisión anterior. JUGAR / EVITAR sigue en evaluación.</p>';
 }
+const RB_NAV_ES = [
+ ["Mercados", [["btts","Ambos marcan"],["combo","Combinada"],["o25","Over 2.5"],["o15","Over 1.5"],["btts_no","Ambos NO marcan"],["ht05","1T Over 0.5"],["ht15","1T Over 1.5"],["score","Marcador exacto"]]],
+ ["VIP y control", [["vip","Selección VIP"],["vipcombo","VIP Combinada"],["vipgol","VIP Over 2.5"],["america","América"],["rango","En su rango"],["comodin","Comodín"],["decidir","Jugar / Evitar"],["inicio","Resumen"],["control","Control del sistema"],["stats","Estadísticas"]]]
+];
+const RB_PARENT = {bttsdetalle:"btts",combodetalle:"combo",vipdetalle:"vip"};
+function rbTabActive(){return RB_PARENT[rcVista]||rcVista;}
 function rcNav(){
- const principales=["btts","combo","vip","america"];
- const mas=TABS.filter(t=>!principales.includes(t.id));
- document.getElementById("tabs").innerHTML=principales.map(id=>TABS.find(t=>t.id===id)).map(t=>
-   '<button class="tab-btn '+(t.id===rcVista?'active':'')+'" aria-pressed="'+(t.id===rcVista)+'" data-tab="'+t.id+'" onclick="switchTab(\''+t.id+'\')">'+t.label+'</button>').join("")+
- '<select aria-label="Más secciones" id="rcMas" onchange="if(this.value)switchTab(this.value)"><option value="">Más secciones</option>'+mas.map(t=>'<option value="'+t.id+'" '+(t.id===rcVista?'selected':'')+'>'+t.label+'</option>').join("")+'</select>';
+ const el=document.getElementById("tabs");if(!el)return;
+ el.innerHTML=RB_NAV_ES.map(([group,items])=>'<div class="rb-navrow"><span class="rb-navlabel">'+group+'</span><div class="rb-navitems">'+items.map(([id,label])=>{
+  const active=rbTabActive()===id;
+  return '<button type="button" class="tab-btn '+(active?"active":"")+'" aria-pressed="'+active+'" data-tab="'+id+'" onclick="switchTab(\''+id+'\')">'+label+'</button>';
+ }).join("")+'</div></div>').join("");
 }
 function switchTab(id){
  if(!TABS.some(t=>t.id===id)||typeof rcPanels[id]!=="function")return;
  const app=document.getElementById("app");
  rcVista=id;
- document.querySelectorAll(".tab-btn").forEach(b=>{b.classList.toggle("active",b.dataset.tab===id);b.setAttribute("aria-pressed",String(b.dataset.tab===id));});
- const mas=document.getElementById("rcMas");
- if(mas)mas.value=Array.from(mas.options).some(o=>o.value===id)?id:"";
+ document.querySelectorAll(".tab-btn").forEach(b=>{b.classList.toggle("active",b.dataset.tab===rbTabActive());b.setAttribute("aria-pressed",String(b.dataset.tab===rbTabActive()));});
  const advertencia=id==="vipdetalle"||id==="vipcombo"||id==="vipgol"||id==="stats"?'<p class="je-desc">Los históricos por grupo pueden incluir atribuciones reconstruidas. Para las alertas recientes con etiqueta de envío consulta <button class="je-link" onclick="switchTab(\'control\')">Control del sistema</button>.</p>':"";
  const tab=rcPanels[id]();
- app.innerHTML='<div class="tab-panel active" id="panel-'+id+'">'+advertencia+tab+'</div>';
+ const back=RB_PARENT[id]?`<div class="rb-legacy-back"><button class="rb-histlink" type="button" onclick="switchTab('${RB_PARENT[id]}')">← Volver al listado</button><b>${vipEsc(TABS.find(t=>t.id===id)?.label||"Historial")}</b></div>`:"";
+ app.innerHTML='<div class="tab-panel active" id="panel-'+id+'">'+back+advertencia+tab+'</div>';
  try{aplicarPlegables()}catch(err){console.error(err)}
  if(id==="stats"&&DATA&&typeof Chart!=="undefined")renderChart(DATA.serie_diaria);
  if(id==="vipdetalle")vipInitCurva();
@@ -7540,9 +7671,9 @@ function render(data){
   const fechaManana = data.manana_referencia || "";
   const fechaPasado = data.pasado_manana_referencia || "";
   const DIAS_DEF = [
-    {id: "hoy", label: "Corte", fecha: fechaHoy},
-    {id: "manana", label: "Día +1", fecha: fechaManana},
-    {id: "pasado", label: "", fecha: fechaPasado},
+    {id: "hoy", label: "Hoy", fecha: fechaHoy},
+    {id: "manana", label: "Mañana", fecha: fechaManana},
+    {id: "pasado", label: "Pasado mañana", fecha: fechaPasado},
   ];
   const contarDia = (fecha) => picksTodas.filter(p => (p.fecha_partido || p.fecha) === fecha).length;
   const diasTabsEl = document.getElementById("diasTabs");
@@ -7550,8 +7681,8 @@ function render(data){
     diasTabsEl.innerHTML = DIAS_DEF.map(d => {
       const n = contarDia(d.fecha);
       const fechaCorta = d.fecha ? rcFecha(d.fecha).slice(0,5) : "";
-      return `<button class="dia-btn ${d.id===DIA_SELECCIONADO?'active':''}" onclick="cambiarDia('${d.id}')">
-        ${d.label ? d.label + " " : ""}<span style="opacity:.6;font-weight:400;">${fechaCorta}</span><span class="dia-count">(${n})</span>
+      return `<button type="button" class="dia-btn ${d.id===DIA_SELECCIONADO?'active':''}" aria-pressed="${d.id===DIA_SELECCIONADO}" onclick="cambiarDia('${d.id}')">
+        <span>${d.label}</span><span class="rb-date">${fechaCorta}</span><span class="rb-count" title="${n} partidos">${n}</span>
       </button>`;
     }).join("");
   }
