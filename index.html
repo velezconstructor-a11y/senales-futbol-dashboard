@@ -2214,7 +2214,7 @@ function vistaProb(p,k){
  const cap=Date.parse(snap?.captura),ini=Date.parse(snap?.inicio);
  const zona=t=>typeof t==="string"&&/(?:Z|[+-]\d\d:\d\d)$/.test(t);
  const valida=!!dia&&snap?.dia===dia&&String(snap.inicio||"").slice(0,10)===dia&&zona(snap.captura)&&zona(snap.inicio)&&Number.isFinite(cap)&&Number.isFinite(ini)&&cap<ini;
- const a=valida?snap?.variantes?.A?.[k]:null;
+ const a=valida?(k==="no"?(typeof snap?.variantes?.A?.btts==="number"?1-snap.variantes.A.btts:null):snap?.variantes?.A?.[k]):null;
  const pA=typeof a==="number"&&Number.isFinite(a)&&a>=0&&a<=1?a:null;
  // Historical variants remain frozen in the private JSON. No quote-based or uncalibrated fallback.
  return {original:null,v1:null,v2:pA,pct:pA,fuente:pA!=null?"Deportiva":"Sin dato"};
@@ -3811,7 +3811,7 @@ function rxCheck(p){
  const items=p.chk.i,missing=items.filter(x=>x[1]==null||x[3]==null).length;
  return {n,full:missing===0,missing,failed:items.filter(x=>x[1]!=null&&x[3]===false).map(x=>x[0])};
 }
-function rxAlert(p,k){return k==="combo"?!!p.alerta_combo:!!p.alerta_btts;}
+function rxAlert(p,k){return k==="combo"?!!p.alerta_combo:k==="o25"?!!p.alerta_o25:k==="no"?false:!!p.alerta_btts;}
 function rxGroup(p,k){
  if(k==="btts"&&String(p.vip_grupo)==="1")return "Corona";
  if(k==="combo"&&String(p.vip_combo_grupo)==="2")return "Foxtrot";
@@ -3821,8 +3821,9 @@ function rxGroup(p,k){
  return "";
 }
 function rxVipGrupo(p,k){
- const g=k==="btts"?p.vip_grupo:p.vip_combo_grupo;
- if(g==null)return false;
+ const g=k==="btts"?p.vip_grupo:k==="o25"?p.vip_o25_grupo:p.vip_combo_grupo;
+ if(g==null||k==="no")return false;
+ if(k==="o25")return vipEstadoO25(g)==="tg";
  const gs=k==="btts"?DATA?.vip_btts?.politica?.grupos_telegram:DATA?.vip_goles?.politica?.combo_grupos_telegram;
  return Array.isArray(gs)&&gs.some(x=>String(x)===String(g));
 }
@@ -3832,7 +3833,7 @@ function rxObs(p,k){
    (Array.isArray(p.obs_senales)&&p.obs_senales.some(t=>(VIP_PRIORITARIAS[k]||[]).some(h=>h.clave===t)));
 }
 function rxState(p,k){
- const r=p["resultado_"+k],vip=rxAlert(p,k);
+ const r=k==="no"?(p.resultado_btts==null?null:!p.resultado_btts):p["resultado_"+k],vip=rxAlert(p,k);
  if(r===true)return {t:"Ganada",cls:"rx-win",final:true};
  if(r===false)return {t:"Perdida",cls:"rx-loss",final:true};
  if(vip)return {t:"Alerta VIP registrada",cls:"",final:false};
@@ -3880,7 +3881,7 @@ function rxCohortShort(c,k){
 }
 function rxNombre(p,k){
  const key=p["motivo_"+k],nom=rxGroup(p,k);
- const map=k==="btts"?ETIQUETAS_BTTS:ETIQUETAS_COMBO;
+ const map=k==="btts"?ETIQUETAS_BTTS:k==="o25"?ETIQUETAS_O25:k==="no"?{}:ETIQUETAS_COMBO;
  const actual=key&&!/^(ninguno|candado|—)/.test(key)?nombreCortoSenal(map,key):"";
  return {nom,actual};
 }
@@ -3979,7 +3980,7 @@ function rxDetail(p,k,cs){
  const raw=k==="btts"?p.nivel_final:p.senal_btts_o25;
  return '<details class="rx-details"><summary>Ver análisis del partido</summary><div class="rx-detailbody">'+
   '<div class="rb-detail-folds"><div class="rb-detail-box"><h3>Cuota de tu casa · simulación</h3><div class="rx-priceline"><label>Cuota directa <input class="rx-priceinput" data-rx-input inputmode="decimal" autocomplete="off" maxlength="8" placeholder="1,65" value="'+(qManual!=null?rxFmt(qManual):"")+'" oninput="rxManual(this)"></label><span>Equilibrio deportivo: <b>'+rxFmt(rxMin(prob))+'</b></span></div>'+
-  '<output class="rx-out" data-rx-out aria-live="polite">'+vipEsc(rxManualText(p,k,qManual||(k==="btts"?ref:null),cs))+'</output><p class="rx-help">El valor es una estimación del modelo deportivo, no un ROI realizado. '+(k==="combo"?"Introduce la cuota conjunta de la casa; la referencia estimada no se usa para el VE. ":"")+'La simulación no modifica el VIP ni verifica una cuota disponible.</p>'+
+  '<output class="rx-out" data-rx-out aria-live="polite">'+vipEsc(rxManualText(p,k,qManual||(k!=="combo"?ref:null),cs))+'</output><p class="rx-help">El valor es una estimación del modelo deportivo, no un ROI realizado. '+(k==="combo"?"Introduce la cuota conjunta de la casa; la referencia estimada no se usa para el VE. ":"")+'La simulación no modifica el VIP ni verifica una cuota disponible.</p>'+
   (movement?'<p>'+vipEsc(movement)+'</p>':"")+
   (k==="btts"&&revQ(p.detalle_partido?.comparador?.btts?.max_api)?'<p>Mayor cuota observada por API: '+rxFmt(p.detalle_partido.comparador.btts.max_api)+' · '+vipEsc(p.detalle_partido.comparador.btts.casa_max_api||"")+' · pendiente de verificar.</p>':"")+
   '</div><div class="rb-detail-box"><h3>Estadísticas deportivas</h3>'+rxStatsTable(p)+(soccer?'<p>'+soccer+'</p>':"")+
@@ -3990,7 +3991,7 @@ function rxDetail(p,k,cs){
 }
 function rxCard(p,k,cs){
  const st=rxState(p,k),v=rxP(p,k),ref=rxRefQ(p,k),manual=rxPrices.get(p)?.[k]??null;
- const q=manual??(k==="btts"?ref:null),ev=rxValue(v.prob,q),c=rxCheck(p),pr=rxProfile(p);
+ const q=manual??(k!=="combo"?ref:null),ev=rxValue(v.prob,q),c=rxCheck(p),pr=rxProfile(p);
  const h=revHist(p,k),nam=rxNombre(p,k),sig=nam.actual||nam.nom||"Sin señal activa";
  const hist=h?.[0]?Number(h[0])+" partidos · <b>"+rxFmt(Number(h[1]),1)+"%</b> acierto · ROI <b class='"+rxClass(Number(h[2]))+"'>"+rxSigned(Number(h[2]))+"</b>"+(k==="combo"?" est.":"")+rrFilaDesde(rrRegistro(DATA,RR_MK[k],p["motivo_"+k])):"";
  const prof=pr.ofensivo?"Perfil ofensivo":pr.frecuente?"BTTS frecuente":"";
@@ -4016,11 +4017,11 @@ function rxCard(p,k,cs){
 }
 function rxManual(el){
  const card=el.closest(".rx-card"),p=PICKS_DIA[Number(card.dataset.rxIndex)],k=card.dataset.rxMarket;
- if(!p||!["btts","combo"].includes(k))return;
+ if(!p||!["btts","combo","o25","no"].includes(k))return;
  const value=el.value.trim(),q=jeLeer(value),invalid=value!==""&&q==null;
  el.setAttribute("aria-invalid",String(invalid));
  const v=rxPrices.get(p)||{};delete v[k];if(q!=null)v[k]=q;rxPrices.set(p,v);
- const ref=rxRefQ(p,k),prob=rxP(p,k).prob,eff=q??(k==="btts"?ref:null),ev=rxValue(prob,eff);
+ const ref=rxRefQ(p,k),prob=rxP(p,k).prob,eff=q??(k!=="combo"?ref:null),ev=rxValue(prob,eff);
  const put=(s,t)=>{const x=card.querySelector(s);if(x)x.textContent=t;};
  put("[data-rx-qlabel]",q!=null?"Cuota ingresada":k==="combo"?"Cuota estimada":"Cuota referencia");
  put("[data-rx-q]",rxFmt(q??ref));put("[data-rx-ref]",q!=null&&ref?"Ref. "+rxFmt(ref):"");
@@ -4097,7 +4098,7 @@ function rcPortada(d,picks,fecha){
 }
 const RB_NAV_ES = [
  ["Mercados", [["btts","Ambos marcan"],["combo","Combinada"],["o25","Over 2.5"],["o15","Over 1.5"],["btts_no","Ambos NO marcan"],["ht05","1T Over 0.5"],["ht15","1T Over 1.5"],["score","Marcador exacto"]]],
- ["VIP y control", [["vip","Selección VIP"],["vipcombo","VIP Combinada"],["vipgol","VIP Over 2.5"],["america","América"],["rango","En su rango"],["comodin","Comodín"],["decidir","Jugar / Evitar"],["inicio","Resumen"],["control","Control del sistema"],["stats","Estadísticas"]]]
+ ["VIP y control", [["vip","VIP BTTS"],["vipcombo","VIP Combinada"],["vipgol","VIP Over 2.5"],["america","América"],["rango","En su rango"],["comodin","Comodín"],["decidir","Jugar / Evitar"],["inicio","Resumen"],["control","Control del sistema"],["stats","Estadísticas"]]]
 ];
 const RB_PARENT = {bttsdetalle:"btts",combodetalle:"combo",vipdetalle:"vip"};
 function rbTabActive(){return RB_PARENT[rcVista]||rcVista;}
@@ -4706,7 +4707,7 @@ function vipNombresO25Tg(){
   return L.length > 1 ? L.slice(0, -1).join(", ") + " y " + L[L.length - 1] : (L[0] || "");
 }
 // 28 nov 2026: vista elegida en cada pestaña VIP ("vip" = lo que se envía, "obs" = en observación). Se conserva al refrescar.
-const VIP_SUB = {vip: "vip", vipgol: "vip", vipcombo: "vip"};
+const VIP_SUB = {vip: "vip", vipgol: "vip", vipcombo: "vip", america: "vip"};
 let PICKS_DIA = [];
 function cambiarSubVip(tab, sub){
   VIP_SUB[tab] = sub;
@@ -7776,7 +7777,7 @@ function rrEstadisticas(d,m=null){
 function rrPartidos(picks,k){
  const rows=[...picks].sort((a,b)=>(Number(a['resultado_'+k]!=null)-Number(b['resultado_'+k]!=null))||((vistaProb(b,k).v2??-1)-(vistaProb(a,k).v2??-1)));
  if(!rows.length)return '<div class="empty">Sin partidos en esta vista.</div>';
- if(k==="btts"||k==="combo")return '<div class="rx-list">'+rows.map(p=>rxCard(p,k,[])).join("")+'</div>';
+ if(["btts","combo","o25","no"].includes(k))return '<div class="rx-list">'+rows.map(p=>rxCard(p,k,[])).join("")+'</div>';
  return '<div class="match-list">'+rows.map(p=>{
   const q=k==="no"?p.cuota_btts_no:k==="ht15"?p.cuota_ht_over15:k==="ht05"?p.cuota_ht_over05:p["cuota_"+k];
   const r=k==="no"?p.resultado_btts==null?null:!p.resultado_btts:k==="ht15"?p.resultado_over15_ht:p["resultado_"+k];
@@ -7790,12 +7791,13 @@ function rrMercado(d,picks,k,detail=false){
  const m=RR_MK[k], label=RR_LABEL[m];
  return (detail?rrEstadisticas(d,m):'<section><p class="section-title">'+vipEsc(label)+' · partidos del día</p>'+rrPartidos(picks,k)+'</section><details class="lista-todos"><summary>Señales y resultados desde el alta</summary>'+rrEstadisticas(d,m)+'</details>');
 }
-function rrObservacionesDia(d,picks,k,soloPrioridad){
+function rrObservacionesDia(d,picks,k,soloPrioridad,soloAmerica=false){
  const dia={hoy:d.hoy_referencia,manana:d.manana_referencia,pasado:d.pasado_manana_referencia}[DIA_SELECCIONADO]||d.hoy_referencia;
  const L=[...(d.obs_senales?.senales||[]).filter(x=>x.mercado===k),
    ...(d.observacion_vip?.grupos||[]).filter(x=>x.mercado===k).map(x=>({...x,clave:"grupo_"+x.grupo,desde:d.observacion_vip.desde,registrada:true}))];
  const rows=[];
  for(const x of L)for(const p of x.proximos||[]){if(p.fecha!==dia||p.enviado)continue;
+  if(soloAmerica&&!picks.some(a=>a.liga===p.liga&&String(a.local)+" vs "+String(a.visitante)===p.partido))continue;
   if(soloPrioridad&&!(VIP_PRIORITARIAS[k]||[]).some(g=>g.clave===x.clave)&&!/imperio|franja|9de9|corona|ajuste|doble_ataque/i.test(x.clave)&&!(x.prueba?.n>=30&&x.prueba.roi>0))continue;
   rows.push({x,p});
  }
@@ -7836,7 +7838,7 @@ function rrCuota(d,picks,k){
 function rrVip(d,picks,k){
  const tab=k==="btts"?"vip":k==="combo"?"vipcombo":"vipgol", sub=VIP_SUB[tab]||"vip",m=RR_MK[k];
  const title=k==="btts"?"VIP Ambos Marcan":k==="combo"?"VIP Combinada":"VIP Over 2.5";
- const botones=[["vip","VIP"],["obs","Observación"],["prio","Observación prioritaria"],["cmin","Cuota mínima"]].map(([id,l])=>'<button type="button" class="rb-pill" aria-pressed="'+(id===sub)+'" onclick="cambiarSubVip(\''+tab+'\',\''+id+'\')">'+l+'</button>').join("");
+ const botones=[["vip","VIP"],["obs","Observación"],["prio","Prioritarias"],["cmin","Cuota mínima"]].map(([id,l])=>'<button type="button" class="rb-pill" aria-pressed="'+(id===sub)+'" onclick="cambiarSubVip(\''+tab+'\',\''+id+'\')">'+l+'</button>').join("");
  const rows=rrRows(d).filter(z=>z.mercado===m);
  let body="";
  if(sub==="cmin")body=rrCuota(d,picks,k);
@@ -7872,6 +7874,15 @@ function rrAmerica(d,picks,dia){
  if(rrValida(d))for(const [m,ss] of Object.entries(d.rendimiento_real.america_hist||{}))for(const [s,z] of Object.entries(ss))L.push({tipo:"senal",mercado:m,clave:s,n:z[0],acierto:z[1],roi:z[2],desde:z[3],cuota:z[4],ganados:z[5],equilibrio:z[5]?z[0]/z[5]:null,origen:"solo ligas de América · "+(rrRegistro(d,m,s)?.origen||"alta sin certificar"),estado:z[0]<30?"muestra corta":z[2]>0?"positivo":"ROI no positivo",precio:m==="Combinada"?"estimado":"referencia"});
  return (d.america_dia&&!d.america_dia.error?amListaUnificada(d.america_dia,dia,daytxt):'<div class="empty">Sin lista de América.</div>')+amContinental(d,dia,daytxt)+rrAvisoDatos(d)+
  '<details class="lista-todos"><summary>Todos los partidos de América · '+P.length+'</summary>'+rrPartidos(P,"btts")+'</details><details class="lista-todos"><summary>Combinada · '+P.length+' partidos</summary>'+rrPartidos(P,"combo")+'</details><details class="lista-todos"><summary>Ambos NO marcan · '+P.length+' partidos</summary>'+rrPartidos(P,"no")+'</details>'+rrTabla(d,L,"Señales · solo encuentros de América desde su alta");
+}
+
+function rrAmericaUniforme(d,picks,dia){
+ const sub=VIP_SUB.america||"vip", P=picks.filter(p=>p.america);
+ const nav='<section><p class="section-title">VIP América</p><div class="rb-filterrow">'+[["vip","VIP"],["obs","Observación"],["prio","Prioritarias"],["cmin","Cuota mínima"]].map(([id,l])=>'<button class="rb-pill" aria-pressed="'+(id===sub)+'" onclick="cambiarSubVip(\'america\',\''+id+'\')">'+l+'</button>').join("")+'</div></section>';
+ if(sub==="vip")return nav+rrAmerica(d,picks,dia);
+ if(sub==="cmin")return nav+['btts','combo','o25'].map(k=>rrCuota(d,P,k)).join("");
+ if(sub==="prio")return nav+['btts','combo','o25'].map(k=>'<p class="section-title">'+RR_LABEL[RR_MK[k]]+'</p>'+rrObservacionesDia(d,P,k,true,true)).join("");
+ return nav+amContinental(d,dia,DIA_SELECCIONADO)+['btts','combo','o25'].map(k=>'<p class="section-title">'+RR_LABEL[RR_MK[k]]+'</p>'+rrObservacionesDia(d,P,k,false,true)).join("");
 }
 
 function render(data){
@@ -7954,11 +7965,11 @@ function render(data){
     inicio: () => rcPortada(data,picks,diaElegido.fecha),
     decidir: () => jePanel(data,picks),
     control: () => rbControl(data)+rrCalidad(data)+rrTabla(data,rrRows(data).filter(z=>["alertas registradas","alerta con etiqueta","alertas sin atribución"].includes(z.tipo)),"Alertas desde la primera emisión"),
-    vip: () => rxListado(data,picks,rxVipMarket,"vip"),
+    vip: () => rrVip(data,picks,"btts"),
     vipdetalle: () => rrVip(data,picks,"btts"),
     vipgol: () => rrVip(data,picks,"o25"),
     vipcombo: () => rrVip(data,picks,"combo"),
-    america: () => rrAmerica(data,picks,diaElegido.fecha),
+    america: () => rrAmericaUniforme(data,picks,diaElegido.fecha),
     comodin: () => renderComodin(data,diaElegido.fecha),
     rango: () => rrRango(data),
     btts_no: () => rrMercado(data,picks,"no"),
