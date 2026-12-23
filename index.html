@@ -887,17 +887,8 @@ function esValidadaReal(motivo){
 }
 
 function notaLigaConfianza(p){
-  // Nota dinamica de confianza por liga (calculada en vivo por backtest.py
-  // segun el ROI real acumulado de BTTS en esa liga - no es una lista
-  // fija, se recalcula sola en cada corrida). Se muestra en TODOS los
-  // mercados, no solo BTTS, porque el riesgo de la liga en si aplica
-  // igual sin importar el mercado que se este mirando.
-  if(p.liga_confianza === "alta"){
-    return ' · <span title="Esta liga viene con ROI positivo real en BTTS (minimo 15 casos)" style="color:var(--win);">🟢 liga de confianza alta</span>';
-  }
-  if(p.liga_confianza === "baja"){
-    return ' · <span title="Esta liga viene con perdidas fuertes reales en BTTS (minimo 15 casos)" style="color:var(--loss);">🔴 liga de riesgo alto</span>';
-  }
+  // La confianza genérica derivada de BTTS no es evidencia para otro mercado.
+  // Las fichas muestran perfiles explícitos señal × liga × mercado.
   return "";
 }
 
@@ -2637,7 +2628,7 @@ function revFicha(p,k,extra=""){
     row(st?'<b>Estadísticas L/V:</b> '+st+(fuente&&(n(s.xg_local)!=null||n(s.xg_visitante)!=null)?" · xG "+fuente:""):"")+
     row(injury?"<b>Bajas API:</b> "+injury:"")+
     row(movimiento)+extra;
-  return '<div class="rev-ficha"><div class="rb-main">'+head+'</div>'+rgDetalles(p,k)+rrCoincidencias(p,k)+'<details class="rb-fold"><summary>Ver análisis del partido</summary><div class="rb-body">'+body+'</div></details></div>';
+  return '<div class="rev-ficha"><div class="rb-main">'+head+'</div>'+rrLigaFicha(p,k)+rgDetalles(p,k)+rrCoincidencias(p,k)+'<details class="rb-fold"><summary>Ver análisis del partido</summary><div class="rb-body">'+body+'</div></details></div>';
 }
 function revAmDetalle(p,fecha){
   const matches=(DATA?.picks_hoy||[]).filter(x=>String(x.fecha_partido||x.fecha).slice(0,10)===fecha&&
@@ -4021,7 +4012,7 @@ function rxCard(p,k,cs){
  '<div class="rx-metric"><small data-rx-qlabel>'+(manual?"Cuota ingresada":k==="combo"?"Cuota estimada":"Cuota referencia")+'</small><strong data-rx-q>'+rxFmt(manual??ref)+'</strong><small data-rx-ref>'+(manual&&ref?"Ref. "+rxFmt(ref):"")+'</small></div>'+
  '<div class="rx-metric"><small>VE estimado</small><strong data-rx-ve class="'+rxClass(ev)+'">'+rxSigned(ev)+'</strong><small data-rx-vlabel>'+(ev==null?(k==="combo"?"Falta cuota directa":"Sin prob. deportiva"):"Equilibrio "+rxFmt(rxMin(v.prob)))+'</small></div></div>'+
  (stats?'<div class="rx-stats">'+stats+'</div>':"")+(mini?'<div class="rx-profileline">Perfil similar: '+mini+' <span title="Auditoría retrospectiva fija hasta 20 de diciembre">(al 20/12)</span></div>':"")+
- '</div>'+rgDetalles(p,k)+rrCoincidencias(p,k)+rxDetail(p,k,cs)+'</article>';
+ '</div>'+rrLigaFicha(p,k)+rgDetalles(p,k)+rrCoincidencias(p,k)+rxDetail(p,k,cs)+'</article>';
 }
 function rxManual(el){
  const card=el.closest(".rx-card"),p=PICKS_DIA[Number(card.dataset.rxIndex)],k=card.dataset.rxMarket;
@@ -7675,6 +7666,28 @@ const RR_MK={btts:"BTTS",combo:"Combinada",o25:"Over 2.5",o15:"Over 1.5",ht05:"H
 const RR_KEY={BTTS:"btts",Combinada:"combo","Over 2.5":"o25","Over 1.5":"o15",HT05:"ht05","BTTS NO":"no",HT15:"ht15"};
 const RR_LABEL={BTTS:"Ambos marcan",Combinada:"Combinada","Over 2.5":"Over 2.5","Over 1.5":"Over 1.5",HT05:"1T Over 0.5","BTTS NO":"Ambos NO marcan",HT15:"1T Over 1.5"};
 const rrValida=d=>d?.rendimiento_real?.version==="real-1"&&!d.rendimiento_real.error;
+function rrLigaNorm(v){return String(v||"").trim().replace(/\s+/g," ").toLowerCase();}
+function rrLigaFicha(p,k){
+ const d=DATA,m=RR_MK[k], dia=String(p.fecha_partido||p.fecha||"").slice(0,10);
+ if(!rrValida(d)||p.copa_liga===true||p.copa_liga===1||p.copa_liga==="True")return "";
+ const tags=new Set(String(p["motivos_"+k+"_todos"]||"").split("|").map(x=>x.trim()).filter(Boolean));
+ if(p["motivo_"+k])tags.add(p["motivo_"+k]);
+ const L=(d.rendimiento_real.perfiles_liga||[]).filter(x=>x.mercado===m&&dia>=x.desde&&rrLigaNorm(x.liga)===rrLigaNorm(p.liga)&&tags.has(x.senal));
+ if(!L.length)return "";
+ return '<div class="rg-details" style="padding:8px 16px;border-left:2px solid var(--amber);margin:5px 0"><b style="color:var(--amber)">Liga en seguimiento · '+L.length+' perfil'+(L.length>1?'es':'')+'</b>'+L.map(x=>'<div class="rg-row">'+vipEsc(nombreCortoSenal(k==="combo"?ETIQUETAS_COMBO:ETIQUETAS_BTTS,x.senal))+' · desde '+vipEsc(x.desde)+' · '+(x.n?x.n+' p. · '+rrPct(x.acierto)+' acierto · ROI '+rrRoi(x.roi)+(x.precio==="estimado"?' est.':''):'sin partidos liquidados')+' · '+vipEsc(x.estado)+'</div>').join("")+'<div class="rg-caption">Registro desde el alta del perfil · no modifica el VIP.</div></div>';
+}
+function rrLigasTabla(d,m=null){
+ const A=(d?.rendimiento_real?.perfiles_liga||[]).filter(x=>!m||x.mercado===m);
+ if(!A.length)return "";
+ const p=x=>x?.n?x.n+" p. · "+rrPct(x.acierto)+" · "+rrRoi(x.roi):"sin partidos liquidados";
+ return '<section><p class="section-title">Señales por liga · seguimiento prospectivo</p><p class="vip-dim">Hipótesis elegidas el 23/12/2026. Los resultados anteriores a esa fecha no cuentan en este apartado. Combinada usa referencia estimada.</p><div class="vip-scroll"><table class="cmp-table"><thead><tr><th>Liga / señal</th><th>Mercado</th><th>Desde</th><th>En esta liga</th><th>Fuera de la liga (mismo período)</th><th>Estado</th></tr></thead><tbody>'+A.map(x=>'<tr><td style="white-space:normal"><b>'+vipEsc(x.liga)+'</b><div>'+vipEsc(nombreCortoSenal(x.mercado==="Combinada"?ETIQUETAS_COMBO:ETIQUETAS_BTTS,x.senal))+'</div>'+rrDetalle(x)+'</td><td>'+vipEsc(RR_LABEL[x.mercado]||x.mercado)+'</td><td>'+vipEsc(x.desde)+'</td><td>'+p(x)+'</td><td>'+p(x.fuera)+'</td><td>'+vipEsc(x.estado)+'</td></tr>').join("")+'</tbody></table></div></section>';
+}
+function rrCalidad(d){
+ const q=d?.rendimiento_real?.calidad;
+ if(!q)return "";
+ return '<section><p class="section-title">Calidad del historial</p><details class="lista-todos"><summary>Revisión de datos y cuotas</summary><div class="rg-body">'+
+ [['Liquidados BTTS',q.liquidados_btts],['Sin fecha de partido verificable',q.sin_fecha_liquidados],['Copas evaluadas con estadísticas prestadas',q.copa_estimada_liquidados],['Sin cuota BTTS válida en referencia',q.sin_cuota_btts],['Referencia distinta de inicial (de '+vipN(q.con_dos_cuotas_btts)+')',q.referencias_btts_distintas],['Referencia distinta de alerta (de '+vipN(q.con_cuota_alerta_btts)+')',q.alerta_btts_distinta],['Resultados que no cuadran con marcador',Object.values(q.inconsistencias_resultado||{}).reduce((a,b)=>a+b,0)]].map(([l,n])=>'<div class="rg-row"><b>'+vipEsc(l)+'</b> · '+vipN(n)+'</div>').join("")+'<p class="vip-dim">Cuota de alerta nunca se sustituye por una cuota de referencia posterior. Las señales históricas sin sello no son alertas reales.</p>'+(q.combo_reestimacion?'<p class="vip-dim">Combinada anterior al 05/12: '+vipN(q.combo_reestimacion.n)+' partidos. Valoración estimada: fórmula anterior '+rrRoi(q.combo_reestimacion.roi_formula_anterior)+' · fórmula vigente '+rrRoi(q.combo_reestimacion.roi_formula_vigente)+'. Ninguna es prueba de precio conjunto ejecutado.</p>':"")+'</div></details></section>';
+}
 function rrRegistro(d,m,s){return rrValida(d)?d.rendimiento_real.senales?.[m]?.[s]||null:null;}
 function rrCoincidencias(p,k){
  const mk=RR_MK[k], d=DATA;
@@ -7683,7 +7696,7 @@ function rrCoincidencias(p,k){
  const L=[...new Set(String(raw||"").split("|").map(x=>x.trim()))].filter(s=>s&&s!==s0).map(s=>({s,z:rrRegistro(d,mk,s)})).filter(x=>x.z?.n>=30&&x.z.roi>0&&!x.z.origen?.includes("no certificada"));
  if(!L.length)return "";
  L.sort((a,b)=>(Number(b.z.estado==="positivo en varias etapas")-Number(a.z.estado==="positivo en varias etapas"))||b.z.roi-a.z.roi);
- return '<details class="rg-details"><summary>Señales adicionales · '+L.length+' con ROI positivo desde alta</summary><div class="rg-body">'+L.map(({s,z})=>'<div class="rg-row"><b>'+vipEsc(rrNombre(d,{clave:s,mercado:mk}))+'</b> · '+z.n+' p. · '+rrPct(z.acierto)+' · ROI '+rrRoi(z.roi)+(mk==="Combinada"?" est.":"")+rrFilaDesde(z)+'<div class="rg-caption">'+vipEsc(z.estado)+' · señal completa, no necesariamente su rango fijo</div></div>').join("")+'</div></details>';
+ return '<details class="rg-details"><summary>Señales adicionales · '+L.length+' con ROI histórico positivo desde alta</summary><div class="rg-body">'+L.map(({s,z})=>'<div class="rg-row"><b>'+vipEsc(rrNombre(d,{clave:s,mercado:mk}))+'</b> · '+z.n+' p. · '+rrPct(z.acierto)+' · ROI '+rrRoi(z.roi)+(mk==="Combinada"?" est.":"")+rrFilaDesde(z)+'<div class="rg-caption">'+vipEsc(z.estado)+' · señal completa, no necesariamente su rango fijo</div></div>').join("")+'</div></details>';
 }
 function rrNombre(d,z){
  if(z.nombre)return z.nombre;
@@ -7698,7 +7711,7 @@ const rrPct=v=>rrNum(v)?vipFmt(v,1,false)+"%":"—";
 const rrRoi=v=>rrNum(v)?'<b style="color:'+vipCol(v)+'">'+vipPct(v)+'</b>':"—";
 function rrFilaDesde(z){
  if(!z)return "";
- return ' · desde '+vipEsc(z.desde||"sin fecha")+(z.origen?.includes("no certificada")?" · alta no certificada":"");
+ return ' · desde '+vipEsc(z.desde||"sin fecha")+(z.origen?.includes("no certificada")?" · alta no certificada":z.origen?.includes("sin sello")?" · etiqueta histórica":"");
 }
 function rrRows(d){
  if(!rrValida(d))return [];
@@ -7722,7 +7735,7 @@ function rrRows(d){
  }
  return L;
 }
-const RR_TIPOS=["senal","rango fijo","alerta con etiqueta","alertas sin atribución","alertas registradas","observación registrada","observación original congelada","observación capturada","seguimiento desde alta","umbral registrado","América Continental"];
+const RR_TIPOS=["senal","señal capturada","rango fijo","alerta con etiqueta","alertas sin atribución","alertas registradas","observación registrada","observación original congelada","observación capturada","seguimiento desde alta","umbral registrado","América Continental"];
 const rrTipo=t=>t==="senal"?"Señal completa":t==="rango fijo"?"Rango fijo":t==="umbral registrado"?"Umbral de cuota capturado":t;
 let rrFiltro={mercado:"todos",tipo:"todos",estado:"todos",texto:""};
 function rrCambiar(k,v){rrFiltro[k]=v;if(DATA)render(DATA);}
@@ -7749,10 +7762,10 @@ function rrTabla(d,L,titulo){
    '<td class="num">'+q+'</td><td style="white-space:normal;min-width:105px">'+vipEsc(z.estado||"")+'</td></tr>';
  };
  return '<section class="lista-fija"><p class="section-title">'+vipEsc(titulo)+'</p>'+(L.length?'<div class="vip-scroll rango-tabla"><table class="cmp-table"><thead><tr><th>Señal / modalidad</th><th>Mercado</th><th>Desde</th><th>Partidos</th><th>Acierto</th><th>ROI</th><th>Cuota equilibrio*</th><th>Lectura</th></tr></thead><tbody>'+L.map(row).join("")+'</tbody></table></div>':'<div class="empty">Sin resultados suficientes para este filtro.</div>')+
- '<p class="vip-dim" style="font-size:12px;margin:8px 0">* Equilibrio teórico según acierto observado (1 / acierto), no ROI garantizado ni prueba de que se haya obtenido ese precio. Las coincidencias entre señales no se suman. Combinada: ROI estimado cuando no existe cuota directa.</p></section>';
+ '<p class="vip-dim" style="font-size:12px;margin:8px 0">* Equilibrio teórico según acierto observado (1 / acierto), no ROI garantizado ni prueba de que se haya obtenido ese precio. Las coincidencias entre señales no se suman. Combinada: ROI estimado; las etiquetas históricas se valoran con fórmula vigente, no con un precio conjunto históricamente confirmado.</p></section>';
 }
 function rrAvisoDatos(d){
- return rrValida(d)?'<p class="je-desc">Corte '+vipEsc(d.rendimiento_real.corte)+' · solo desde la fecha de alta documentada o primera etiqueta disponible. Los casos sin fecha certificada se identifican. Registro prospectivo '+(d.rendimiento_real.registro_desde?'desde '+vipEsc(d.rendimiento_real.registro_desde.slice(0,16).replace("T"," "))+' · '+vipN(d.rendimiento_real.n_capturas)+' capturas':'aún no iniciado')+'. No se usa el histórico reconstruido anterior al alta.</p>':'<div class="empty">Falta la exportación de rendimiento real. Actualiza backtest.py y rendimiento_real.py y ejecuta el workflow. No se muestran cifras antiguas como si fueran reales.</div>';
+ return rrValida(d)?'<p class="je-desc">Corte '+vipEsc(d.rendimiento_real.corte)+' · solo desde la fecha de alta documentada o primera etiqueta disponible. Los casos sin fecha certificada se identifican. Registro prospectivo '+(d.rendimiento_real.registro_desde?'desde '+vipEsc(d.rendimiento_real.registro_desde.slice(0,16).replace("T"," "))+' · '+vipN(d.rendimiento_real.n_capturas)+' capturas':'aún no iniciado')+'. Las etiquetas históricas no tienen sello de captura; pueden haberse completado después. Solo «señal capturada» y «perfil por liga» validan la pertenencia antes del inicio. Copas con datos de liga prestados y fechas de partido no verificables se excluyen del historial principal.</p>':'<div class="empty">Falta la exportación de rendimiento real. Actualiza backtest.py y rendimiento_real.py y ejecuta el workflow. No se muestran cifras antiguas como si fueran reales.</div>';
 }
 function rrEstadisticas(d,m=null){
  const all=rrRows(d), ctrl=(k,opts)=>'<select aria-label="'+k+'" onchange="rrCambiar(\''+k+'\',this.value)" style="padding:7px;border:1px solid var(--border);background:#132d2c;color:var(--chalk);border-radius:6px">'+opts.map(([v,n])=>'<option value="'+vipEsc(v)+'" '+(rrFiltro[k]===v?"selected":"")+'>'+vipEsc(n)+'</option>').join("")+'</select>';
@@ -7920,7 +7933,7 @@ function render(data){
   rcPanels = {
     inicio: () => rcPortada(data,picks,diaElegido.fecha),
     decidir: () => jePanel(data,picks),
-    control: () => rbControl(data)+rrTabla(data,rrRows(data).filter(z=>["alertas registradas","alerta con etiqueta","alertas sin atribución"].includes(z.tipo)),"Alertas desde la primera emisión"),
+    control: () => rbControl(data)+rrCalidad(data)+rrTabla(data,rrRows(data).filter(z=>["alertas registradas","alerta con etiqueta","alertas sin atribución"].includes(z.tipo)),"Alertas desde la primera emisión"),
     vip: () => rxListado(data,picks,rxVipMarket,"vip"),
     vipdetalle: () => rrVip(data,picks,"btts"),
     vipgol: () => rrVip(data,picks,"o25"),
@@ -7938,7 +7951,7 @@ function render(data){
     ht05: () => rrMercado(data,picks,"ht05")+historialHt05(),
     ht15: () => rrMercado(data,picks,"ht15"),
     score: () => renderMarcadorExacto(picks,null),
-    stats: () => rrEstadisticas(data),
+    stats: () => rrLigasTabla(data)+rrEstadisticas(data),
 
   };
 
