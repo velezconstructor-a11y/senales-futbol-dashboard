@@ -7796,12 +7796,31 @@ function rrObservacionesDia(d,picks,k,soloPrioridad){
    ...(d.observacion_vip?.grupos||[]).filter(x=>x.mercado===k).map(x=>({...x,clave:"grupo_"+x.grupo,desde:d.observacion_vip.desde,registrada:true}))];
  const rows=[];
  for(const x of L)for(const p of x.proximos||[]){if(p.fecha!==dia||p.enviado)continue;
-  if(soloPrioridad&&!/imperio|franja|9de9|corona|ajuste|doble_ataque/i.test(x.clave)&&!(x.prueba?.n>=30&&x.prueba.roi>0))continue;
+  if(soloPrioridad&&!(VIP_PRIORITARIAS[k]||[]).some(g=>g.clave===x.clave)&&!/imperio|franja|9de9|corona|ajuste|doble_ataque/i.test(x.clave)&&!(x.prueba?.n>=30&&x.prueba.roi>0))continue;
   rows.push({x,p});
+ }
+ if(soloPrioridad){
+  const mk=RR_MK[k];
+  for(const p of picks||[]){
+   if(p["resultado_"+k]!=null)continue;
+   const partido=String(p.local||"")+" vs "+String(p.visitante||"");
+   const q=k==="combo"?revQ(p.cuota_combo_est):revQ(p["cuota_"+k]);
+   const tags=new Set([p["motivo_"+k],...String(p["motivos_"+k+"_todos"]||"").split("|").map(t=>t.trim())]);
+   if(k==="btts"&&tags.has("estable_gc_fallo_plus")){
+    const z=rrRegistro(d,mk,"estable_gc_fallo_plus");
+    rows.push({x:{clave:"estable_gc_fallo_plus",nombre:"Estable GC+Fallo Plus",desde:z?.desde||"sin fecha",prueba:z,registrada:false},p:{partido,liga:p.liga,cuota:q}});
+   }
+   const m=rgPartido(d,p,mk);
+   for(const t of m?.s||[]){
+    const f=rgEvidence(d,mk,m,t);
+    if(!f||!(f.n>0&&f.roi>0))continue;
+    rows.push({x:{clave:"rango_"+t[0],nombre:ccNombre(mk,t[0])+" · rango "+rgBanda(f)+(rgPositivo(f)?"":" · experimental (<30)"),desde:f.desde,prueba:f,registrada:false},p:{partido,liga:p.liga,cuota:m.cuota}});
+   }
+  }
  }
  const grupos=new Map();for(const z of rows){const id=JSON.stringify([z.p.partido,z.p.liga]);if(!grupos.has(id))grupos.set(id,[]);grupos.get(id).push(z);}
  return '<section><p class="section-title">'+(soloPrioridad?"Observación prioritaria":"Observación · partidos del día")+' · '+vipN(grupos.size)+' sin duplicar</p>'+
- ([...grupos.values()].map(g=>'<div class="conf-card"><div><div class="conf-teams">'+vipEsc(g[0].p.partido)+'</div><div class="conf-liga">'+vipEsc(g[0].p.liga)+'</div>'+g.map(({x,p})=>'<p class="vip-dim"><b>'+vipEsc(x.nombre)+'</b> · desde '+vipEsc(x.desde)+' · '+(x.prueba?.n?x.prueba.n+' p. · '+rrPct(x.prueba.acierto)+' · ROI '+rrRoi(x.prueba.roi):"sin resueltos")+(x.registrada?' · observación registrada':' · seguimiento desde alta')+' · cuota '+(revQ(p.cuota)?Number(p.cuota).toFixed(2):"—")+'</p>').join("")+'</div></div>').join("")||'<div class="empty">Sin coincidencias de observación en esta jornada.</div>')+
+ ([...grupos.values()].map(g=>'<div class="conf-card"><div><div class="conf-teams">'+vipEsc(g[0].p.partido)+'</div><div class="conf-liga">'+vipEsc(g[0].p.liga)+'</div>'+g.filter((z,i)=>g.findIndex(t=>t.x.clave===z.x.clave)===i).map(({x,p})=>'<p class="vip-dim"><b>'+vipEsc(x.nombre)+'</b> · desde '+vipEsc(x.desde)+' · '+(x.prueba?.n?x.prueba.n+' p. · '+rrPct(x.prueba.acierto)+' · ROI '+rrRoi(x.prueba.roi):"sin resueltos")+(x.registrada?' · observación registrada':' · seguimiento desde alta')+' · cuota '+(revQ(p.cuota)?Number(p.cuota).toFixed(2):"—")+'</p>').join("")+'</div></div>').join("")||'<div class="empty">Sin coincidencias de observación en esta jornada.</div>')+
  '<p class="vip-dim">Seguimiento posterior al alta; no activa alertas. Las estadísticas recalculadas desde la fecha de alta no son capturas independientes.</p></section>';
 }
 function rrCuota(d,picks,k){
@@ -7823,6 +7842,7 @@ function rrVip(d,picks,k){
  if(sub==="cmin")body=rrCuota(d,picks,k);
  else if(sub==="obs"||sub==="prio"){
   body=rrObservacionesDia(d,picks,k,sub==="prio")+rrTabla(d,rows.filter(z=>["observación registrada","observación original congelada","observación capturada","seguimiento desde alta"].includes(z.tipo)),"Seguimiento desde el alta");
+  if(sub==="prio")body+=rrTabla(d,rows.filter(z=>z.tipo==="senal"&&z.clave==="estable_gc_fallo_plus"),"Estable GC+Fallo Plus · señal completa")+rrTabla(d,rows.filter(z=>z.tipo==="rango fijo"&&z.n>=30&&z.roi>0),"Rangos positivos · 30+ partidos")+rrTabla(d,rows.filter(z=>z.tipo==="rango fijo"&&z.n>0&&z.n<30&&z.roi>0),"Rangos experimentales · muestra corta");
  }else{
   const sel=picks.filter(p=>k==="btts"?Boolean(p.alerta_btts):k==="combo"?Boolean(p.alerta_combo):Boolean(p.alerta_o25));
   const pend=picks.filter(p=>!sel.includes(p)&&p["resultado_"+k]==null&&(k==="btts"?p.vip_grupo!=null&&p.vip_grupo!=="x":k==="combo"?p.vip_combo_grupo!=null&&p.vip_combo_grupo!=="x":p.vip_o25_grupo!=null&&p.vip_o25_grupo!=="x"));
