@@ -708,6 +708,16 @@ header.top{padding:0;background:#102323;text-align:left;border-bottom:1px solid 
 .rx-tag.rx-watch{background:#3c3628;color:#edcd91}.rx-tag.rx-off{background:#233b3a;color:#bdcdca}
 .rb-signal{margin-top:9px;font-size:12px;line-height:1.4;min-width:0;color:#a8beb8}
 .rb-signal-name{font-weight:690;color:#e5eee9;overflow-wrap:anywhere}
+.rg-details{border-top:1px solid #294240;background:#102b29;color:#b5d8cb;margin:0}
+.rg-details>summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;padding:9px 18px;font-size:12px;font-weight:650;color:#7ed6ae;gap:8px}
+.rg-details>summary::-webkit-details-marker{display:none}
+.rg-chevron::after{content:"+";font-size:16px}.rg-details[open] .rg-chevron::after{content:"−"}
+.rg-details>summary:focus-visible{outline:2px solid #d9b976;outline-offset:2px}
+.rg-body{padding:0 18px 10px;font-size:12px;line-height:1.55}
+.rg-row{padding:8px 0;border-top:1px solid #294240}
+.rg-caption{color:#afc8be;font-size:11px;font-weight:400}
+.rg-roi{color:#7ed6ae}
+@media(max-width:480px){.rg-details>summary,.rg-body{padding-left:13px;padding-right:13px}}
 .rb-record{margin-top:2px;font-size:12px;line-height:1.4;color:#a8beb8}
 .rb-record b{color:#e9f2ed;font-weight:680}
 .rb-context{display:flex;gap:4px 10px;align-items:center;flex-wrap:wrap;margin-top:8px;color:#b9cec4;font-size:12px;line-height:1.35}
@@ -822,6 +832,7 @@ let DIA_SELECCIONADO = "hoy";
 // 13 nov 2026: filtros de la pestaña «En su rango»
 let RANGO_MK = "todos";
 let RANGO_SOLO_ON = false;
+let RANGO_SOLO_POSITIVO = true; // Solo ROI positivo medido en el mismo rango fijo, 30+ partidos.
 let RANGO_SOLO_JUGAR = false;   // 13 nov 2026
 // AGREGADO 24 ago 2026: modo de orden para las listas de "Detalle" -
 // el usuario pidio poder ver las señales ordenadas de mayor a menor
@@ -1352,22 +1363,9 @@ function renderCminLista(picks, mercadoKey){
   const tab = mercadoKey === "btts" ? "vip" : (mercadoKey === "combo" ? "vipcombo" : "vipgol");
   return `<div class="vip-aviso" style="font-size:13px;margin:0 0 18px;">💰 Hoy <b>${n}</b> ${n === 1 ? "partido" : "partidos"} de este mercado con umbral histórico en <a href="#" onclick="cambiarSubVip('${tab}','cmin');switchTab('${tab}');window.scrollTo(0,0);return false;" style="color:var(--amber);">💎 VIP → «💰 Cuota mínima»</a>, solo para comparar precios.</div>`;
 }
-function ccRangoTxt(mk, t, cuota, p){
-  const C = (DATA && DATA.cuota_confianza) || {};
-  const r = (C[mk] || {})[t];
-  if(!r) return C[mk] ? ` <span class="vip-dim" style="font-size:0.95em;">· 🎯 menos de 30 partidos, sin rango todavía</span>` : "";
-  if(!r.rango) return ` <span class="vip-dim" style="font-size:0.95em;">· 🎯 sin rango de cuota que gane</span>`;
-  const dentro = cuota != null && cuota >= r.rango[0] - 1e-9 && cuota <= r.rango[1] + 1e-9;   // 7 nov 2026: extremos incluidos
-  const v = ccJustaVeredicto(mk, t, p);
-  const globo = `Mirando hacia atrás (rango elegido con esos mismos partidos, por eso siempre sale bien): ROI ${vipPct(r.roi)} · ${vipFmt(r.uds)}u en ${vipN(r.n)} partidos; mitades ${vipPct(r.mitad1.roi)} / ${vipPct(r.mitad2.roi)}. Lo que cuenta es la prueba justa.`
-    + (v.fueraVip ? " Fuera del VIP, quedarse cada semana con las señales que iban bien en la prueba justa perdió entre −4% y −12% (1 sep–22 nov), aun con la regla más estricta." : "");
-  const marca = !dentro ? "" : (v.ok ? ' <b style="color:var(--win);">✓ cuota de hoy en el rango</b>'
-    : (v.fueraVip ? ' <b style="color:var(--amber);">✓ en el rango, pero fuera del VIP esto no ha ganado</b>'
-    : (v.pocos ? ' <b style="color:var(--amber);">✓ en el rango · prueba justa con pocos partidos</b>'
-               : ' <b style="color:var(--amber);">✓ en el rango, pero la prueba justa no lo respalda</b>')));
-  return ` <span style="font-size:0.95em;color:var(--chalk-dim);" title="${vipEsc(globo)}">· 🎯 ${Number(r.rango[0]).toFixed(2)}–${Number(r.rango[1]).toFixed(2)} (${v.txt})${marca}</span>`;
-}
+function ccRangoTxt(mk,t,cuota,p){ return ""; } // Rango y prueba en el desplegable único.
 function resumenSenales(lista, motivoPrincipal, dic, prefijoIdx, mk, cuota, p){
+  if(mk && CC_MERCADO && Object.values(CC_MERCADO).includes(mk))return ""; // las coincidencias rentables se muestran en rgDetalles
   // 2 nov 2026 (ajuste): debajo del enunciado principal, primero las ENCENDIDAS que tambien aplican y luego
   // las APAGADAS (en prueba o apagadas por el motor), una por linea, con su formula. La principal no se repite.
   const tags = Array.from(new Set(String(lista || "").split("|").map(t => t.trim())))
@@ -2638,7 +2636,7 @@ function revFicha(p,k,extra=""){
     row(st?'<b>Estadísticas L/V:</b> '+st+(fuente&&(n(s.xg_local)!=null||n(s.xg_visitante)!=null)?" · xG "+fuente:""):"")+
     row(injury?"<b>Bajas API:</b> "+injury:"")+
     row(movimiento)+extra;
-  return '<div class="rev-ficha"><div class="rb-main">'+head+'</div><details class="rb-fold"><summary>Ver análisis del partido</summary><div class="rb-body">'+body+'</div></details></div>';
+  return '<div class="rev-ficha"><div class="rb-main">'+head+'</div>'+rgDetalles(p,k)+'<details class="rb-fold"><summary>Ver análisis del partido</summary><div class="rb-body">'+body+'</div></details></div>';
 }
 function revAmDetalle(p,fecha){
   const matches=(DATA?.picks_hoy||[]).filter(x=>String(x.fecha_partido||x.fecha).slice(0,10)===fecha&&
@@ -3435,18 +3433,72 @@ function ccNombreCompleto(mk, s){
   const d = mk === "BTTS" ? ETIQUETAS_BTTS : (mk === "Over 2.5" ? ETIQUETAS_O25 : (mk === "Over 1.5" ? ETIQUETAS_O15 : ETIQUETAS_COMBO));
   return String((d && d[s]) || s);
 }
-function ccChip(p, mercadoKey, jugar){
-  const mk = CC_MERCADO[mercadoKey];
-  // 2 nov 2026 (ajuste): solo se analiza la señal que se lleva el partido (la principal de ese mercado)
-  const principal = {BTTS: p && p.motivo_btts, "Over 2.5": p && p.motivo_o25, "Over 1.5": p && p.motivo_o15, Combinada: p && p.motivo_combo}[mk];
-  const lst = ((mk && jugar && p && p.cuota_confianza && p.cuota_confianza[mk]) || []).filter(x => x.senal === principal);
-  if(!lst.length) return "";
-  // 23 nov 2026: el chip solo sale si la PRUEBA JUSTA de la señal lo respalda (y, fuera del VIP, lo que hace fuera)
-  if(!ccJustaVeredicto(mk, principal, p).ok) return "";
-  const txt = x => `${ccNombre(mk, x.senal)} ${Number(x.rango[0]).toFixed(2)}–${Number(x.rango[1]).toFixed(2)} (ROI ${x.roi > 0 ? "+" : ""}${x.roi}%)`;
-  const det = lst.map(txt).join(" · ") + " · " + ccJustaVeredicto(mk, principal, p).txt;
-  return ` · <span class="vip-chip" title="${vipEsc("La cuota está en el rango donde su señal más ganó, y la prueba justa lo respalda: " + det)}">🎯 CUOTA DE MAYOR CONFIANZA</span>`;   // el rango y su ROI ya salen junto a la señal principal (ccRangoTxt)
+// Una sola fuente para las etiquetas: coincidencias partido/mercado de la lista de rangos fijos.
+const RG_MIN_N = 30;
+function rgRangoIgual(a,b){
+ return Array.isArray(a)&&Array.isArray(b)&&a.length===2&&b.length===2&&a.every((v,i)=>v!=null&&b[i]!=null&&Number.isFinite(Number(v))&&Math.abs(Number(v)-Number(b[i]))<1e-8);
 }
+function rgFijo(data,mk,s){
+ const f=data?.en_rango?.fijos?.[mk]?.[s];
+ return f&&Array.isArray(f.rango)&&f.rango.length===2?f:null;
+}
+function rgPositivo(f){
+ return !!(f&&Number.isFinite(f.n)&&f.n>=RG_MIN_N&&Number.isFinite(f.roi)&&f.roi>0&&Number.isFinite(f.acierto));
+}
+function rgEvidence(data,mk,m,z){
+ const f=rgFijo(data,mk,z?.[0]), q=Number(m?.cuota);
+ if(!f||!rgRangoIgual(f.rango,z.slice(1,3))||!Number.isFinite(q)||q<=1||q<f.rango[0]-1e-8||q>f.rango[1]+1e-8)return null;
+ return f;
+}
+function rgOrden(f){
+ if(!rgPositivo(f))return 4;
+ if(f.r30?.n&&f.r30.roi<0)return 3;
+ if(!(f.mitad1>0&&f.mitad2>0))return 2;
+ return f.estado==="candidata"?0:1;
+}
+function rgComparar(a,b){
+ return rgOrden(a)-rgOrden(b)||((b?.roi??-999)-(a?.roi??-999))||((b?.n??0)-(a?.n??0));
+}
+function rgPositivas(data,mk,m){
+ const seen=new Set(),out=[];
+ for(const z of m?.s||[]){
+   if(!Array.isArray(z)||seen.has(z[0]))continue;
+   const f=rgEvidence(data,mk,m,z);
+   if(rgPositivo(f)){seen.add(z[0]);out.push({s:z[0],f,z});}
+ }
+ return out.sort((a,b)=>rgComparar(a.f,b.f));
+}
+const rgCache=new WeakMap();
+function rgClave(p){return JSON.stringify([String(p.fecha_partido||p.fecha||"").slice(0,10),p.liga||"",p.local||"",p.visitante||""]);}
+function rgPartido(data,p,mk){
+ const e=data?.en_rango;
+ if(!e||!Array.isArray(e.lista)||!mk)return null;
+ let index=rgCache.get(e);
+ if(!index){
+   index=new Map();
+   for(const x of e.lista){const key=rgClave(x);index.set(key,index.has(key)?null:x);}
+   rgCache.set(e,index);
+ }
+ return index.get(rgClave(p))?.m?.[mk]||null;
+}
+function rgBanda(f){return f.rango.map(x=>Number(x).toFixed(2)).join("–");}
+function rgAviso(f){
+ if(f.r30?.n&&f.r30.roi<0)return "30 días en negativo";
+ if(!(f.mitad1>0&&f.mitad2>0))return "mitades no positivas";
+ return f.estado==="candidata"?"evidencia más amplia":"ambas mitades positivas";
+}
+function rgDetalles(p,k){
+ const mk=CC_MERCADO[k], m=rgPartido(DATA,p,mk);
+ const L=rgPositivas(DATA,mk,m);
+ if(!L.length)return "";
+ const resumen=L.length===1?"1 señal":" "+L.length+" señales";
+ return `<details class="rg-details"><summary><span>🎯 En su rango · ${resumen.trim()} con ROI positivo</span><span class="rg-chevron" aria-hidden="true"></span></summary><div class="rg-body"><div class="rg-caption">Cuota ${mk==="Combinada"?"estimada":"registrada"} ${Number(m.cuota).toFixed(2)} · desde la fijación del rango, no modifica el VIP.</div>${L.map(({s,f})=>{
+  const j=DATA.en_rango.justa?.[mk]?.[s]?.dia, reciente=f.r30?.n?` · 30 días ${vipPct(f.r30.roi)} (${vipN(f.r30.n)})`:"";
+  const prueba=j?.n?` · prueba justa variable ${vipPct(j.roi)} (${vipN(j.n)})`:"";
+  return `<div class="rg-row"><div><b title="${vipEsc(ccNombreCompleto(mk,s))}">${vipEsc(ccNombre(mk,s))}</b> <span class="rg-caption">· ${REGLAS_ACTIVAS_REAL[s]===true?"encendida":"apagada · seguimiento"}</span></div><div>Rango fijo <b>${rgBanda(f)}</b> · ${vipN(f.n)} p. · ${vipFmt(f.acierto,1,false)}% ac. · <b class="rg-roi">ROI ${vipPct(f.roi)}</b></div><div class="rg-caption">Desde ${vipEsc(f.desde||"fecha no disponible")}${reciente}${prueba} · ${rgAviso(f)}</div></div>`;
+ }).join("")}</div></details>`;
+}
+function ccChip(p, mercadoKey, jugar){ return ""; } // La etiqueta unificada está en rgDetalles.
 // 7 nov 2026: que cuota se usa en cada tabla (la misma con la que se disparo la señal)
 const CC_PRECIO_TXT = {"BTTS": "BTTS", "Over 2.5": "Over 2.5", "Over 1.5": "Over 1.5", "Combinada": "la combinada estimada (BTTS × Over 2.5)"};
 // 21 nov 2026 (pedido: "organiza ese apartado para ver el % hacia atras y tambien el justo que es en vivo"):
@@ -3511,9 +3563,12 @@ function ccTablaHtml(data){
       // el texto COMPLETO de la etiqueta, igual al de las tarjetas de los partidos (ETIQUETAS_*), sin recortar
       const completo = ccNombreCompleto(mk, f.s);
       const ve = veredicto(mk, f.s, f.j, f.e);
+      const fijo=rgFijo(data,mk,f.s), etiqueta=rgPositivo(fijo);
+      const fijoTxt=fijo?`<div class="vip-dim" style="font-size:11px;">Fijo ${rgBanda(fijo)} · ${vipEsc(fijo.desde||"")} · <b style="color:${vipCol(fijo.roi)};">ROI ${vipPct(fijo.roi)}</b> (${vipN(fijo.n)} p.)</div>`:'<div class="vip-dim" style="font-size:11px;">Sin rango fijo medido</div>';
+      const etTxt=etiqueta?`<b style="color:var(--win);">✓ Si coincide</b><div class="vip-dim" style="font-size:11px;">${rgAviso(fijo)}</div>`:fijo&&fijo.n<RG_MIN_N?`⏳ ${vipN(fijo.n)} / 30 p.`:'<span class="vip-dim">No: sin ROI fijo positivo</span>';
       return `<tr>
         <td style="min-width:200px;max-width:340px;white-space:normal;"><span style="font-weight:600;">${vipEsc(completo)}</span>${on[f.s] === true ? ' <span style="color:var(--win);font-size:11px;">· encendida</span>' : ' <span class="vip-dim" style="font-size:11px;">· apagada</span>'}
-          <div style="font-size:12px;margin-top:2px;">rango <b>${Number(r.rango[0]).toFixed(2)}–${Number(r.rango[1]).toFixed(2)}</b></div>
+          <div style="font-size:12px;margin-top:2px;">rango de hoy <b>${Number(r.rango[0]).toFixed(2)}–${Number(r.rango[1]).toFixed(2)}</b></div>${fijoTxt}<div class="cc-movil">${etTxt}</div>
           <div class="cc-movil">atrás <b>${vipFmt(r.acierto, 0, false)}%</b> · <span style="color:${vipCol(r.roi)};">${vipPct(r.roi)}</span> (${vipN(r.n)})<br>${f.e === "sin" ? '<span class="vip-dim">justa: sin partidos</span>' : `${ICO[f.e]} justa <b>${vipFmt(j.dia.acierto, 0, false)}%</b> · <span style="color:${vipCol(j.dia.roi)};">${vipPct(j.dia.roi)}</span> (${vipN(j.dia.n)})`}<br><span class="vip-dim">para no perder ${(j.dia && j.dia.cuota) ? vipFmt(100 / j.dia.cuota, 0, false) + "%" : "—"}</span><div style="margin-top:3px;">${ve.t}</div></div></td>
         <td class="num">${celda(at, ` · ${vipFmt(r.uds)}u${mit}`)}</td>
         <td class="num" style="background:rgba(255,255,255,0.03);">${f.e === "sin" ? '<span class="vip-dim">sin partidos</span>' : `<div style="font-size:15px;line-height:1.1;">${ICO[f.e]}</div>${celda(j.dia, caida != null ? ` · ${caida >= 0 ? "+" : ""}${vipFmt(caida, 0, false)} pts vs atrás` : "")}`}</td>
@@ -3521,7 +3576,7 @@ function ccTablaHtml(data){
         <td class="num">${minimo((j.dia && j.dia.n) ? j.dia : {cuota: j.atras && j.atras.cuota})}</td>
         <td class="num">${(j.reciente && j.reciente.n) ? celda(j.reciente) : '<span class="vip-dim">—</span>'}</td>
         <td class="num" style="color:${vipCol(r.roi_total)};">${vipPct(r.roi_total)} <span class="vip-dim">(${vipN(r.n_total)})</span></td>
-        <td style="font-size:12px;">${r.se_mantuvo ? "✓ sí · lleva etiqueta" : '<span class="vip-dim">✗ no</span>'}</td></tr>`;
+        <td style="font-size:12px;">${etTxt}</td></tr>`;
     };
     const nCand = filas.filter(f => veredicto(mk, f.s, f.j, f.e).k === "si").length;
     return `<details class="vip-det"><summary>${mk} · ${filas.length} señales con rango · prueba justa: ✅ ${cnt("ok")} aguantan · ⏳ ${cnt("poca")} con poca muestra · ❌ ${cnt("no")} no aguantan · ⭐ ${nCand} candidata${nCand === 1 ? "" : "s"} al VIP${sin ? ` · ${sin} sin ningún rango que gane` : ""}</summary>
@@ -3530,9 +3585,9 @@ function ccTablaHtml(data){
         <th>Señal · rango de hoy</th>
         <th class="num">Mirando atrás<div class="vip-dim" style="font-size:10px;text-transform:none;white-space:normal;">rango elegido con estos mismos partidos: siempre se ve bien</div></th>
         <th class="num">Prueba justa · como en vivo<div class="vip-dim" style="font-size:10px;text-transform:none;white-space:normal;">cada día con el rango que tenía antes</div></th>
-        <th>¿Merece el VIP?<div class="vip-dim" style="font-size:10px;text-transform:none;white-space:normal;">mira lo que agregaría: sus partidos que no están ya en el VIP</div></th>
+        <th>¿Merece el VIP? · prueba justa variable<div class="vip-dim" style="font-size:10px;text-transform:none;white-space:normal;">mira lo que agregaría: sus partidos que no están ya en el VIP</div></th>
         <th class="num">Para no perder<div class="vip-dim" style="font-size:10px;text-transform:none;white-space:normal;">acierto mínimo</div></th>
-        <th class="num">Últimos 30 días</th><th class="num">Señal completa<div class="vip-dim" style="font-size:10px;text-transform:none;">todas las cuotas</div></th><th>¿Se mantuvo?</th>
+        <th class="num">Últimos 30 días · rango variable</th><th class="num">Señal completa<div class="vip-dim" style="font-size:10px;text-transform:none;">todas las cuotas</div></th><th>Etiqueta en rango fijo</th>
       </tr></thead><tbody>${filas.map(fila).join("")}</tbody></table></div></details>`;
   }).join("");
   return `<section><p class="section-title">🎯 Cuota de mayor confianza por señal · atrás vs prueba justa</p>
@@ -3542,7 +3597,7 @@ function ccTablaHtml(data){
       <p><b>¿Merece el VIP?</b> Solo para las ✅: mira lo que la señal <b>agregaría</b>, sus partidos de la prueba justa que no están ya en el VIP. <b>⭐ Candidata</b> = 20+ partidos nuevos con +3% o más y las dos mitades de la prueba justa en positivo. <b>💎</b> = ya está en el VIP. <b>🔬</b> = ya se mide en Observación (vista «🔬 Observación» de cada VIP). <b>❌</b> = lo que sumaría pierde o no llega a +3%. <b>⏳</b> = falta muestra o una mitad va en negativo.</p>
     </div>
     ${bloques}
-    <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:10px 0 0;">El rango de hoy es el que más unidades ganó en todo el historial de la señal (mínimo 15 partidos y ROI positivo), medido con la cuota con la que se disparó. Los picks con JUGAR cuya cuota cae en ese rango llevan la etiqueta <b>🎯 CUOTA DE MAYOR CONFIANZA</b> solo si el rango ganó en las dos mitades de su historia («¿Se mantuvo?») y, desde el 23 nov, solo si el partido <b>es VIP</b> en ese mercado y su <b>prueba justa</b> gana (con 20+ partidos). Fuera del VIP no sale nunca: quedarse cada semana con las señales que iban bien en la prueba justa perdió entre −4% y −12% (1 sep–22 nov), aun con la regla más estricta. En cada tarjeta, junto a cada señal, sale ahora la prueba justa (no el ROI mirando hacia atrás, que queda en el globo). Aun así es una pista, no una regla segura: quedarse cada semana con las ✅ tampoco ganó la semana siguiente (ver «En su rango»). No es garantía ni consejo financiero.</p></section>`;
+    <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:10px 0 0;">El rango de hoy es retrospectivo; la prueba justa usa rangos anteriores variables. La etiqueta de la tarjeta usa <b>solo el rango fijo exacto</b>, al menos 30 partidos desde su fijación y ROI positivo. La etiqueta es informativa, no altera JUGAR, EVITAR ni el VIP. Un ROI histórico positivo no garantiza resultados futuros; Combinada se mide a cuota estimada.</p></section>`;
 }
 
 // 28 nov 2026 (pedido del usuario: "en la pestaña de estadísticas esté de primero las estadísticas de todas nuestras
@@ -3970,7 +4025,7 @@ function rxCard(p,k,cs){
  '<div class="rx-metric"><small data-rx-qlabel>'+(manual?"Cuota ingresada":k==="combo"?"Cuota estimada":"Cuota referencia")+'</small><strong data-rx-q>'+rxFmt(manual??ref)+'</strong><small data-rx-ref>'+(manual&&ref?"Ref. "+rxFmt(ref):"")+'</small></div>'+
  '<div class="rx-metric"><small>VE estimado</small><strong data-rx-ve class="'+rxClass(ev)+'">'+rxSigned(ev)+'</strong><small data-rx-vlabel>'+(ev==null?(k==="combo"?"Falta cuota directa":"Sin prob. deportiva"):"Equilibrio "+rxFmt(rxMin(v.prob)))+'</small></div></div>'+
  (stats?'<div class="rx-stats">'+stats+'</div>':"")+(mini?'<div class="rx-profileline">Perfil similar: '+mini+' <span title="Auditoría retrospectiva fija hasta 20 de diciembre">(al 20/12)</span></div>':"")+
- '</div>'+rxDetail(p,k,cs)+'</article>';
+ '</div>'+rgDetalles(p,k)+rxDetail(p,k,cs)+'</article>';
 }
 function rxManual(el){
  const card=el.closest(".rx-card"),p=PICKS_DIA[Number(card.dataset.rxIndex)],k=card.dataset.rxMarket;
@@ -4346,6 +4401,7 @@ function cambiarOrdenDetalle(modo){
 const RANGO_MERCADOS = ["BTTS", "Over 2.5", "Over 1.5", "Combinada"];
 const RANGO_MK_TXT = {"BTTS": "Ambos Marcan", "Over 2.5": "Over 2.5", "Over 1.5": "Over 1.5", "Combinada": "BTTS + Over 2.5"};
 function cambiarRangoMk(mk){ RANGO_MK = mk; if(DATA) render(DATA); }
+function cambiarRangoPositivo(v){RANGO_SOLO_POSITIVO=!!v;if(DATA)render(DATA);}
 function cambiarRangoOn(v){ RANGO_SOLO_ON = !!v; if(DATA) render(DATA); }
 function cambiarRangoJugar(v){ RANGO_SOLO_JUGAR = !!v; if(DATA) render(DATA); }
 const RANGO_JUGAR_VAL = {"BTTS": "JUGAR", "Over 2.5": "JUGAR", "Over 1.5": "JUGAR", "Combinada": "VIP"};
@@ -4385,7 +4441,6 @@ function renderEnRango(data){
     for(const mk of RANGO_MERCADOS){
       const m = x.m && x.m[mk];
       if(!m) continue;
-      if(RANGO_MK !== "todos" && RANGO_MK !== mk) continue;
       if(RANGO_SOLO_JUGAR && m.dec !== RANGO_JUGAR_VAL[mk]) continue;
       const sen = RANGO_SOLO_ON ? m.s.filter(z => on(z[0])) : m.s;
       if(!sen.length) continue;
@@ -4396,10 +4451,14 @@ function renderEnRango(data){
   const nOnF = (f) => f.sen.filter(z => on(z[0])).length;
   // 4 dic 2026: primero el partido cuya mejor señal encendida lleva mejor ROI real y confiable
   const confF = (f) => { const L = f.sen.filter(z => on(z[0])).map(z => confSenal(f.mk, z[0])).filter(Boolean).sort(confCmp); return L.length ? L[0] : {tier: 4, cons: -999}; };
-  const delDia = filas.filter(f => f.x.fecha === fechaSel)
-    .sort((a, b) => confCmp(confF(a), confF(b)) || ordenMk(a.mk) - ordenMk(b.mk) || nOnF(b) - nOnF(a) || b.sen.length - a.sen.length || a.m.cuota - b.m.cuota);
-  const pasadas = filas.filter(f => f.x.fecha < hoyRef && f.m.res != null);
-  const cuenta = (mk) => filas.filter(f => f.x.fecha === fechaSel && (mk === "todos" || f.mk === mk)).length;
+  const mejorFijo=f=>rgPositivas(data,f.mk,{...f.m,s:f.sen})[0]?.f;
+  const baseDiaAll=filas.filter(f=>f.x.fecha===fechaSel);
+  const baseDia=baseDiaAll.filter(f=>RANGO_MK==="todos"||f.mk===RANGO_MK);
+  const delDiaAll=baseDiaAll.map(f=>({...f,sen:RANGO_SOLO_POSITIVO?rgPositivas(data,f.mk,{...f.m,s:f.sen}).map(z=>z.z):f.sen})).filter(f=>f.sen.length)
+    .sort((a,b)=>rgComparar(mejorFijo(a),mejorFijo(b))||ordenMk(a.mk)-ordenMk(b.mk)||nOnF(b)-nOnF(a)||a.m.cuota-b.m.cuota);
+  const delDia=delDiaAll.filter(f=>RANGO_MK==="todos"||f.mk===RANGO_MK);
+  const pasadas = filas.filter(f => f.x.fecha < hoyRef && f.m.res != null && (RANGO_MK==="todos"||f.mk===RANGO_MK));
+  const cuenta = (mk) => delDiaAll.filter(f => mk === "todos" || f.mk === mk).length;
   const chip = (mk, txt) => `<button onclick="cambiarRangoMk('${mk}')" class="tab-btn ${RANGO_MK === mk ? "active" : ""}" style="padding:4px 12px;font-size:12px;">${txt} <span class="vip-dim">(${cuenta(mk)})</span></button>`;
   const decTxt = (f) => {
     const d = f.m.dec;
@@ -4420,7 +4479,7 @@ function renderEnRango(data){
   const fjLinea = (f) => f.n ? `${vipFmt(f.acierto, 0, false)}% · <b style="color:${vipCol(f.roi)};">${vipPct(f.roi)}</b> · ${f.uds >= 0 ? "+" : ""}${vipFmt(f.uds, 1, false)}u (${vipN(f.n)})` : "sin partidos todavía";
   const senUna = (mk, z) => {
     const fj = FJ && FJ[mk] ? FJ[mk][z[0]] : null;
-    if(fj) return `<div style="line-height:1.45;" title="${vipEsc(ccNombreCompleto(mk, z[0]))}">${on(z[0]) ? "🟢" : "⚪"} ${vipEsc(ccNombre(mk, z[0]))} <span class="vip-dim">📌 ${Number(fj.rango[0]).toFixed(2)}–${Number(fj.rango[1]).toFixed(2)}</span></div><div style="font-size:11px;line-height:1.45;padding-left:18px;margin-bottom:3px;">desde el ${vipFechaCorta(fj.desde)}: ${fjLinea(fj)} · ${fjEst[fj.estado] || ""}</div>`;
+    if(fj && rgRangoIgual(fj.rango,z.slice(1,3))) return `<div style="line-height:1.45;" title="${vipEsc(ccNombreCompleto(mk, z[0]))}">${on(z[0]) ? "🟢" : "⚪"} ${vipEsc(ccNombre(mk, z[0]))} <span class="vip-dim">📌 ${Number(fj.rango[0]).toFixed(2)}–${Number(fj.rango[1]).toFixed(2)}</span></div><div style="font-size:11px;line-height:1.45;padding-left:18px;margin-bottom:3px;">desde el ${vipFechaCorta(fj.desde)}: ${fjLinea(fj)} · ${fjEst[fj.estado] || ""}</div>`;
     const j = JU && JU[mk] ? JU[mk][z[0]] : null;
     const at = j && j.atras, di = j && j.dia, re = j && j.reciente;
     const ic = (di && di.n >= 30) ? (di.roi > 0 ? "✅" : "❌") : "⏳";
@@ -4429,12 +4488,10 @@ function renderEnRango(data){
     return `<div style="line-height:1.45;" title="${vipEsc(ccNombreCompleto(mk, z[0]))}">${on(z[0]) ? "🟢" : "⚪"} ${vipEsc(ccNombre(mk, z[0]))} <span class="vip-dim">${Number(z[1]).toFixed(2)}–${Number(z[2]).toFixed(2)}${!j && z[3] != null ? ` · ${vipPct(z[3])}` : ""}</span></div>${lin2}`;
   };
   const senTxt = (f) => {
-    const L = [...f.sen].sort((a, b) => (on(b[0]) - on(a[0])) || ((b[3] || 0) - (a[3] || 0)));
-    const nOn = L.filter(z => on(z[0])).length;
-    const cab = `<div class="vip-dim" style="font-size:11px;margin-bottom:2px;">${vipN(L.length)} señal${L.length === 1 ? "" : "es"} en su rango${nOn ? ` · <span style="color:var(--win);">${vipN(nOn)} encendida${nOn === 1 ? "" : "s"}</span>` : ""}</div>`;
-    const top = L.slice(0, 3).map(z => senUna(f.mk, z)).join("");
-    const resto = L.slice(3);
-    return cab + top + (resto.length ? `<details><summary class="vip-dim" style="cursor:pointer;font-size:11px;">+${vipN(resto.length)} más</summary>${resto.map(z => senUna(f.mk, z)).join("")}</details>` : "");
+    const L=[...f.sen].sort((a,b)=>rgComparar(rgEvidence(data,f.mk,f.m,a),rgEvidence(data,f.mk,f.m,b))||(on(b[0])-on(a[0])));
+    const positivos=rgPositivas(data,f.mk,{...f.m,s:f.sen});
+    const texto=positivos.length?`${positivos.length} con ROI positivo · mejor ${vipPct(positivos[0].f.roi)}`:`${L.length} sin prueba positiva suficiente`;
+    return `<details class="rg-list-details"><summary style="cursor:pointer;color:${positivos.length?"var(--win)":"var(--chalk-dim)"};">${vipEsc(texto)} · ver señales</summary>${L.map(z=>senUna(f.mk,z)).join("")}</details>`;
   };
   const fila = (f, conFecha) => `<tr>
       <td style="min-width:170px;white-space:normal;">${conFecha ? `<span class="vip-dim">${vipFechaCorta(f.x.fecha)}</span> · ` : ""}${vipEsc(f.x.local)} vs ${vipEsc(f.x.visitante)}<div class="vip-dim" style="font-size:11px;">${vipEsc(f.x.liga || "")}</div></td>
@@ -4463,7 +4520,7 @@ function renderEnRango(data){
   const kHoy = RANGO_SOLO_ON ? "jugar_on_partidos" : "jugar_partidos", kSem = kHoy + "_semana";
   const mksEsp = RANGO_MERCADOS.filter(mk => (RANGO_MK === "todos" || RANGO_MK === mk) && R0[mk] && R0[mk][kSem] && R0[mk][kSem].bets);
   const minimo = (o) => (o && o.cuota_prom) ? `${vipFmt(100 / o.cuota_prom, 0, false)}%` : "—";
-  const esperadoHtml = RANGO_SOLO_JUGAR ? (mksEsp.length ? `<div class="vip-verdict" style="margin:0 0 12px;">
+  const esperadoHtml = RANGO_SOLO_JUGAR && !RANGO_SOLO_POSITIVO ? (mksEsp.length ? `<div class="vip-verdict" style="margin:0 0 12px;">
       <p><b>¿Cuánto acertó esta misma selección en el historial?</b> (JUGAR + ${RANGO_SOLO_ON ? "al menos una señal <b>encendida</b>" : "cualquier señal"} en su rango)</p>
       <div class="vip-scroll vip-corta"><table class="cmp-table"><thead><tr><th>Mercado</th><th class="num">Prueba justa<div class="vip-dim" style="font-size:10px;text-transform:none;">rango de cada semana</div></th><th class="num">Acierto mínimo<div class="vip-dim" style="font-size:10px;text-transform:none;">para no perder</div></th><th class="num">Mirando hacia atrás<div class="vip-dim" style="font-size:10px;text-transform:none;">rango de hoy</div></th></tr></thead><tbody>
         ${mksEsp.map(mk => `<tr><td>${vipEsc(RANGO_MK_TXT[mk])}</td><td class="num">${st(R0[mk][kSem])}</td><td class="num">${minimo(R0[mk][kSem])}</td><td class="num">${st(R0[mk][kHoy])}</td></tr>`).join("")}
@@ -4532,7 +4589,7 @@ function renderEnRango(data){
     const RS = FJ._resumen || {};
     const resTxt = mks.filter(mk => RS[mk]).map(mk => `${vipEsc(RANGO_MK_TXT[mk] || mk)} ${st(RS[mk])}`).join(" · ");
     return `<section><p class="section-title">📌 Rangos fijos · medidos solo hacia adelante</p>
-      <p class="vip-dim" style="font-size:13px;line-height:1.55;margin:0 0 8px;">Cada señal tiene un rango de cuota que <b>ya no se mueve</b>, y sus números cuentan solo los partidos desde que se fijó. Si el mejor rango que tenía el 1 oct, 15 oct o 1 nov coincide con el de hoy, se usa aquel y se mide desde esa fecha. Si no, se fijó el de hoy y empieza a medir el 6 dic. La lista de partidos de abajo usa estos rangos.</p>
+      <p class="vip-dim" style="font-size:13px;line-height:1.55;margin:0 0 8px;">Cada señal tiene un rango de cuota que <b>ya no se mueve</b>, y sus números cuentan solo los partidos desde que se fijó. Si el mejor rango que tenía el 1 oct, 15 oct o 1 nov coincide con el de hoy, se usa aquel y se mide desde esa fecha. Si no, se fijó el de hoy y empieza a medir el 6 dic. La lista de partidos de arriba usa estos rangos.</p>
       <p style="font-size:13px;margin:0 0 8px;">${vipN(cnt("candidata"))} ✅ candidata${cnt("candidata") === 1 ? "" : "s"} VIP · ${vipN(cnt("estable"))} 🟡 estable${cnt("estable") === 1 ? "" : "s"} · ${vipN(cnt("irregular"))} 🟠 irregular${cnt("irregular") === 1 ? "" : "es"} · ${vipN(cnt("no"))} ❌ pierden · ${vipN(cnt("midiendo"))} ⏳ midiendo (menos de 30 partidos)</p>
       ${resTxt ? `<p class="vip-dim" style="font-size:12px;margin:0 0 8px;">Todos los partidos en rango fijo, cada uno una vez: ${resTxt}</p>` : ""}
       ${pruebaEstabTxt(false) ? `<p style="font-size:12px;line-height:1.55;margin:0 0 8px;border-left:3px solid var(--amber);padding-left:8px;">⚠️ <b>Ojo antes de elegir por «estable» o «candidata»</b> (prueba automática de Ambos Marcan, se recalcula en cada corrida): ${pruebaEstabTxt(false)}. Con 30–60 partidos por señal, el ROI de una señal tiene mucho de suerte y tiende a volver al promedio. Lo que sí se ve es que el conjunto de señales en su rango le gana al mercado; el punto que falta es el precio (buscar la mejor casa y respetar la cuota mínima).</p>` : ""}
@@ -4541,22 +4598,25 @@ function renderEnRango(data){
       <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:8px 0 0;">✅ candidata VIP: 60+ partidos, ROI de +3% o más, ROI conservador (ROI menos su margen de error) positivo y las dos mitades en positivo. 🟡 estable: 30+ partidos, ROI positivo y las dos mitades en positivo. 🟠 irregular: gana en total pero una de las dos mitades perdió. Pasar al VIP sigue necesitando tu aprobación. No es garantía ni consejo financiero.</p>
     </section>`;
   })();
-  return `${fijosHtml}
+  return `
     <section><p class="section-title">🎯 Partidos con señales en su rango de cuota · ${vipFechaCorta(fechaSel)}</p>
-      <p class="vip-dim" style="font-size:13px;line-height:1.55;margin:0 0 10px;">Todos los partidos ${diaTxt} en los que alguna señal, <b>encendida o apagada</b>, tiene la cuota dentro de su <b>rango de mayor ganancia</b>, en los 4 mercados. Es la misma frase «✓ cuota de hoy en el rango» de las tarjetas, reunida en un solo lugar. El día se cambia arriba (Hoy / Mañana / Pasado mañana). <b>No es una selección para apostar</b>: el VIP sigue siendo lo que se envía.</p>
+      <p class="vip-dim" style="font-size:13px;line-height:1.55;margin:0 0 10px;">Por defecto, solo partidos ${diaTxt} con alguna señal que tiene <b>ROI positivo desde que se fijó exactamente ese rango y al menos 30 partidos</b>. Incluye encendidas y apagadas; las apagadas son seguimiento. La cuota debe coincidir con el rango fijo. No incluye retrocesos seleccionados mirando atrás ni cambia el VIP.</p>
       <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;">
         ${chip("todos", "Todos")}${RANGO_MERCADOS.map(mk => chip(mk, RANGO_MK_TXT[mk])).join("")}
+        <label style="margin-left:8px;font-size:12px;cursor:pointer;"><input type="checkbox" ${RANGO_SOLO_POSITIVO?"checked":""} onchange="cambiarRangoPositivo(this.checked)"> Solo ROI positivo (rango fijo)</label>
         <label style="margin-left:8px;font-size:12px;cursor:pointer;"><input type="checkbox" ${RANGO_SOLO_ON ? "checked" : ""} onchange="cambiarRangoOn(this.checked)"> Solo señales encendidas</label>
         <label style="margin-left:8px;font-size:12px;cursor:pointer;"><input type="checkbox" ${RANGO_SOLO_JUGAR ? "checked" : ""} onchange="cambiarRangoJugar(this.checked)"> Solo los que dicen JUGAR</label>
       </div>
       ${esperadoHtml}
-      ${justaResHtml}
-      ${delDia.length ? `<p class="vip-dim" style="font-size:12px;margin:0 0 6px;">${vipN(delDia.length)} partido${delDia.length === 1 ? "" : "s"} · ${vipN(delDia.filter(f => nOnF(f) > 0).length)} con al menos una señal encendida en su rango. Primero los de más señales encendidas.</p><div class="vip-scroll rango-tabla"><table class="cmp-table">${cab}<tbody>${delDia.slice(0, 12).map(f => fila(f, false)).join("")}</tbody></table></div>${delDia.length > 12 ? `<details class="lista-todos" style="margin-top:10px;"><summary>Ver los otros ${vipN(delDia.length - 12)} partidos</summary><div class="vip-scroll rango-tabla"><table class="cmp-table">${cab}<tbody>${delDia.slice(12).map(f => fila(f, false)).join("")}</tbody></table></div></details>` : ""}`
-                      : '<div class="empty">No hay partidos con señales en su rango para este día y este filtro.</div>'}
+      ${RANGO_SOLO_POSITIVO ? `<p class="vip-dim" style="font-size:12px;margin:0 0 8px;">${vipN(delDia.length)} de ${vipN(baseDia.length)} coincidencias partido–mercado cumplen la prueba fija. Las demás siguen en la auditoría; desmarca el filtro para verlas.</p>`:""}
+      ${delDia.length ? `<p class="vip-dim" style="font-size:12px;margin:0 0 6px;">${vipN(delDia.length)} partido${delDia.length === 1 ? "" : "s"} · ${vipN(delDia.filter(f => nOnF(f) > 0).length)} con al menos una señal encendida en su rango. Primero las de mejor estabilidad del rango fijo; las que caen en los últimos 30 días quedan detrás.</p><div class="vip-scroll rango-tabla"><table class="cmp-table">${cab}<tbody>${delDia.slice(0, 12).map(f => fila(f, false)).join("")}</tbody></table></div>${delDia.length > 12 ? `<details class="lista-todos" style="margin-top:10px;"><summary>Ver los otros ${vipN(delDia.length - 12)} partidos</summary><div class="vip-scroll rango-tabla"><table class="cmp-table">${cab}<tbody>${delDia.slice(12).map(f => fila(f, false)).join("")}</tbody></table></div></details>` : ""}`
+                      : '<div class="empty">No hay coincidencias que cumplan este filtro. No se fuerza ninguna señal.</div>'}
     </section>
-    <section><p class="section-title">📅 Cómo les fue · últimos ${vipN(E.dias_atras)} días (partidos ya jugados)</p>
+    ${fijosHtml}
+    ${justaResHtml}
+    <section><p class="section-title">📅 Auditoría de todas las coincidencias · últimos ${vipN(E.dias_atras)} días (partidos ya jugados)</p>
       <div class="vip-scroll vip-corta"><table class="cmp-table"><thead><tr><th>Mercado</th><th class="num">Todas las señales en su rango<div class="vip-dim" style="font-size:10px;text-transform:none;">acierto · partidos · ROI · unidades</div></th><th class="num">Con al menos una encendida</th></tr></thead><tbody>${filasPasado}</tbody></table></div>
-      <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:8px 0 0;">Cada partido cuenta una vez por mercado, a la cuota que se muestra. Del ${vipFechaCorta(E.desde)} a ayer. Se mide con el rango de hoy, que ya incluye estos partidos, así que sale un poco optimista.</p>
+      <p class="vip-dim" style="font-size:12px;line-height:1.55;margin:8px 0 0;">Cada partido cuenta una vez por mercado, a la cuota que se muestra. Del ${vipFechaCorta(E.desde)} a ayer. Se mide con los rangos que aparecen hoy; no es una prueba futura del filtro de etiquetas. Este resumen no aplica el filtro de ROI positivo actual.</p>
       ${pasadas.length ? `<details style="margin-top:10px;"><summary class="vip-dim" style="cursor:pointer;">Ver los ${vipN(pasadas.length)} partidos jugados</summary><div class="vip-scroll rango-tabla" style="margin-top:8px;"><table class="cmp-table">${cab}<tbody>${pasadas.sort((a, b) => b.x.fecha.localeCompare(a.x.fecha) || ordenMk(a.mk) - ordenMk(b.mk)).map(f => fila(f, true)).join("")}</tbody></table></div></details>` : ""}
     </section>
     ${filasHist ? `<section><p class="section-title">📊 Todo el historial · todas las señales en su rango</p>
