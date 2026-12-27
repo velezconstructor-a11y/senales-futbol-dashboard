@@ -2257,7 +2257,7 @@ function v3Info(p,k,manual=null,now=Date.now(),data=DATA){
 function v3Linea(p,k,manual=null){
  const f=v3Info(p,k,manual);if(!f)return "";
  const perfil=f.prof==="alto"?(k==="btts"?"Ataque alto":"Potencial de tercer gol"):f.prof==="bajo"?"Perfil bajo":"Perfil medio";
- return [perfil,f.label,f.live&&f.doble?"Desde "+rxFmt(f.doble):f.live?"Equilibrio deportivo "+rxFmt(f.min):"",
+ return [perfil,p.v3.avisos_forma?.length&&f.live?"Revisar forma":"",f.label,f.live&&f.doble?"Desde "+rxFmt(f.doble):f.live?"Equilibrio deportivo "+rxFmt(f.min):"",
   f.live&&f.max&&manual==null?"Máx. "+rxFmt(f.max.cuota):""].filter(Boolean).join(" · ");
 }
 const V3_STORAGE="reybetia.lecturas.directas.v3";
@@ -2279,7 +2279,9 @@ function v3Contexto(p,k){
  const antes=k==="btts"&&z.revision?"Primera oferta a revisar · "+z.revision.oferta.casa+" "+rxFmt(z.revision.oferta.cuota)+" · "+z.revision.fecha.slice(0,16).replace("T"," ")+".":"";
  const cambio=z.perfil_inicial&&z.perfil_inicial[k]!==g[k]?" El perfil cambió de "+z.perfil_inicial[k]+" a "+g[k]+". Se conserva la primera probabilidad.":"";
  const guard=x.live?'<button type="button" class="je-link" onclick="v3Guardar(this)">Guardar cuota para medir</button><span aria-live="polite" class="vip-dim" data-v3-guardado></span><p class="rx-help">Solo la primera cuota que guardes en este navegador, antes del inicio. El cálculo usa 1 unidad ficticia. Borrar datos del navegador elimina ese registro.</p>':"";
- return '<p><b>'+vipEsc(b)+'</b><br>'+vipEsc(umbral+" "+extra+cambio)+'</p><p>'+vipEsc(precio+" "+antes)+'</p>'+guard;
+ const warn=Array.isArray(z.avisos_forma)&&z.avisos_forma.length?'<p class="gold"><b>Forma reciente</b> · '+vipEsc(z.avisos_forma.join(" · "))+'.</p>':"";
+ const exp=k==="btts"&&z.prueba27?'<p>Coincidencia de precio registrada · prueba a 0 u. Se conserva la captura inicial aunque cambie la oferta.</p>':"";
+ return warn+exp+'<p><b>'+vipEsc(b)+'</b><br>'+vipEsc(umbral+" "+extra+cambio)+'</p><p>'+vipEsc(precio+" "+antes)+'</p>'+guard;
 }
 function v3Guardar(btn){
  const card=btn.closest(".rx-card"),p=PICKS_DIA[Number(card.dataset.rxIndex)],k=card.dataset.rxMarket;
@@ -2289,7 +2291,7 @@ function v3Guardar(btn){
  try{
    const a=v3Leer();
    if(a[key]){s.textContent=" Se conserva la primera cuota "+rxFmt(a[key].q)+".";return;}
-   a[key]={id:p.v3.id,k,q,cap:new Date().toISOString(),ini:p.v3.inicio,partido:p.local+" vs "+p.visitante};
+   a[key]={id:p.v3.id,k,q,cap:new Date(Date.now()).toISOString(),ini:p.v3.inicio,partido:p.local+" vs "+p.visitante};
    localStorage.setItem(V3_STORAGE,JSON.stringify(a));
    s.textContent=" Guardada "+rxFmt(q)+" · cuota simulada. Consulta el resumen al volver al listado.";
  }catch(err){s.textContent=" Almacenamiento local no disponible. No se guardó.";}
@@ -2317,6 +2319,8 @@ function v3Resumen(data,k){
  const s=filas.map(x=>'<p><b>'+vipEsc(x.nombre)+'</b> · '+v3Cifras(x.prueba,k)+'</p>').join("");
  return '<details class="rb-fold"><summary>Seguimiento deportivo · '+z.n+' resueltos desde el alta</summary>'+
   '<p>Alta '+vipEsc(a.alta?.slice(0,10)||"pendiente")+' · '+z.pendientes+' pendientes. Los perfiles se pueden solapar. Solo se cuentan capturas anteriores al inicio.</p>'+s+
+  (z.media_deportiva!=null?'<p>Probabilidad media '+rxFmt(z.media_deportiva,1)+' % · acierto observado '+rxFmt(z.acierto,1)+' % · diferencia '+rxFmt(z.media_deportiva-z.acierto,1)+' puntos. Un valor positivo indica sobreestimación.</p>':"")+
+  (k==="btts"&&a.prueba27?'<p><b>Prueba de precio · 0 u</b> · desde '+vipEsc(a.prueba27.alta?.slice(0,10)||"la primera captura válida")+'. Primera cuota BTTS registrada junto con ambas estimaciones. Los grupos pueden coincidir.</p><p>Base con precio · '+v3Cifras(a.prueba27.muestra,k)+'</p><p>Ambos cálculos superan el equilibrio · '+v3Cifras(a.prueba27.coinciden,k)+'</p><p>Motor original JUGAR dentro de esta base · '+v3Cifras(a.prueba27.jugar,k)+'</p>':"")+
   (k==="btts"&&a.ofertas_btts?'<p>Primeras ofertas que superaron el filtro · '+a.ofertas_btts.ganados+'/'+a.ofertas_btts.n+' · ROI simulado con la oferta observada '+(a.ofertas_btts.n?rxSigned(a.ofertas_btts.roi):"—")+' · '+a.ofertas_btts.pendientes+' pendientes. Disponibilidad sin confirmar.</p>':"")+
   (z.comparables?'<p>Error de probabilidad · '+rxFmt(z.brier_p,5)+' en '+z.comparables+' partidos comparables. Brier más bajo indica menos error.</p>':"")+
   '<p>La probabilidad deportiva usa los goles, las tasas de fallo y de arco en cero, la diferencia de puntos por partido y la liga. Se guarda al primer corte. El control de precio se actualiza aparte. La cifra «Desde» es el primer centésimo que supera el equilibrio de los dos cálculos. Es un filtro de revisión sin rentabilidad demostrada.</p></details>';
