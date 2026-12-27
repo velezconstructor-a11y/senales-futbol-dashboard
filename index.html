@@ -770,6 +770,7 @@ header.top{padding:0;background:#102323;text-align:left;border-bottom:1px solid 
 @media(max-width:370px){#diasTabs .dia-btn>span:first-child{font-size:11px}#diasTabs .dia-btn{padding-left:6px;padding-right:6px}}
 
 </style>
+<style>.rx-page [hidden]{display:none!important}</style>
 </head>
 <body>
 
@@ -2211,7 +2212,164 @@ function formulaConteoTxt(p){
   return `<div class="tarj-formula" title="Fórmula VIP+ calculada con la probabilidad original">🧮 VIP+ · <b>${criterioVipVisible(p)}</b>${fallas ? ` · le falla: ${vipEsc(fallas)}` : ""}${rec}</div>`;
 }
 // Probabilidades para presentación. No modifica registros ni reglas.
+// Una estimación deportiva. El segundo cálculo solo comprueba precio.
+function v3Dato(p,k){
+ if(!["btts","combo","no"].includes(k))return null;
+ const t=p?.v3, dia=String(p?.fecha_partido||"").slice(0,10);
+ const ini=Date.parse(t?.inicio), cap=Date.parse(t?.captura);
+ const zona=s=>typeof s==="string"&&/(?:Z|[+-]\d\d:\d\d)$/.test(s);
+ if(!dia||!zona(t?.inicio)||!zona(t?.captura)||!(cap<ini)||t.inicio.slice(0,10)!==dia ||
+    (p.probabilidades_v2?.inicio&&Date.parse(p.probabilidades_v2.inicio)!==ini))return null;
+ const a=t.p?.btts,b=t.p?.combo;
+ if(![a,b].every(x=>Number.isFinite(x)&&x>0&&x<1)||b>a)return null;
+ return k==="no"?1-a:t.p[k];
+}
+function v3Vigente(p,k,data,now=Date.now()){
+ const t=p?.v3;
+ return !!(t?.activo&&p["resultado_"+k]==null&&v3Dato(p,k)!=null&&
+   Date.parse(t.captura)<=now&&now<Date.parse(t.inicio)&&!rcBloqueo(data,now)&&!p.copa_liga);
+}
+function v3Info(p,k,manual=null,now=Date.now(),data=DATA){
+ const n=v3Dato(p,k),z=p?.v3;
+ if(n==null||!["btts","combo"].includes(k))return null;
+ const prof=z.perfil?.[k],c=z.comparador,live=v3Vigente(p,k,data,now);
+ const stamp=Date.parse(c?.hora),tol=(data?.seguimiento_v3?.max_minutos||120)*60000;
+ const ok=live&&stamp<=now&&now-stamp<=tol&&stamp<Date.parse(z.inicio);
+ const m=ok?c?.control?.[k]:null;
+ const market=Number.isFinite(m)&&m>0&&m<1?m:null;
+ const max=k==="btts"&&market!=null&&c?.mejor&&revQ(c.mejor.cuota)?c.mejor:null;
+ const d=manual!=null?revQ(manual):null,q=d??(max?max.cuota:null);
+ const min=jePositivo(n),doble=market!=null?jePositivo(Math.min(n,market)):null;
+ const alcanza=q!=null&&doble!=null&&q+1e-9>=doble;
+ let label;
+ if(p["resultado_"+k]!=null)label="Cerrado";
+ else if(!live)label="Revisión cerrada o sin actualizar";
+ else if(!q)label=(k==="combo"?"Falta cuota directa":"Falta cuota verificada");
+ else if(q<min-1e-9)label="Precio insuficiente";
+ else if(!market)label="Sin contraste reciente";
+ else if(!alcanza)label="Solo supera el modelo deportivo";
+ else if(p.frenado_alza)label="Freno por movimiento de cuota";
+ else if(prof==="bajo")label="Perfil bajo · revisar datos";
+ else label=d?"Supera ambos controles":"Verificar oferta de "+String(max.casa);
+ return {n,prof,live,market,max,q,min,doble,alcanza,label,
+         revisar:live&&alcanza&&!p.frenado_alza&&prof!=="bajo"};
+}
+function v3Linea(p,k,manual=null){
+ const f=v3Info(p,k,manual);if(!f)return "";
+ const perfil=f.prof==="alto"?(k==="btts"?"Ataque alto":"Potencial de tercer gol"):f.prof==="bajo"?"Perfil bajo":"Perfil medio";
+ return [perfil,f.label,f.live&&f.doble?"Desde "+rxFmt(f.doble):f.live?"Equilibrio deportivo "+rxFmt(f.min):"",
+  f.live&&f.max&&manual==null?"Máx. "+rxFmt(f.max.cuota):""].filter(Boolean).join(" · ");
+}
+const V3_STORAGE="reybetia.lecturas.directas.v3";
+function v3Leer(){
+ const a=JSON.parse(localStorage.getItem(V3_STORAGE)||"{}");
+ if(!a||Array.isArray(a)||typeof a!=="object")throw new Error("Registro local inválido");
+ return a;
+}
+function v3Contexto(p,k){
+ const x=v3Info(p,k);
+ if(!x)return "";
+ const z=p.v3,g=z.perfil,c=z.comparador;
+ const b="Cruce local "+rxFmt(g.local)+" · visita "+rxFmt(g.visitante)+" · mínimo "+rxFmt(g.minimo)+" · suma "+rxFmt(g.total);
+ const limita=g.local===g.visitante?"Ambos cruces son iguales.":"El cruce menor corresponde a "+(g.local<g.visitante?p.local:p.visitante)+".";
+ const extra=limita+" "+(k==="combo"?"Si ambos anotan, probabilidad de un tercer gol "+pctVisual(z.p.combo/z.p.btts)+" y de terminar 1–1 "+pctVisual(1-z.p.combo/z.p.btts)+". El 1–1 pierde Combinada.":"Cada cruce promedia lo que anota un equipo con lo que recibe su rival.");
+ const umbral=k==="btts"?"Perfil alto si cada cruce alcanza 1,40.":"Perfil alto si ambos cruces llegan a 1,40 y suman al menos 3,35.";
+ const precio=x.market?"El segundo control utiliza "+(c.origen==="mediana"?"las cuotas de otras "+c.n+" casas para BTTS, sin la mejor oferta":"las dos caras de la referencia capturada")+
+  (k==="combo"?" y la línea de 2,5 para estimar el tercer gol":"")+". Lectura local "+c.hora.slice(0,16).replace("T"," ")+". Puede proceder de caché.":"No hay contraste de precio vigente.";
+ const antes=k==="btts"&&z.revision?"Primera oferta a revisar · "+z.revision.oferta.casa+" "+rxFmt(z.revision.oferta.cuota)+" · "+z.revision.fecha.slice(0,16).replace("T"," ")+".":"";
+ const cambio=z.perfil_inicial&&z.perfil_inicial[k]!==g[k]?" El perfil cambió de "+z.perfil_inicial[k]+" a "+g[k]+". Se conserva la primera probabilidad.":"";
+ const guard=x.live?'<button type="button" class="je-link" onclick="v3Guardar(this)">Guardar cuota para medir</button><span aria-live="polite" class="vip-dim" data-v3-guardado></span><p class="rx-help">Solo la primera cuota que guardes en este navegador, antes del inicio. El cálculo usa 1 unidad ficticia. Borrar datos del navegador elimina ese registro.</p>':"";
+ return '<p><b>'+vipEsc(b)+'</b><br>'+vipEsc(umbral+" "+extra+cambio)+'</p><p>'+vipEsc(precio+" "+antes)+'</p>'+guard;
+}
+function v3Guardar(btn){
+ const card=btn.closest(".rx-card"),p=PICKS_DIA[Number(card.dataset.rxIndex)],k=card.dataset.rxMarket;
+ const s=card.querySelector("[data-v3-guardado]"),q=jeLeer(card.querySelector("[data-rx-input]").value);
+ if(!q||!v3Vigente(p,k,DATA)){s.textContent=" Se requiere cuota directa válida y partido pendiente con datos vigentes.";return;}
+ const key=p.v3.id+"."+k;
+ try{
+   const a=v3Leer();
+   if(a[key]){s.textContent=" Se conserva la primera cuota "+rxFmt(a[key].q)+".";return;}
+   a[key]={id:p.v3.id,k,q,cap:new Date().toISOString(),ini:p.v3.inicio,partido:p.local+" vs "+p.visitante};
+   localStorage.setItem(V3_STORAGE,JSON.stringify(a));
+   s.textContent=" Guardada "+rxFmt(q)+" · cuota simulada. Consulta el resumen al volver al listado.";
+ }catch(err){s.textContent=" Almacenamiento local no disponible. No se guardó.";}
+}
+function v3MisCuotas(data,k){
+ try{
+  const a=Object.values(v3Leer()).filter(x=>x&&x.k===k&&Number.isFinite(x.q)&&x.q>1&&Date.parse(x.cap)<Date.parse(x.ini));
+  if(!a.length)return "";
+  let n=0,w=0,u=0,an=0;
+  const all=a.map(x=>{
+    const c=data?.seguimiento_v3?.cierres?.[x.id],audit=/^[01]{2}$/.test(c);
+    const hit=audit&&c[k==="btts"?0:1]==="1";
+    if(audit){n++;w+=Number(hit);u+=hit?x.q-1:-1;}
+    if(c==="X")an++;
+    return '<p>'+vipEsc(x.partido)+' · '+vipEsc(String(x.ini).slice(0,10))+' · '+rxFmt(x.q)+' · '+(audit?(hit?"Ganada":"Perdida"):c==="X"?"Anulada":"Pendiente")+'</p>';
+  });
+  return '<details class="rb-fold"><summary>Mis cuotas · '+w+'/'+n+' · ROI simulado '+(n?rxSigned(100*u/n):"—")+' · '+(a.length-n-an)+' pendientes</summary><p>Solo las cuotas guardadas en este navegador. '+an+' anuladas. Liquidación con el siguiente resultado disponible del motor.</p>'+all.reverse().join("")+'</details>';
+ }catch(err){return "";}
+}
+function v3Resumen(data,k){
+ const a=data?.seguimiento_v3;
+ if(!a||!["btts","combo"].includes(k))return "";
+ if(a.estado!=="ok")return '<p class="vip-dim">'+vipEsc(a.estado)+'</p>';
+ const z=a.modelos[k],filas=Object.values(a.grupos).filter(x=>x.mercado===k);
+ const s=filas.map(x=>'<p><b>'+vipEsc(x.nombre)+'</b> · '+v3Cifras(x.prueba,k)+'</p>').join("");
+ return '<details class="rb-fold"><summary>Seguimiento deportivo · '+z.n+' resueltos desde el alta</summary>'+
+  '<p>Alta '+vipEsc(a.alta?.slice(0,10)||"pendiente")+' · '+z.pendientes+' pendientes. Los perfiles se pueden solapar. Solo se cuentan capturas anteriores al inicio.</p>'+s+
+  (k==="btts"&&a.ofertas_btts?'<p>Primeras ofertas que superaron el filtro · '+a.ofertas_btts.ganados+'/'+a.ofertas_btts.n+' · ROI simulado con la oferta observada '+(a.ofertas_btts.n?rxSigned(a.ofertas_btts.roi):"—")+' · '+a.ofertas_btts.pendientes+' pendientes. Disponibilidad sin confirmar.</p>':"")+
+  (z.comparables?'<p>Error de probabilidad · '+rxFmt(z.brier_p,5)+' en '+z.comparables+' partidos comparables. Brier más bajo indica menos error.</p>':"")+
+  '<p>La probabilidad deportiva usa los goles, las tasas de fallo y de arco en cero, la diferencia de puntos por partido y la liga. Se guarda al primer corte. El control de precio se actualiza aparte. La cifra «Desde» es el primer centésimo que supera el equilibrio de los dos cálculos. Es un filtro de revisión sin rentabilidad demostrada.</p></details>';
+}
+function v3Cifras(r,k){
+ if(!r)return "Sin registro";
+ return r.ganados+"/"+r.n+" · "+(r.n?rxFmt(r.acierto,1)+" % de acierto":"sin liquidaciones")+" · "+
+ (r.con_precio?"ROI a referencia "+rxSigned(r.roi)+" en "+r.con_precio:k==="combo"?"ROI solo en Mis cuotas":"sin ROI a referencia")+" · "+r.pendientes+" pendientes";
+}
+function v3Contadores(page,k){
+ if(!page?.querySelector)return;
+ const now=Date.now(),a=rxUnique(PICKS_DIA);
+ for(const f of ["v3alto","v3precio"]){
+  const box=page.querySelector('.rb-pill[value="'+f+'"] .rb-filtercount');
+  if(box)box.textContent=String(a.filter(p=>rbFilterBy(p,k,f,now,null)).length);
+ }
+}
+function v3Refrescar(){
+ if(typeof document==="undefined"||!document.querySelectorAll)return;
+ for(const page of document.querySelectorAll(".rx-page[data-v3-market]")){
+  const k=page.dataset.v3Market;
+  if(!["btts","combo"].includes(k))continue;
+  const f=page.querySelector('.rb-pill[aria-pressed="true"]')?.value;
+  const filtered=["v3alto","v3precio"].includes(f);
+  const now=Date.now();
+  let visibles=0;
+  for(const card of page.querySelectorAll(".rx-card[data-rx-index]")){
+   const p=PICKS_DIA[Number(card.dataset.rxIndex)];
+   if(!p?.v3)continue;
+   const input=card.querySelector("[data-rx-input]");
+   if(input)rxManual(input,true);
+   const save=card.querySelector('button[onclick="v3Guardar(this)"]');
+   if(save)save.disabled=!v3Vigente(p,k,DATA,now);
+   if(filtered){
+    card.hidden=!rbFilterBy(p,k,f,now,null)&&input!==document.activeElement;
+    if(!card.hidden)visibles++;
+   }
+  }
+  if(filtered){
+   const count=page.querySelector("[data-v3-total]");
+   if(count)count.textContent=String(visibles);
+   const msg=page.querySelector("[data-v3-vacio]");
+   if(msg)msg.hidden=visibles>0;
+  }
+  v3Contadores(page,k);
+ }
+}
+if(typeof window!=="undefined"&&typeof window.setInterval==="function")window.setInterval(v3Refrescar,30000);
+
 function vistaProb(p,k){
+ const nueva=v3Dato(p,k);
+ if(nueva!=null)return {original:null,v1:null,v2:nueva,pct:nueva,fuente:"Deportiva V3"};
+
  const snap=p?.probabilidades_v2,dia=String(p?.fecha_partido||p?.fecha||"").slice(0,10);
  const cap=Date.parse(snap?.captura),ini=Date.parse(snap?.inicio);
  const zona=t=>typeof t==="string"&&/(?:Z|[+-]\d\d:\d\d)$/.test(t);
@@ -2374,8 +2532,11 @@ function jeDictamen(p,m,data,precio=null,ahora=Date.now()){
  if(!valida)falla("Falta una captura previa válida para esta fecha");
  else if(ahora>=inicio){dec.cerrado=true;falla("Ya llegó la hora de inicio");}
  const prob=v=>typeof v==="number"&&v>0&&v<1?v:null;
- dec.a=valida?prob(s.variantes?.A?.[m]):null;
- dec.c=valida?prob(s.variantes?.C?.[m]):null;
+ const v3=v3Info(p,m,dec.q,ahora,data);
+ dec.a=valida?(v3?v3.n:prob(s.variantes?.A?.[m])):null;
+ dec.c=valida?(v3?v3.market:prob(s.variantes?.C?.[m])):null;
+ if(v3&&(!v3.live||v3.prof==="bajo"))falla(v3.live?"Perfil deportivo bajo":"Revisión deportiva no vigente");
+ if(data?.seguimiento_v3&&(!v3||data.seguimiento_v3.estado!=="ok"))falla("No hay revisión V3 válida para este partido");
  if(valida&&(!dec.a||!dec.c))falla("Falta una comprobación interna de probabilidad");
  if(dec.a&&dec.c){dec.modelo=Math.min(dec.a,dec.c);dec.minModelos=jePositivo(dec.modelo);}
  if(imp)falla("Imperio sigue en observación");
@@ -2466,12 +2627,12 @@ function jePrecio(el,confirmar){
  jePrecios.set(f.p,book);jePintar();
 }
 function jeRegistro(ahora=Date.now()){
- return {version:"REYBETIA-JE-2",exportado:new Date(ahora).toISOString(),datos:DATA?.actualizado||null,simulacion:true,
+ return {version:"REYBETIA-JE-3",exportado:new Date(ahora).toISOString(),datos:DATA?.actualizado||null,simulacion:true,
   filas:jeFilas.map(f=>{
    const {p,m}=f,d=jeActual(p,m,ahora),r=jePrecios.get(p)?.[m];
    return {fecha:p.fecha_partido,inicio:p.probabilidades_v2?.inicio||null,local:p.local,visitante:p.visitante,liga:p.liga,mercado:m,
     grupo:d.nombre,estado:d.estado,motivos:d.razones,captura:p.probabilidades_v2?.captura||null,
-    modelo_A:d.a??null,modelo_C:d.c??null,muestra_30d:d.h||null,cambio_btts_pct:d.mov??null,
+    version_deportiva:p.v3?.version||"A",prob_deportiva:d.a??null,control_precio:d.c??null,muestra_30d:d.h||null,cambio_btts_pct:d.mov??null,
     cuota_minima:d.minima,cuota_confirmada:d.q,casa:r?.casa||null,hora_confirmacion:r?.hora||null,
     estado_al_confirmar:r?.estado||null,motivos_al_confirmar:r?.motivos||null};
   })};
@@ -2514,7 +2675,7 @@ function jePanel(data,picks){
   '<p class="je-desc">Esta prueba aún no tiene ROI validado. Solo Corona y Foxtrot pueden marcar JUGAR. Imperio continúa en observación. Los partidos fuera de estos grupos quedan en EVITAR. La evaluación no cambia las alertas del VIP.</p>'+
   (tarjetas||'<div class="empty">No hay detecciones pendientes de estos tres grupos en la fecha seleccionada.</div>')+
   (tarjetas?'<button class="je-link" type="button" onclick="jeDescargar()">Descargar revisión del día · JSON</button><p class="je-desc">Guarda una copia local para comparar después con los resultados. Descarga antes del inicio. Incluye la última confirmación de cada mercado, hora y casa si la anotaste.</p>':'')+
-  '<details class="rb-fold rb-guide"><summary>Cómo se decide</summary><p>Con la cuota decimal confirmada de tu casa, tanto A × cuota como C × cuota y (ganados / resueltos) × cuota deben superar 1. El mínimo de precio es el primer céntimo que supera los tres equilibrios. La tasa de acierto del grupo es una comprobación histórica, no una predicción del partido.</p>'+
+  '<details class="rb-fold rb-guide"><summary>Cómo se decide</summary><p>Con la cuota decimal confirmada de tu casa, tanto la probabilidad deportiva × cuota como el control de precio × cuota y (ganados / resueltos) × cuota deben superar 1. El mínimo de precio es el primer céntimo que supera los tres equilibrios. La tasa de acierto del grupo es una comprobación histórica, no una predicción del partido.</p>'+
   '<p>Se requiere grupo habilitado, ROI de alertas positivo en 30 días, captura válida anterior al inicio y movimiento de la referencia BTTS inferior a +2%. EVITAR también puede significar que faltan datos. En combinada solo sirve la cuota conjunta de la casa. El ROI histórico de Foxtrot usa precios estimados.</p>'+
   '<p>El precio solo se conserva en esta página al cambiar de pestaña. Se borra al editarlo o recargar. La evaluación es local y caduca al inicio previsto, si falla la consulta o a los 150 minutos del corte. Una nueva exportación exige reconfirmar el precio. Confirma de nuevo si cambian las condiciones.</p>'+
   '<p>Prueba estricta sin rentabilidad demostrada. En las fotos de diciembre, los controles internos de equilibrio rechazaron todas las coincidencias de estos tres grupos a la referencia. El filtro de riesgo también contrasta el mercado. Una cuota de otra casa podría ser diferente.</p></details></section>';
@@ -2566,8 +2727,8 @@ function revDecision(p,k){
   if(!q)return out("Sin cuota","Falta precio de referencia.");
   if(k==="btts"&&(!vipClase(p)||vipNoSeEnvia(p)))return out("Fuera del VIP","JUGAR técnico sin autorización de envío por el filtro actual.");
   if(p.copa_liga||!valid||!hist||hist[0]<30||hist[2]<=0)return out("Observación","Evidencia de la señal insuficiente o ROI histórico no positivo.");
-  if(x.v2==null)return out("Probabilidad pendiente","Falta estimación V2 para comparar precio.");
-  if(ev<=0)return out("Sin ventaja estimada","La V2 no supera la probabilidad implícita bruta.");
+  if(x.v2==null)return out("Probabilidad pendiente","Falta probabilidad deportiva para comparar el precio.");
+  if(ev<=0)return out("Sin ventaja estimada","La probabilidad deportiva queda por debajo del equilibrio o lo iguala.");
   return out("Señal favorable","Cumple los controles informativos; no confirma un envío.");
 }
 function revMovimiento(p,k){
@@ -2879,7 +3040,7 @@ function rpDescuento(prod, real){ return (prod > 1 && real > 1) ? 1 - (real - 1)
 function rpRetorno(prod, real){ const p = comboProbProd(prod); return (p && real > 1) ? real * p : null; }      // precio real / cuota justa
 function rpVeredicto(prod, real, cmin, v2=null){
   const v=revNum(v2);
-  const contraste=v!=null&&v>0&&v<=1?" · V2 "+pctVisual(v)+" · equilibrio "+revPct(100/real)+" · VE "+revPct(100*(real*v-1)):" · V2 sin dato";
+  const contraste=v!=null&&v>0&&v<=1?" · Prob. deportiva "+pctVisual(v)+" · equilibrio "+revPct(100/real)+" · VE "+revPct(100*(real*v-1)):" · Prob. deportiva sin dato";
   return "Precio manual "+real.toFixed(2)+contraste+(cmin?" · referencia histórica "+cmin.toFixed(2):"")+" · simulación local";
 }
 function rpInputHtml(p){
@@ -4066,9 +4227,19 @@ function rxCohortTable(p,k,cs,qManual){
  const recentTxt=h?.n?'<p>Recuento actualizado del sistema para '+a.n+'/9: '+h.n+' p. · '+rxFmt(h.acierto,1)+'% ac. · ROI '+rxSigned(h.roi)+(recent?.n?' · tramo desde '+vipEsc(dyn.vivo_desde)+': '+recent.n+' p. · '+rxFmt(recent.acierto,1)+'% · ROI '+rxSigned(recent.roi):'')+'. Cálculo retrospectivo de las filas guardadas; no certifica alertas emitidas.</p>':'';
  return '<h3>Partidos con perfil similar</h3><p>Fotos anteriores al día de juego · 01/08–20/12/2026. Referencia histórica fija, sin nuevas selecciones automáticas. Los grupos se solapan; el acierto del grupo no predice por sí solo este encuentro. La muestra exige resultados de ambos mercados y cuota BTTS registrada. Los perfiles de cuota alta se exploraron retrospectivamente.</p>'+t+recentTxt;
 }
+function v3Ausente(k,d3){
+ return !!(DATA?.seguimiento_v3&&["btts","combo"].includes(k)&&!d3);
+}
+function v3Color(d3,ev){
+ return d3&&!d3.revisar&&ev>0?"rx-na":rxClass(ev);
+}
 function rxManualText(p,k,q,cs){
+ if(v3Ausente(k,v3Info(p,k,q)))return "Sin captura deportiva nueva. Revisión de precio inactiva.";
  if(q==null)return "Introduce la cuota decimal directa de tu casa.";
  const {prob}=rxP(p,k),ev=rxValue(prob,q);
+ const f=v3Info(p,k,q);
+ if(f)return f.label+" · exige "+rxFmt(100/q,1)+" % de acierto"+(f.live?" · VE deportivo "+rxSigned(ev):"")+
+  (f.doble?" · mínimo de revisión "+rxFmt(f.doble)+(q<f.doble-1e-9?" · faltan "+rxFmt(f.doble-q):""):"");
  let out="La cuota exige "+rxFmt(100/q,1)+"% de acierto";
  if(ev!=null)out+=" · VE deportivo "+rxSigned(ev);
  return out+".";
@@ -4076,16 +4247,16 @@ function rxManualText(p,k,q,cs){
 function rxDetail(p,k,cs){
  const {x,prob,source}=rxP(p,k),m=revDatos(p,k).m,a=revDatos(p,k).a;
  const h=revHist(p,k),snap=p.probabilidades_v2;
- const qManual=rxPrices.get(p)?.[k]??null,ref=rxRefQ(p,k);
+ const qManual=rxPrices.get(p)?.[k]??null,ref=rxRefQ(p,k),v3det=v3Info(p,k,qManual);
  const movement=k==="btts"&&m.mov!=null&&revQ(m.inicial)&&revQ(m.actual)?'Referencia '+rxFmt(m.inicial)+' → '+rxFmt(m.actual)+' ('+rxSigned(m.mov)+').':"";
  const soccer=[a.h2h_n>0&&a.h2h_btts!=null?"H2H "+a.h2h_btts+"/"+a.h2h_n+" BTTS":"",a.pred_pct_local!=null&&a.pred_pct_visit!=null?"API 1X2 "+rxFmt(revNum(a.pred_pct_local),0)+"% / "+rxFmt(revNum(a.pred_pct_empate),0)+"% / "+rxFmt(revNum(a.pred_pct_visit),0)+"%":"",a.les_local_n!=null?"Bajas local "+a.les_local_n:"",a.les_visit_n!=null?"Bajas visitante "+a.les_visit_n:""].filter(Boolean).map(vipEsc).join(" · ");
  const hes=rxNombre(p,k);
  const raw=k==="btts"?p.nivel_final:k==="o25"?p.sug_o25:p.senal_btts_o25;
  return '<details class="rx-details"><summary>Ver análisis del partido</summary><div class="rx-detailbody">'+
   '<div class="rb-detail-folds"><div class="rb-detail-box"><h3>Cuota de tu casa · simulación</h3><div class="rx-priceline"><label>Cuota directa <input class="rx-priceinput" data-rx-input inputmode="decimal" autocomplete="off" maxlength="8" placeholder="1,65" value="'+(qManual!=null?rxFmt(qManual):"")+'" oninput="rxManual(this)"></label><span>Equilibrio deportivo: <b>'+rxFmt(rxMin(prob))+'</b></span></div>'+
-  '<output class="rx-out" data-rx-out aria-live="polite">'+vipEsc(rxManualText(p,k,qManual||(k==="combo"?null:ref),cs))+'</output><p class="rx-help">El valor es una estimación del modelo deportivo, no un ROI realizado. '+(k==="combo"?"Introduce la cuota conjunta de la casa; la referencia estimada no se usa para el VE. ":"")+'La simulación no modifica el VIP ni verifica una cuota disponible.</p>'+
-  (movement?'<p>'+vipEsc(movement)+'</p>':"")+
-  (k==="btts"&&revQ(p.detalle_partido?.comparador?.btts?.max_api)?'<p>Mayor cuota observada por API: '+rxFmt(p.detalle_partido.comparador.btts.max_api)+' · '+vipEsc(p.detalle_partido.comparador.btts.casa_max_api||"")+' · pendiente de verificar.</p>':"")+
+  '<output class="rx-out" data-rx-out aria-live="polite">'+vipEsc(rxManualText(p,k,qManual||(v3det?null:k==="combo"?null:ref),cs))+'</output><p class="rx-help">El VE usa la probabilidad deportiva y la cuota. '+(v3det?"El verde exige que también pase el segundo control de precio.":"")+' '+(k==="combo"?"Introduce la cuota conjunta de la casa. La referencia estimada queda fuera del VE. ":"")+'La simulación no modifica el VIP ni verifica una cuota disponible.</p>'+
+  v3Contexto(p,k)+(movement?'<p>'+vipEsc(movement)+'</p>':"")+
+  (!v3det&&k==="btts"&&revQ(p.detalle_partido?.comparador?.btts?.max_api)?'<p>Mayor cuota observada por API: '+rxFmt(p.detalle_partido.comparador.btts.max_api)+' · '+vipEsc(p.detalle_partido.comparador.btts.casa_max_api||"")+' · pendiente de verificar.</p>':"")+
   '</div><div class="rb-detail-box"><h3>Estadísticas deportivas</h3>'+rxStatsTable(p)+(soccer?'<p>'+soccer+'</p>':"")+
   '<p>Modelo deportivo: goles y estadísticas de los equipos. Las cuotas solo se comparan con la estimación; las rachas son informativas.</p>'+
   (h?.[3]?'<p>Coincidencias de la señal '+vipEsc(hes.actual||hes.nom||"")+' desde '+vipEsc(h[3])+'. ROI '+rxSigned(Number(h[2]))+(k==="combo"?" a cuota estimada":"")+'.</p>':"")+
@@ -4096,13 +4267,14 @@ function rxDetail(p,k,cs){
 }
 function rxCard(p,k,cs,prioritarias=[]){
  const st=rxState(p,k),v=rxP(p,k),ref=rxRefQ(p,k),manual=rxPrices.get(p)?.[k]??null;
- const q=manual??(k==="combo"?null:ref),ev=rxValue(v.prob,q),c=rxCheck(p),pr=rxProfile(p);
+ const d3=v3Info(p,k,manual),maxima=d3?.max?.cuota??null;
+ const q=manual??(k==="combo"?null:(maxima??ref)),ev=v3Ausente(k,d3)?null:rxValue(v.prob,d3?d3.live?d3.q:null:q),c=rxCheck(p),pr=rxProfile(p);
  const h=revHist(p,k),nam=rxNombre(p,k),sig=nam.actual||nam.nom||"Sin señal activa";
  const hist=h?.[0]?Number(h[0])+" partidos · <b>"+rxFmt(Number(h[1]),1)+"%</b> acierto · ROI <b class='"+rxClass(Number(h[2]))+"'>"+rxSigned(Number(h[2]))+"</b>"+(k==="combo"?" est.":"")+rrFilaDesde(rrRegistro(DATA,RR_MK[k],p["motivo_"+k])):"";
- const prof=pr.ofensivo?"Perfil ofensivo":pr.frecuente?"BTTS frecuente":"";
+ const prof=d3?"":pr.ofensivo?"Perfil ofensivo":pr.frecuente?"BTTS frecuente":"";
  const chk=c.n!=null?(k==="btts"?"VIP+ ":"VIP+ BTTS ")+criterioVipVisible(p):"";
  const original=k==="btts"?p.nivel_final:k==="o25"?p.sug_o25:p.senal_btts_o25;
- const motor=original?"Motor: "+original:"";
+ const motor=original&&!d3?"Motor: "+original:"";
  const chosen=cs[0],nine=cs.find(x=>x.key==="9");
  const mini="";
  const time=rxStart(p),dia=vipEsc(rcFecha(String(p.fecha_partido||p.fecha).slice(0,10)).slice(0,5));
@@ -4119,26 +4291,32 @@ function rxCard(p,k,cs,prioritarias=[]){
  return '<article class="rx-card '+(rxAlert(p,k)?(st.final||rxGrupoFuera(p,k)||p.vip_revision?.[k]?.coincide===false?"":"rx-vip"):(rxObs(p,k)||rxSeguible(p,k))?"rx-observa":"")+'" data-rx-index="'+id+'" data-rx-market="'+k+'">'+
  '<div class="rx-main"><div class="rb-match"><div class="rx-top"><div><div class="rx-teams">'+vipEsc(p.local)+' vs '+vipEsc(p.visitante)+'</div><div class="rx-meta">'+vipEsc(p.liga||"")+' · '+dia+(hh?" · "+hh:"")+score+'</div></div><span class="rx-tag '+st.cls+'">'+st.t+'</span></div>'+
  '<div class="rb-signal"><span class="rb-signal-name">'+vipEsc(elig)+'</span></div>'+historialGrupo+(grupoAlerta&&sig!==grupoAlerta?'<div class="rb-record">Señal actual: <b>'+vipEsc(sig)+'</b>'+(hist?' · '+hist:"")+'</div>':hist?'<div class="rb-record">'+hist+'</div>':"")+
- (context?'<div class="rb-context">'+context+'</div>':"")+contextoAlerta+'</div>'+
+ (context?'<div class="rb-context">'+context+'</div>':"")+
+ (d3?'<div class="rb-record" data-v3-line style="color:var(--amber)">'+vipEsc(v3Linea(p,k,manual))+'</div>':"")+contextoAlerta+'</div>'+
  '<div class="rx-scoregrid"><div class="rx-metric"><small>Prob. deportiva</small><strong>'+pctVisual(v.shown)+'</strong></div>'+
- '<div class="rx-metric"><small data-rx-qlabel>'+(manual?"Cuota ingresada":k==="combo"?"Cuota estimada":"Cuota referencia")+'</small><strong data-rx-q>'+rxFmt(manual??ref)+'</strong><small data-rx-ref>'+(manual&&ref?"Ref. "+rxFmt(ref):"")+'</small></div>'+
- '<div class="rx-metric"><small>VE estimado</small><strong data-rx-ve class="'+rxClass(ev)+'">'+rxSigned(ev)+'</strong><small data-rx-vlabel>'+(ev==null?(k==="combo"?"Falta cuota directa":"Sin prob. deportiva"):"Equilibrio "+rxFmt(rxMin(v.prob)))+'</small></div></div>'+
+ '<div class="rx-metric"><small data-rx-qlabel>'+(manual?"Cuota ingresada":k==="combo"?"Cuota estimada":maxima?"Máx. observada":"Cuota referencia")+'</small><strong data-rx-q>'+rxFmt(manual??maxima??ref)+'</strong><small data-rx-ref>'+((manual||maxima)&&ref?"Ref. "+rxFmt(ref):"")+'</small></div>'+
+ '<div class="rx-metric"><small>VE deportivo</small><strong data-rx-ve class="'+v3Color(d3,ev)+'">'+rxSigned(ev)+'</strong><small data-rx-vlabel>'+(ev==null?(v.prob==null?"Sin prob. deportiva":v3Ausente(k,d3)||(!d3?.live&&d3)?"Sin revisión activa":k==="combo"?"Falta cuota directa":ref?"Sin oferta reciente":"Falta cuota"):"Equilibrio "+rxFmt(rxMin(v.prob)))+'</small></div></div>'+
  (stats?'<div class="rx-stats">'+stats+'</div>':"")+(mini?'<div class="rx-profileline">Perfil similar: '+mini+' <span title="Auditoría retrospectiva fija hasta 20 de diciembre">(al 20/12)</span></div>':"")+
  '</div>'+rxPrioridadFicha(prioritarias,k)+rrLigaFicha(p,k)+rgDetalles(p,k)+rrCoincidencias(p,k)+rxDetail(p,k,cs)+'</article>';
 }
-function rxManual(el){
+function rxManual(el,actualizando=false){
  const card=el.closest(".rx-card"),p=PICKS_DIA[Number(card.dataset.rxIndex)],k=card.dataset.rxMarket;
  if(!p||!["btts","combo","o25"].includes(k))return;
  const value=el.value.trim(),q=jeLeer(value),invalid=value!==""&&q==null;
  el.setAttribute("aria-invalid",String(invalid));
  const v=rxPrices.get(p)||{};delete v[k];if(q!=null)v[k]=q;rxPrices.set(p,v);
- const ref=rxRefQ(p,k),prob=rxP(p,k).prob,eff=q??(k==="combo"?null:ref),ev=rxValue(prob,eff);
+ const ref=rxRefQ(p,k),prob=rxP(p,k).prob,d3=v3Info(p,k,q),best=d3?.max?.cuota??null;
+ const eff=q??(k==="combo"?null:best??ref),ev=v3Ausente(k,d3)||(invalid&&d3)?null:rxValue(prob,d3?d3.live?d3.q:null:eff);
  const put=(s,t)=>{const x=card.querySelector(s);if(x)x.textContent=t;};
- put("[data-rx-qlabel]",q!=null?"Cuota ingresada":k==="combo"?"Cuota estimada":"Cuota referencia");
- put("[data-rx-q]",rxFmt(q??ref));put("[data-rx-ref]",q!=null&&ref?"Ref. "+rxFmt(ref):"");
- const vel=card.querySelector("[data-rx-ve]");if(vel){vel.textContent=rxSigned(ev);vel.className=rxClass(ev);}
- put("[data-rx-vlabel]",ev==null?(k==="combo"?"Falta cuota directa":"Sin prob. deportiva"):"Equilibrio "+rxFmt(rxMin(prob)));
- put("[data-rx-out]",invalid?"Introduce una cuota decimal superior a 1, con hasta dos decimales.":rxManualText(p,k,eff,[]));
+ put("[data-rx-qlabel]",q!=null?"Cuota ingresada":k==="combo"?"Cuota estimada":best?"Máx. observada":"Cuota referencia");
+ put("[data-rx-q]",rxFmt(q??best??ref));put("[data-rx-ref]",(q||best)&&ref?"Ref. "+rxFmt(ref):"");
+ const vel=card.querySelector("[data-rx-ve]");if(vel){vel.textContent=rxSigned(ev);vel.className=v3Color(d3,ev);}
+ put("[data-rx-vlabel]",invalid?"Cuota inválida":ev==null?(prob==null?"Sin prob. deportiva":v3Ausente(k,d3)||(d3&&!d3.live)?"Sin revisión activa":k==="combo"?"Falta cuota directa":ref?"Sin oferta reciente":"Falta cuota"):"Equilibrio "+rxFmt(rxMin(prob)));
+ put("[data-rx-out]",invalid?"Introduce una cuota decimal superior a 1, con hasta dos decimales.":rxManualText(p,k,d3?q:eff,[]));
+ if(d3){
+  put("[data-v3-line]",invalid?"Cuota inválida":v3Linea(p,k,q));
+  if(!actualizando)v3Contadores(card.closest?.(".rx-page"),k);
+ }
 }
 function rxUnique(picks){
  const seen=new Set();return picks.filter(p=>{
@@ -4194,11 +4372,22 @@ function rxPrioridadMapa(data,picks,k){
  for(const p of picks){
   if(p["resultado_"+k]!=null)continue;
   const dia=String(p.fecha_partido||p.fecha||"").slice(0,10),partido=p.local+" vs "+p.visitante;
+  const z=p.v3;
+  if(z&&v3Dato(p,k)!=null){
+   for(const [clave,record] of Object.entries(z.grupos||{})){
+    const g=data.seguimiento_v3?.grupos?.[clave];
+    if(g?.mercado!==k)continue;
+    add(p,{v3:true,clave:"v3_"+clave,nombre:g.nombre,prueba:g.prueba,
+      nota:record.vigente===false?"Fuera del perfil actual · se conserva la captura":""});
+   }
+  }
   for(const x of eligible){
    const fixed=defs.some(g=>g.clave===x.clave);
    if(!fixed&&!/imperio|franja|9de9|corona|ajuste|doble_ataque/i.test(x.clave)&&!(x.prueba?.n>=30&&x.prueba.roi>0))continue;
    if(x.clave==="obs_o25_gctotal"&&!explicit.filas.some(f=>f.p===p&&f.grupos.some(g=>g.clave===x.clave)))continue;
-   if((x.proximos||[]).some(y=>y.fecha===dia&&y.partido===partido&&rrLigaNorm(y.liga)===rrLigaNorm(p.liga))){
+   if((Array.isArray(p.obs_senales)&&!x.clave.startsWith("grupo_"))?
+      (p.obs_senales.includes(x.clave)&&(!x.desde||dia>=x.desde)):
+      (x.proximos||[]).some(y=>y.fecha===dia&&y.partido===partido&&rrLigaNorm(y.liga)===rrLigaNorm(p.liga))){
     add(p,{clave:x.clave,nombre:x.nombre||x.clave,desde:x.desde,prueba:x.prueba,nota:x.clave==="obs_o25_gctotal"?"Historial de la señal registrada (no de la variante exacta).":""});
    }
   }
@@ -4223,6 +4412,7 @@ function rxPrioridadMapa(data,picks,k){
 function rxPrioridadFicha(rows,k){
  if(!rows.length)return "";
  return '<div class="rg-details" style="padding:8px 16px;border-left:2px solid var(--amber);margin:5px 0"><b style="color:var(--amber)">Prioritarias · solo seguimiento</b>'+[...rows].sort((a,b)=>rrComparar(a.prueba,b.prueba)).map(x=>{
+  if(x.v3)return '<div class="rg-row"><b>'+vipEsc(x.nombre)+'</b> · '+vipEsc(v3Cifras(x.prueba,k))+(x.nota?" · "+vipEsc(x.nota):"")+'</div>';
   if(x.api)return '<div class="rg-row"><b>'+vipEsc(x.nombre)+'</b> · '+paCifras(x,k)+(x.nota?' · '+vipEsc(x.nota):"")+'</div>';
   const r=x.prueba,has=!!(x.desde&&r?.n>0);
   return '<div class="rg-row"><b>'+vipEsc(x.nombre)+'</b>'+(x.desde?' · desde '+vipEsc(x.desde):'')+
@@ -4231,6 +4421,8 @@ function rxPrioridadFicha(rows,k){
  }).join("")+'</div>';
 }
 function rbFilterBy(p,k,f,now,prioridades){
+ if(f==="v3alto")return v3Vigente(p,k,DATA,now)&&p.v3.perfil?.[k]==="alto";
+ if(f==="v3precio")return !!v3Info(p,k,rxPrices.get(p)?.[k],now)?.revisar;
  if(f==="cambios")return rxSeguible(p,k,now)&&["entrada tardía","reentrada","salida","cambio de grupo","sin verificar"].includes(p.vip_revision?.[k]?.estado);
  if(f==="prio")return (prioridades||rxPrioridadMapa(DATA,[p],k)).has(p);
 
@@ -4243,14 +4435,16 @@ function rxListado(data,picks,k,view=k){
  const a=rxUnique(picks),filter=rxFilters[view]||"todos",now=Date.now();
  const vipView=["vip","vipcombo","vipgol"].includes(view),prioridades=vipView?rxPrioridadMapa(data,a,k):null;
  const opts=vipView?[["alertas","Alertas VIP"],["grupo","Grupos VIP"],["cambios","Cambios"],["perfil","Observación"],["prio","Prioritarias"],["deportivo","Perfiles deportivos"],["nueve",k==="o25"?"9/9 BTTS completos":"9/9 completos"],["todos","Todos"]]:[["todos","Todos"],["pendientes","Por jugar"],["deportivo","Perfiles deportivos"],["nueve","9/9 completos"],["perfil","Observación"],["alertas","Alertas VIP"],["resultados","Resultados"]];
+ const tieneV3=["btts","combo"].includes(k)&&!!data?.seguimiento_v3;
+ if(tieneV3)opts.splice(vipView?5:2,0,["v3alto","Potencial alto"],["v3precio","Revisar precio"]);
  const matches=a.filter(p=>rbFilterBy(p,k,filter,now,prioridades));
  matches.sort((a,b)=>Number(rxUpcoming(b,k,now))-Number(rxUpcoming(a,k,now))||(rxP(b,k).shown??-1)-(rxP(a,k).shown??-1)||String(a.local).localeCompare(String(b.local),"es"));
  const name=view==="vip"?"Selección VIP · BTTS":view==="vipcombo"?"VIP Combinada":view==="vipgol"?"VIP Over 2.5":k==="btts"?"Ambos marcan":"Combinada";
  const more=vipView?(k==="combo"?"vipcombodetalle":k==="o25"?"vipgoldetalle":"vipdetalle"):(k==="combo"?"combodetalle":"bttsdetalle");
  const chips='<div class="rb-filterrow" role="group" aria-label="Filtrar partidos">'+opts.map(([v,l])=>'<button type="button" class="rb-pill" value="'+v+'" aria-pressed="'+(v===filter)+'" onclick="rxFilterChange(this,\''+view+'\')">'+l+' <span class="rb-filtercount">'+a.filter(p=>rbFilterBy(p,k,v,now,prioridades)).length+'</span></button>').join("")+'</div>';
- return '<section class="rx-page lista-fija"><div class="rx-head"><div><h1>'+name+'</h1><p>'+matches.length+' de '+a.length+' partidos · '+(k==="combo"?"Ambos marcan + más de 2,5 goles · prob. deportiva en evaluación":"Por jugar primero · prob. deportiva en evaluación")+'</p></div>'+
- '<button type="button" class="rb-histlink" onclick="switchTab(\''+more+'\')">'+(vipView?"Historial, señales y cuota mínima":"Historial y estadísticas")+'</button></div>'+chips+(vipView&&filter==="prio"?paResumen(data,k):"")+(vipView&&filter==="cambios"?'<p class="vip-dim">Cambios observados antes del inicio. Los partidos fuera de criterios se mantienen en seguimiento.</p>':vipView&&filter==="grupo"?'<p class="vip-dim">Partidos detectados sin alerta emitida. Se conservan hasta su inicio, incluso fuera del rango, con su estado actualizado.</p>':vipView&&filter==="alertas"?'<p class="vip-dim">Alertas registradas de esta jornada, incluso si cambiaron la cuota o ya tienen resultado.</p>':'')+
- '<div class="rx-list">'+(matches.length?matches.map(p=>rxCard(p,k,[],filter==="prio"?prioridades?.get(p)||[]:[])).join(""):'<div class="rx-empty">'+(vipView&&filter==="alertas"?"Sin alertas VIP registradas para esta jornada. Revisa Observación si quieres consultar otros partidos.":"No hay partidos para este filtro.")+'</div>')+'</div>'+
+ return '<section class="rx-page lista-fija" data-v3-market="'+k+'"><div class="rx-head"><div><h1>'+name+'</h1><p><span data-v3-total>'+matches.length+'</span> de '+a.length+' partidos · '+(k==="combo"?"Ambos marcan + más de 2,5 goles · prob. deportiva en evaluación":"Por jugar primero · prob. deportiva en evaluación")+'</p></div>'+
+ '<button type="button" class="rb-histlink" onclick="switchTab(\''+more+'\')">'+(vipView?"Historial, señales y cuota mínima":"Historial y estadísticas")+'</button></div>'+chips+(tieneV3?(filter==="v3precio"?'<p class="vip-dim">El precio supera los dos controles y el perfil es medio o alto. Verifica la oferta. En Combinada se requiere la cuota directa. El VIP tiene controles adicionales.</p>':filter==="v3alto"?'<p class="vip-dim">Perfil de goles previo al inicio. El precio se revisa por separado.</p>':"")+v3MisCuotas(data,k)+(filter==="prio"||filter==="v3alto"||data.seguimiento_v3.estado!=="ok"?v3Resumen(data,k):""):"")+(vipView&&filter==="prio"?paResumen(data,k):"")+(vipView&&filter==="cambios"?'<p class="vip-dim">Cambios observados antes del inicio. Los partidos fuera de criterios se mantienen en seguimiento.</p>':vipView&&filter==="grupo"?'<p class="vip-dim">Partidos detectados sin alerta emitida. Se conservan hasta su inicio, incluso fuera del rango, con su estado actualizado.</p>':vipView&&filter==="alertas"?'<p class="vip-dim">Alertas registradas de esta jornada, incluso si cambiaron la cuota o ya tienen resultado.</p>':'')+
+ '<div class="rx-list">'+(matches.length?matches.map(p=>rxCard(p,k,[],filter==="prio"?prioridades?.get(p)||[]:[])).join("")+((filter==="v3alto"||filter==="v3precio")?'<div class="rx-empty" data-v3-vacio hidden>Sin partidos vigentes en este filtro.</div>':""):'<div class="rx-empty">'+(vipView&&filter==="alertas"?"Sin alertas VIP registradas para esta jornada. Revisa Observación si quieres consultar otros partidos.":"No hay partidos para este filtro.")+'</div>')+'</div>'+
  '<p class="rx-help">Probabilidad deportiva sin cuotas. En evaluación: la muestra histórica no acredita rentabilidad futura. La decisión registrada del motor no cambia al revisar el precio.</p></section>';
 }
 
