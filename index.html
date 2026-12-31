@@ -878,6 +878,28 @@ header.top{padding:0;background:#102323;text-align:left;border-bottom:1px solid 
 .je-card .je-status{border:1px solid #ce6f69;border-radius:6px;padding:5px 10px;color:#ffb7b1;background:#4b2426;font-weight:800;font-size:14px}
 .je-card .je-status[data-je-ok=true]{background:#0b4836;color:#97ffd0;border-color:#62d5a0}
 </style>
+<style>
+.rf-mov{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:5px 0;color:#bdd3cd;font-size:12px;line-height:1.45;font-variant-numeric:tabular-nums}
+.rf-mov>span:first-child{color:#93afa7}
+.rf-mov b{color:#e3eee9;font-weight:620}
+.rf-mov .rf-mueve{color:#f0c477}
+.rf-sede,.rf-sin{border-top:1px solid #2a4643;margin-top:8px;padding:7px 0 0;max-width:100%;min-width:0;font-size:12px;line-height:1.3;color:#b5cec6;grid-column:1/-1}
+.rf-sede table{table-layout:fixed;border-collapse:collapse;width:min(100%,540px);color:#c4d9d4;font-size:12px;font-family:inherit;margin:0;padding:0;min-width:0}
+.rf-sede tr,.rf-sede thead,.rf-sede tbody{background:none}
+.rf-sede tr th,.rf-sede tr td{border:0;background:none;padding:2px 0;text-align:center;position:static;font-size:inherit;letter-spacing:0;line-height:1.25;text-transform:none;white-space:normal}
+.rf-sede tr th{font-weight:500;color:#bdd3cd}
+.rf-sede th:first-child{text-align:left;width:27%;overflow-wrap:anywhere}
+.rf-sede tr td,.rf-sede thead th:not(:first-child){border-left:1px solid #2a4643}
+.rf-sede span{display:inline-block;width:50%;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rf-sede td span{color:#eaf3ed;font-weight:630}
+.rf-sede tr th span,.rf-fuente{font-size:11px;color:#9cb8b0}
+.rf-sede tr th div{margin-top:2px}
+.rf-fuente{margin-top:4px;white-space:normal}
+@media(max-width:480px){.rf-sede table{font-size:11.5px}.rf-fuente{font-size:10.5px}}
+.rx-card>.rf-sede,.rx-card>.rf-sin{margin:0 18px 9px;padding-top:8px}
+.rf-sede table{background:transparent}
+@media(max-width:680px){.rx-card>.rf-sede,.rx-card>.rf-sin{margin:0 13px 9px}}
+</style>
 </head>
 <body>
 
@@ -2290,6 +2312,83 @@ function senalPrincipalTxt(p, mercadoKey){
 // al VIP no seria bueno ver tambien eso?"). Una linea por partido de Ambos Marcan: cuantas de las 9 condiciones de la formula
 // VIP+ cumple (con la cuota de ese momento), cuales le fallan y como le fue en el historial a los que cumplen esa cantidad.
 // Una captura con hora anterior al inicio es distinta del último estado de la fila.
+// Separar primera detección, coincidencias posteriores y revisión de precio.
+function rfEvento(p,k){
+ const e=p?.senal_inicial?.[k];
+ if(!e||!e.clave||p.senal_inicial_revision)return null;
+ const t=Date.parse(e.fecha),r=Date.parse(e.lectura),ini=Date.parse(e.inicio);
+ if(!(t<=r&&r<ini)||String(e.inicio).slice(0,10)!==p.fecha_partido)return null;
+ if(p.probabilidades_v2?.inicio&&Date.parse(p.probabilidades_v2.inicio)!==ini)return null;
+ return e;
+}
+function rfClave(p,k){return rfEvento(p,k)?.clave||p["motivo_"+k];}
+function rfCorta(s){
+ const d=String(s||"");
+ return /^\d{4}-\d{2}-\d{2}T\d\d:\d\d/.test(d)?d.slice(8,10)+"/"+d.slice(5,7)+" "+d.slice(11,16):"";
+}
+function rfVariacion(r){
+ const q0=revQ(r?.inicial),q1=revQ(r?.actual);
+ return q0&&q1?Math.round(1e8*(q1/q0-1))/1e6:null;
+}
+function rfMovimiento(p,k){
+ const e=rfEvento(p,k);
+ if(!e)return p.senal_inicial_revision?'<div class="rf-mov">Señal inicial en revisión</div>':"";
+ const componente=(id,label)=>{
+  const r=e.precios?.[id],q0=revQ(r?.inicial),q1=revQ(r?.actual),dif=rfVariacion(r);
+  if(q0&&q1&&q0===q1&&r?.desde===e.lectura)return '<span>'+label+" "+rxFmt(q0)+(r.posterior?"*":"")+" · primera lectura</span>";
+  const base=q0?rxFmt(q0)+(r.posterior?"*":""):"";
+  const flecha=dif==null?"":dif===0?"sin cambio":(dif>0?"↑ +":"↓ −")+rxFmt(Math.abs(dif),2)+" %";
+  const aviso=Math.abs(dif)>=2?" rf-mueve":"";
+  return '<span>'+label+" "+(q0?(base+" → "+(q1?rxFmt(q1):"sin dato")):"sin cuota")+
+    (flecha?' <b class="rf-dif'+aviso+'">'+flecha+'</b>':"")+'</span>';
+ };
+ const cerrado=e.cerrada||p["resultado_"+k]!=null||Date.parse(e.inicio)<=Date.now();
+ const titulo=cerrado?"Última previa":"Desde la señal";
+ const partes=k==="combo"?componente("btts","BTTS")+componente("o25","Over 2,5"):componente(k==="ht05"?"ht_over05":k,"Ref.");
+ const tarde=Object.values(e.precios||{}).some(v=>v.posterior);
+ return '<div class="rf-mov"><span>'+titulo+'</span>'+partes+(tarde?'<small>* Primera cuota posterior</small>':"")+
+  (e.vigente===false?'<span class="rf-mueve">Ya no cumple la señal inicial</span>':"")+'</div>';
+}
+function rfTraza(p,k){
+ const e=rfEvento(p,k);
+ if(!e)return "";
+ const primera=nombreSenalComun(DATA,RR_MK[k],e.clave);
+ const cambio=e.ultima_clave&&e.ultima_clave!==e.clave;
+ const precio=Object.entries(e.precios||{}).filter(([,r])=>r?.posterior).map(([id,r])=>(id==="o25"?"Over 2,5":id==="btts"?"BTTS":"Referencia")+" desde "+rfCorta(r.desde));
+ return '<p><b>Primera señal guardada</b> · '+vipEsc(primera)+' · '+vipEsc(rfCorta(e.fecha))+' Bogotá'+
+  (e.decision&&!/^[—–-]$/.test(e.decision)?' · motor en esa detección '+vipEsc(e.decision):"")+
+  (e.reprogramada?" · horario reprogramado":"")+'. Última lectura previa '+vipEsc(rfCorta(e.lectura))+
+  (cambio?' · el recálculo eligió '+vipEsc(nombreSenalComun(DATA,RR_MK[k],e.ultima_clave)):"")+
+  (precio.length?' · '+vipEsc(precio.join(" · ")):"")+'.</p><p>Se comparan referencias del sistema, que pueden proceder de distintas casas.'+
+  (k==="combo"?" Los dos movimientos son de los componentes. Solo una cuota conjunta directa permite valorar la combinada.":"")+
+  ' Una bajada de cuota no activa JUGAR.</p>';
+}
+function rfRachas(p,k,ampliada=false){
+ if(!["btts","combo","o25"].includes(k))return "";
+ const r=p.rachas_sede;
+ if(!r)return '<div class="rf-sin">Sin rachas verificadas por sede.</div>';
+ const fuentes={api:"API-Football · liga y temporada",historial:"Historial de la liga"};
+ const met=ampliada?["marco","btts","o25","combo"]:k==="btts"?["marco","btts"]:k==="o25"?["o25"]:["marco","btts","o25","combo"];
+ const nombres={marco:"Marcó",btts:"BTTS",o25:"Over 2,5",combo:"Combinada"};
+ let parcial=false,disponible=false;
+ const celda=(lado,m)=>{
+  const leer=n=>{
+   const z=r?.[lado]?.[n],j=z?.n,w=z?.[m];
+   if(!Number.isInteger(j)||j<1||j>n||!Number.isInteger(w)||w<0||w>j)return null;
+   disponible=true;
+   if(j<n)parcial=true;
+   return {texto:w+"/"+j+(j<n?"*":""),n:j};
+  };
+  const a=leer(5),b=leer(10);
+  const uno=a?.texto||"—",dos=!b||a?.n===b?.n?"—":b.texto;
+  return '<td><span>'+uno+'</span><span>'+dos+'</span></td>';
+ };
+ const filas=met.map(m=>'<tr><th scope="row">'+nombres[m]+'</th>'+celda("local",m)+celda("visitante",m)+'</tr>').join("");
+ if(!disponible)return '<div class="rf-sin">Sin antecedentes de liga por sede.</div>';
+ return '<div class="rf-sede"><table><thead><tr><th scope="col">Por sede</th><th scope="col">Local en casa<div><span>Últ. 5</span><span>Últ. 10</span></div></th><th scope="col">Visitante fuera<div><span>Últ. 5</span><span>Últ. 10</span></div></th></tr></thead><tbody>'+filas+
+  '</tbody></table><div class="rf-fuente">'+(fuentes[r.fuente]||"Liga")+' · '+(parcial?"* Muestra parcial · ":"")+'— Sin datos adicionales</div></div>';
+}
+
 function rbSello(p){
  const s=p?.probabilidades_v2,dia=String(p?.fecha_partido||p?.fecha||"").slice(0,10);
  const conZona=x=>typeof x==="string"&&/(?:Z|[+-]\d\d:\d\d)$/.test(x);
@@ -2367,7 +2466,7 @@ function rbResumenMotor(p,k){
   '<p><b>Filtro JUGAR / EVITAR</b> · <span data-je-razon="'+jeId(p,k)+'">'+vipEsc(jeTexto(jeActual(p,k)))+'</span></p>';
  const plan=sieteFilas(p,k).map(([id])=>vipEsc(DATA.vip7.grupos[id].nombre));
  const vip=plan.length?'<p>Perfiles del plan · '+plan.join(' · ')+(plan.length>1?' · una sola ficha en este mercado.':'.')+'</p>':"";
- return '<div class="rb-detail-box rb-traza"><h3>Decisión del motor</h3>'+hist+ultimo+
+ return '<div class="rb-detail-box rb-traza"><h3>Decisión del motor</h3>'+rfTraza(p,k)+hist+ultimo+
   '<p>'+(rxAlert(p,k)?"Alerta VIP registrada.":"Sin alerta VIP registrada en este mercado.")+(k==="btts"?" El motor evalúa las reglas habilitadas y la cuota. El perfil deportivo y el VE se muestran por separado.":"")+'</p>'+filtro+vip+precio+'</div>';
 }
 function rbMarcadorVip(p,k){
@@ -2440,6 +2539,7 @@ function v3Info(p,k,manual=null,now=Date.now(),data=DATA){
  const d=manual!=null?revQ(manual):null,q=d??(max?max.cuota:null);
  const min=jePositivo(n),doble=market!=null?jePositivo(Math.min(n,market)):null;
  const alcanza=q!=null&&doble!=null&&q+1e-9>=doble;
+ const freno=p.frenado_alza||rfVariacion(rfEvento(p,k)?.precios?.btts)>=2;
  let label;
  if(p["resultado_"+k]!=null)label="Cerrado";
  else if(!live)label="Revisión cerrada o sin actualizar";
@@ -2447,16 +2547,16 @@ function v3Info(p,k,manual=null,now=Date.now(),data=DATA){
  else if(q<min-1e-9)label="Precio insuficiente";
  else if(!market)label="Sin contraste reciente";
  else if(!alcanza)label="Solo supera el modelo deportivo";
- else if(p.frenado_alza)label="Freno por movimiento de cuota";
+ else if(freno)label="Freno por movimiento de cuota";
  else if(prof==="bajo")label="Perfil bajo · revisar datos";
  else label=d?"Supera ambos controles":"Verificar oferta de "+String(max.casa);
  return {n,prof,live,market,max,q,min,doble,alcanza,label,
-         revisar:live&&alcanza&&!p.frenado_alza&&prof!=="bajo"};
+         revisar:live&&alcanza&&!freno&&prof!=="bajo"};
 }
 function v3Linea(p,k,manual=null){
  const f=v3Info(p,k,manual);if(!f)return "";
  const perfil=f.prof==="alto"?(k==="btts"?"Ataque alto":"Potencial de tercer gol"):f.prof==="bajo"?"Perfil bajo":"Perfil medio";
- return ["Perfil deportivo · "+perfil,p.v3.avisos_forma?.length&&f.live?"Revisar forma":"",f.label==="Cerrado"?"":f.label,f.live&&f.doble?"Desde "+rxFmt(f.doble):f.live?"Equilibrio deportivo "+rxFmt(f.min):"",
+ return ["Perfil deportivo · "+perfil,f.label==="Cerrado"?"":f.label,f.live&&f.doble?"Desde "+rxFmt(f.doble):f.live?"Equilibrio deportivo "+rxFmt(f.min):"",
   f.live&&f.max&&manual==null?"Máx. "+rxFmt(f.max.cuota):""].filter(Boolean).join(" · ");
 }
 const V3_STORAGE="reybetia.lecturas.directas.v3";
@@ -2478,9 +2578,8 @@ function v3Contexto(p,k){
  const antes=k==="btts"&&z.revision?"Primera oferta a revisar · "+z.revision.oferta.casa+" "+rxFmt(z.revision.oferta.cuota)+" · "+z.revision.fecha.slice(0,16).replace("T"," ")+".":"";
  const cambio=z.perfil_inicial&&z.perfil_inicial[k]!==g[k]?" El perfil cambió de "+z.perfil_inicial[k]+" a "+g[k]+". Se conserva la primera probabilidad.":"";
  const guard=x.live?'<button type="button" class="je-link" onclick="v3Guardar(this)">Guardar cuota para medir</button><span aria-live="polite" class="vip-dim" data-v3-guardado></span><p class="rx-help">Solo la primera cuota que guardes en este navegador, antes del inicio. El cálculo usa 1 unidad ficticia. Borrar datos del navegador elimina ese registro.</p>':"";
- const warn=Array.isArray(z.avisos_forma)&&z.avisos_forma.length?'<p class="gold"><b>Forma reciente</b> · '+vipEsc(z.avisos_forma.join(" · "))+'.</p>':"";
  const exp=k==="btts"&&z.prueba27?'<p>Coincidencia de precio registrada · prueba a 0 u. Se conserva la captura inicial aunque cambie la oferta.</p>':"";
- return warn+exp+(k==="combo"&&z.calibracion?'<p>Combinada · corrección de diciembre aplicada en la primera captura.</p>':"")+'<p><b>'+vipEsc(b)+'</b><br>'+vipEsc(umbral+" "+extra+cambio)+'</p><p>'+vipEsc(precio+" "+antes)+'</p>'+guard;
+ return exp+(k==="combo"&&z.calibracion?'<p>Combinada · corrección de diciembre aplicada en la primera captura.</p>':"")+'<p><b>'+vipEsc(b)+'</b><br>'+vipEsc(umbral+" "+extra+cambio)+'</p><p>'+vipEsc(precio+" "+antes)+'</p>'+guard;
 }
 function v3Guardar(btn){
  const card=btn.closest(".rx-card"),p=PICKS_DIA[Number(card.dataset.rxIndex)],k=card.dataset.rxMarket;
@@ -2608,7 +2707,8 @@ function revDatos(p,k){
   presentes(s,d.estadisticas);
   const campos={btts:"cuota_btts",no:"cuota_btts_no",o15:"cuota_o15",o25:"cuota_o25",ht05:"cuota_ht_over05",ht15:"cuota_ht_over15"};
   const base=campos[k], m={...d.mercados?.[k]};
-  const q=k==="combo"?null:(revQ(m.actual)||revQ(p[base+"_actual"])||revQ(p[base]));
+  const captura=rfEvento(p,k),precioFijo=captura?.precios?.[k==="ht05"?"ht_over05":k];
+  const q=k==="combo"?null:precioFijo?revQ(precioFijo.actual):(revQ(m.actual)||revQ(p[base+"_actual"])||revQ(p[base]));
   if(!m.opuesta)m.opuesta=revQ(p[{btts:"cuota_btts_no",no:"cuota_btts",o15:"cuota_u15",o25:"cuota_u25"}[k]]);
   // El JSON antiguo también tiene referencia inicial y actual; no confundir cuota base con actual.
   if(!d.mercados?.[k] && base && k!=="no" && k!=="ht15"){
@@ -2619,7 +2719,7 @@ function revDatos(p,k){
 }
 function revHist(p,k){
   const mk={btts:"BTTS",combo:"Combinada",o15:"Over 1.5",o25:"Over 2.5",ht05:"HT05"}[k];
-  const motivo=p["motivo_"+k];
+  const motivo=rfClave(p,k);
   return mk && motivo && rrValida(DATA) ? DATA.rendimiento_real.hist?.[mk]?.[motivo]||null : null;
 }
 function rbFamilia(s){
@@ -2707,10 +2807,11 @@ function rbCampoManual(p,k){
 const jePrecios=new WeakMap();
 let jeFilas=[];
 function jeGrupo(p,m){
+ const original=p.vip_revision?.[m]?.primera;
  if(m==="btts"){
-   if(String(p.vip_grupo)==="1")return "Corona";
+   if(String(p.vip_grupo)==="1"||String(original?.grupo)==="1")return "Corona";
    if(p.obs_senales?.includes?.("imperio_btts"))return "Imperio";
- }else if(m==="combo"&&String(p.vip_combo_grupo)==="2")return "Foxtrot";
+ }else if(m==="combo"&&(String(p.vip_combo_grupo)==="2"||String(original?.grupo)==="2"))return "Foxtrot";
  return "";
 }
 function jeQ(n){return n==null||!Number.isFinite(n)?"—":n.toFixed(2).replace(".",",");}
@@ -2786,9 +2887,14 @@ function jeDictamen(p,m,data,precio=null,ahora=Date.now()){
  }
  if(p.copa_liga)falla("Copa analizada con datos de liga");
  const b=revDatos(p,"btts"),ini=revQ(b.m.inicial)||revQ(p.cuota_btts_inicial),act=revQ(b.m.actual)||revQ(p.cuota_btts_actual);
- dec.mov=ini&&act?100*(act/ini-1):revNum(b.m.mov);
+ const ficha=rfEvento(p,m);
+ dec.mov=ficha?rfVariacion(ficha.precios?.btts):(ini&&act?100*(act/ini-1):revNum(b.m.mov));
+ if(p.senal_inicial_revision)falla("Hora o identidad pendiente de revisión");
+ if(ficha&&ficha.cerrada)falla("Registro cerrado");
+ if(ficha&&ahora-Date.parse(ficha.lectura)>7200000)falla("Última lectura de la señal hace más de dos horas");
  if(!Number.isFinite(dec.mov))falla("Falta movimiento de la referencia BTTS");
- if(p.frenado_alza===true||dec.mov>=2-1e-8)falla("Freno por subida BTTS de al menos 2%");
+ if(dec.mov>=2-1e-8)falla("Freno por subida BTTS de al menos 2%"+(ficha?" desde la referencia de la señal":""));
+ else if(p.frenado_alza===true)falla("Freno del motor desde la referencia anterior del partido");
  if(!dec.q&&!dec.razones.length)dec.estado="FALTA CUOTA";
  if(!dec.q)falla(esB?"Confirma la cuota de tu casa para BTTS Sí":"Confirma la cuota directa de la combinada");
  if(dec.q&&dec.modelo){
@@ -2860,7 +2966,7 @@ function jeRegistro(ahora=Date.now()){
    const {p,m}=f,d=jeActual(p,m,ahora),r=jePrecios.get(p)?.[m];
    return {id_vip:p.vip_id??null,revision_vip:p.vip_revision?.[m]??null,fecha:p.fecha_partido,inicio:p.probabilidades_v2?.inicio||null,local:p.local,visitante:p.visitante,liga:p.liga,mercado:m,
     grupo:d.nombre,estado:d.estado,motivos:d.razones,captura:p.probabilidades_v2?.captura||null,
-    version_deportiva:p.v3?.version||"A",prob_deportiva:d.a??null,control_precio:d.c??null,muestra_30d:d.h||null,cambio_btts_pct:d.mov??null,
+    version_deportiva:p.v3?.version||"A",prob_deportiva:d.a??null,control_precio:d.c??null,muestra_30d:d.h||null,cambio_btts_pct:d.mov??null,senal_inicial:rfEvento(p,m),
     cuota_minima:d.minima,cuota_confirmada:d.q,casa:r?.casa||null,hora_confirmacion:r?.hora||null,
     estado_al_confirmar:r?.estado||null,motivos_al_confirmar:r?.motivos||null};
   })};
@@ -2929,7 +3035,9 @@ function revDecision(p,k){
   const {q,m}=revDatos(p,k), x=vistaProb(p,k), hist=revHist(p,k);
   const raw={btts:p.nivel_final,combo:p.senal_btts_o25,o15:p.sug_o15,o25:p.sug_o25,ht05:p.sug_ht05}[k];
   const alerta={btts:p.alerta_btts,combo:p.alerta_combo,o25:p.alerta_o25}[k];
-  const act=raw==="JUGAR"||raw==="VIP", motivo=p["motivo_"+k], valid=motivo&&esValidadaReal(motivo);
+  const act=raw==="JUGAR"||raw==="VIP", motivo=rfClave(p,k), valid=motivo&&esValidadaReal(motivo);
+  const deteccion=rfEvento(p,k);
+  const cambio=deteccion?rfVariacion(deteccion.precios?.[k==="ht05"?"ht_over05":k]):m.mov;
   const ev=x.v2!=null&&q!=null?100*(x.v2*q-1):null;
   const out=(txt,razon)=>({txt,razon,raw,ev});
   if((k==="btts"||k==="combo")&&p["resultado_"+k]==null){
@@ -2952,9 +3060,10 @@ function revDecision(p,k){
     return out("En revisión","El cálculo positivo por sí solo no valida la señal ni garantiza el envío.");
   }
   if(k==="no"||k==="ht15")return out("Observación","Mercado en seguimiento.");
+  if(deteccion?.vigente===false)return out("En revisión","Se conserva la señal inicial. Ya no cumple sus condiciones.");
   if(!act)return out(!q&&k!=="combo"?"Sin cuota":/^(ninguno|candado)|^$/.test(String(motivo||""))?"Sin señal":"Evitar","Decisión original conservada.");
   if(k==="btts"&&p.frenado_alza)return out("Frenado por alza","Freno VIP activo en el motor.");
-  if(m.mov!=null&&m.mov>=2)return out("Revisar alza","Movimiento de referencia; consulta el ROI de su rango.");
+  if(cambio!=null&&cambio>=2)return out("Revisar alza","La referencia subió al menos un 2 %.");
   if(k==="combo")return out("Verificar cuota","La combinada carece de cuota directa.");
   if(!q)return out("Sin cuota","Falta precio de referencia.");
   if(k==="btts"&&(!vipClase(p)||vipNoSeEnvia(p)))return out("Fuera del VIP","JUGAR técnico sin autorización de envío por el filtro actual.");
@@ -2985,8 +3094,8 @@ function revFicha(p,k,extra=""){
   const pc=(l,v)=>n(v)==null?"":l+" "+revPct(n(v));
   const mercado={btts:"BTTS",no:"BTTS NO",combo:"Combinada",o15:"Over 1.5",o25:"Over 2.5",ht05:"Over 0.5 1T",ht15:"Over 1.5 1T"}[k];
   const maps={btts:ETIQUETAS_BTTS,combo:ETIQUETAS_COMBO,o15:ETIQUETAS_O15,o25:ETIQUETAS_O25,ht05:ETIQUETAS_HT05};
-  const motivo=p["motivo_"+k], nombre=motivo&&!/^(ninguno|candado_sin_cuota)/.test(motivo)?nombreCortoSenal(maps[k]||{},motivo):"";
-  const sig=nombre?'<b>Señal: '+vipEsc(nombre)+'</b>':(["no","ht15"].includes(k)?"":"<b>Sin señal activa</b>");
+  const fijo=rfEvento(p,k),motivo=rfClave(p,k),nombre=motivo&&!/^(ninguno|candado_sin_cuota)/.test(motivo)&&!stIgnorar.has(motivo)?nombreSenalComun(DATA,RR_MK[k],motivo):"";
+  const sig=nombre?'<b>'+(fijo?'Señal inicial · ':'Señal · ')+vipEsc(nombre)+'</b>':(["no","ht15"].includes(k)?"":"<b>Sin señal activa</b>");
   const record=nombre?stEnlace(k,motivo):"";
   const mod=x.v2==null?"Sin captura deportiva previa válida":"";
   const estado=dec.raw&&["JUGAR","VIP"].includes(dec.raw)&&!["Enviado","Señal favorable"].includes(dec.txt)?"Motor "+vipEsc(dec.raw)+" · "+vipEsc(dec.txt):"";
@@ -3008,7 +3117,7 @@ function revFicha(p,k,extra=""){
   const count=k==="btts"?formulaConteoDe(p):null;
   const slim=nombre?stEnlace(k,motivo):"";
   const stats=count==null?"":"VIP+ "+criterioVipVisible(p);
-  const move=m.mov!=null&&Math.abs(m.mov)>=2?'<span style="color:var(--amber)">Cuota '+(m.mov>0?"↑ ":"↓ ")+revPct(Math.abs(m.mov))+'</span>':"";
+  const move=!fijo&&m.mov!=null&&Math.abs(m.mov)>=2?'<span style="color:var(--amber)">Cuota '+(m.mov>0?"↑ ":"↓ ")+revPct(Math.abs(m.mov))+'</span>':"";
   const perfil=k==="btts"&&rbPerfil(p)?'<span title="GF ≥1,60, BTTS ≥65% y sin marcar ≤20% en ambos. Solo observación." style="color:var(--amber)">Perfil ofensivo · en estudio</span>':"";
   const motor=(k==="btts"||k==="combo")&&dec.raw&&dec.raw!=="—"?"Motor "+vipEsc(dec.raw):"";
   const registrado=(k==="btts"&&p.alerta_btts)||(k==="combo"&&p.alerta_combo);
@@ -3022,8 +3131,8 @@ function revFicha(p,k,extra=""){
     row(joined([pred?"<b>API 1X2:</b> "+pred:"",atk,h2h]))+
     row(st?'<b>Estadísticas L/V:</b> '+st+(fuente&&(n(s.xg_local)!=null||n(s.xg_visitante)!=null)?" · xG "+fuente:""):"")+
     row(injury?"<b>Bajas API:</b> "+injury:"")+
-    row(movimiento)+extra;
-  return '<div class="rev-ficha"><div class="rb-main">'+head+'</div>'+rrLigaFicha(p,k)+rgDetalles(p,k)+rrCoincidencias(p,k)+'<details class="rb-fold"><summary>Ver análisis del partido</summary><div class="rb-body">'+body+'</div></details></div>';
+    (fijo?rfTraza(p,k):row(movimiento))+extra;
+  return '<div class="rev-ficha"><div class="rb-main">'+head+'</div>'+rfMovimiento(p,k)+rfRachas(p,k)+rrLigaFicha(p,k)+rgDetalles(p,k)+rrCoincidencias(p,k)+'<details class="rb-fold"><summary>Ver análisis del partido</summary><div class="rb-body">'+body+'</div></details></div>';
 }
 function revAmDetalle(p,fecha){
   const matches=(DATA?.picks_hoy||[]).filter(x=>String(x.fecha_partido||x.fecha).slice(0,10)===fecha&&
@@ -4269,15 +4378,15 @@ function rxSeguimiento(p,k){
  const pausa=!!rcBloqueo(DATA)||!rxUpcoming(p,k)||x.coincide==null;
  const nombres={"entrada tardía":"Entrada tardía","reentrada":"Reentrada","salida":"Fuera de criterios VIP","cambio de grupo":"Cambio de grupo","sin coincidencia":"Ya no coincide","coincide":"Coincide con el grupo"};
  const label=pausa?"Revisión en pausa":nombres[x.estado]||"Sin verificar";
- const bloqueado=pausa||!x.coincide||p.frenado_alza||rxGrupoFuera(p,k);
+ const bloqueado=pausa||!x.coincide||p.frenado_alza||rfVariacion(rfEvento(p,k)?.precios?.btts)>=2||rxGrupoFuera(p,k);
  const origin=x.primera||{}, origName=rxGrupoPorId(p,k,origin.grupo), actualName=rxGrupoPorId(p,k,x.grupo);
  const q0=revQ(origin.cuota),q1=revQ(x.cuota),mov=q0&&q1?100*(q1/q0-1):null;
  const movimiento=mov!=null?((mov>1e-8?"Subió":mov<-1e-8?"Bajó":"Sin cambio")+" "+rxSigned(mov)):"";
  const ref=k==="combo"?"Cuota estimada":"Cuota referencia";
  const primerTxt=origin.origen==="alerta"?"Registro de alerta":origin.origen==="corte anterior"?"Corte anterior":"Detección conservada";
  const origenTxt=origName?primerTxt+": "+origName: x.visto?"Detección conservada":"";
- const precio=q0?ref+" "+rxFmt(q0)+" → "+(q1?rxFmt(q1):"sin dato")+(movimiento?" ("+movimiento+")":""):q1?ref+" "+rxFmt(q1):"Sin cuota vigente";
- const grupo=actualName&&actualName!==origName?"Grupo actual: "+actualName:"";
+ const precio=rfEvento(p,k)?"":q0?ref+" "+rxFmt(q0)+" → "+(q1?rxFmt(q1):"sin dato")+(movimiento?" ("+movimiento+")":""):q1?ref+" "+rxFmt(q1):"Sin cuota vigente";
+ const grupo=actualName&&actualName!==origName?"Grupo adicional · "+actualName:"";
  const grupoP={...p,[k==="btts"?"vip_grupo":k==="combo"?"vip_combo_grupo":"vip_o25_grupo"]:origin.grupo};
  const rango=rxGrupoRango(grupoP,k)||(k==="btts"&&String(origin.grupo)==="1"?rgFijo(DATA,"BTTS","corona")?.rango:null);
  const fueraRango=Array.isArray(rango)&&rango.length===2&&q1!=null&&(q1<rango[0]-1e-8||q1>rango[1]+1e-8)
@@ -4287,7 +4396,7 @@ function rxSeguimiento(p,k){
  return '<div class="rb-record"><b style="color:var(--amber)">'+vipEsc(label)+'</b> · '+vipEsc([origenTxt+fecha,precio,fueraRango,grupo,nota].filter(Boolean).join(" · "))+'</div>';
 }
 function rxGrupoPendiente(p,k,now=Date.now()){
- if("vip_revision" in p)return !!(p.vip_revision?.[k]?.coincide===true&&!rxAlert(p,k)&&rxUpcoming(p,k,now)&&!rcBloqueo(DATA,now)&&!p.copa_liga&&!p.frenado_alza);
+ if("vip_revision" in p)return !!(p.vip_revision?.[k]?.coincide===true&&!rxAlert(p,k)&&rxUpcoming(p,k,now)&&!rcBloqueo(DATA,now)&&!p.copa_liga&&!p.frenado_alza&&!(rfVariacion(rfEvento(p,k)?.precios?.btts)>=2));
 
  if(rxAlert(p,k)||!rxVipGrupo(p,k)||!rxUpcoming(p,k,now)||p.copa_liga===true||p.copa_liga===1||p.copa_liga==="True")return false;
  const r=rxGrupoRango(p,k),q=rxRefQ(p,k);
@@ -4298,7 +4407,7 @@ function rxAlertaResumen(p,k){
  const f=k==="btts"?p.fecha_alerta:p.fecha_alerta_goles;
  const q=k==="btts"?revQ(p.cuota_btts_alerta):revQ(p["cuota_"+k+"_alerta"]);
  const ref=rxRefQ(p,k),r=rxGrupoRango(p,k),fuera=rxGrupoFuera(p,k);
- const mov=k==="btts"&&q&&ref?100*(ref/q-1):null;
+ const mov=!rfEvento(p,k)&&k==="btts"&&q&&ref?100*(ref/q-1):null;
  const cerrada=p["resultado_"+k]===true||p["resultado_"+k]===false;
  const info=[f?"Alerta "+String(f):"Alerta registrada",q?(k==="combo"?"Cuota estimada al registrar ":"Cuota al registrar ")+rxFmt(q)+(mov!=null?" → "+rxFmt(ref)+" ("+rxSigned(mov)+")":""):"",r?"Rango "+r.map(v=>rxFmt(v)).join("–"):""];
  const advertencia=[fuera?"Fuera del rango actual":ref==null?"Sin cuota actual":"",cerrada?"Partido liquidado · solo historial":fuera?"Solo registro previo · no nueva selección":""].filter(Boolean).join(" · ");
@@ -4363,8 +4472,8 @@ function rxCohortShort(c,k){
  return vipEsc(c.label)+" · "+t.n+" p. · "+rxFmt(100*rxRate(t,k),1)+"% ac."+(k==="btts"?' · <b class="'+rxClass(t.roi)+'">'+rxSigned(t.roi)+'</b> ROI':"");
 }
 function rxNombre(p,k){
- const key=p["motivo_"+k],nom=rxGroup(p,k);
- const actual=key&&!/^(ninguno|candado|—)/.test(key)?nombreSenalComun(DATA,RR_MK[k],key):"";
+ const key=rfClave(p,k),nom=rxGroup(p,k);
+ const actual=key&&!stIgnorar.has(key)&&!/^(ninguno|candado|—)/.test(key)?nombreSenalComun(DATA,RR_MK[k],key):"";
  return {nom,actual};
 }
 function rxHistLine(p,k){
@@ -4382,26 +4491,15 @@ function rbMarkProb(api,key,opp){
  const q=revQ(api[key]),o=revQ(api[opp]);
  return q?pctVisual(o?o/(q+o):1/q)+(o?"":"*"):"—";
 }
-function rbForma(s,n,lado){
- for(const fuente of ["api","hist"]){
-  const g=revNum(s["forma_"+fuente+"_marcados"+n+"_"+lado]),m=revNum(s["forma_"+fuente+"_muestra"+n+"_"+lado]);
-  if(Number.isInteger(g)&&Number.isInteger(m)&&m>=1&&m<=n&&g>=0&&g<=m)return {txt:g+"/"+m,fuente:fuente==="api"?"API · competición":"Historial REYBETIA"};
- }
- return null;
-}
-function rxQuickStats(p){
+function rxQuickStats(p,k){
  const {s,a}=revDatos(p,"btts");
  const pairs=[["Goles anotados","gf_local","gf_visitante"],["Goles recibidos","gc_local","gc_visitante"],["BTTS","btts_pct_local","btts_pct_visitante",true],["Sin marcar","failed_local_pct","failed_visit_pct",true]];
- const out=pairs.map(([n,h,v,pc])=>{
+ const out=(k==="o25"?pairs.slice(0,2):pairs).map(([n,h,v,pc])=>{
    const val=rxPair(s,h,v,pc);
    return val==="—"?"":'<span>'+n+' <b>'+val+'</b></span>';
  }).filter(Boolean);
  const l=rbMarkProb(a,"api_marca_local","api_no_marca_local"),v=rbMarkProb(a,"api_marca_visit","api_no_marca_visit");
- if(l!=="—"||v!=="—")out.push('<span title="Probabilidades derivadas de las cuotas de marcar. * sin cuota opuesta.">Marca (cuotas) <b>'+l+' / '+v+'</b></span>');
- for(const n of [5,10]){
-  const x=rbForma(s,n,"local"),y=rbForma(s,n,"visit");
-  if(x||y)out.push('<span title="'+vipEsc("Partidos con gol / muestra anterior disponible · Local: "+(x?.fuente||"sin dato")+" · Visitante: "+(y?.fuente||"sin dato"))+'">Marcó últimos '+n+' <b>'+(x?.txt||"—")+' · '+(y?.txt||"—")+'</b></span>');
- }
+ if(k!=="o25"&&(l!=="—"||v!=="—"))out.push('<span title="Probabilidades derivadas de las cuotas de marcar. * sin cuota opuesta.">Marca (cuotas) <b>'+l+' / '+v+'</b></span>');
  return out.length?'<span class="rb-stat-label">Local / visitante</span>'+out.join(""):"";
 }
 function rxStatsTable(p){
@@ -4415,11 +4513,7 @@ function rxStatsTable(p){
  }).join("");
  const prob=(x,y)=>{const q=revQ(a[x]),r=revQ(a[y]);return q?pctVisual(r?r/(q+r):1/q)+(r?"":"*"):"—";};
  const equipoRow='<tr><td>Marca al menos un gol (cuotas)</td><td>'+prob("api_marca_local","api_no_marca_local")+'</td><td>'+prob("api_marca_visit","api_no_marca_visit")+'</td></tr>';
- const rec=[5,10].map(n=>{
-   const cel=lado=>{const r=rbForma(s,n,lado);return r?r.txt+' <small>('+vipEsc(r.fuente)+')</small>':"—";};
-   return '<tr><td>Marcó · hasta '+n+' anteriores</td><td>'+cel("local")+'</td><td>'+cel("visit")+'</td></tr>';
- }).join("");
- return '<div class="rx-scroll"><table class="rx-dtable"><thead><tr><th>Estadísticas</th><th>Local</th><th>Visitante</th></tr></thead><tbody>'+rows+equipoRow+rec+'</tbody></table></div><p class="rx-help">Las probabilidades de marcar se derivan de cuotas; * sin cuota opuesta. — indica dato ausente. xG y tiros pueden faltar según la fuente. Los recuentos indican partidos en los que marcó / partidos disponibles antes de este, en la competición actual; el historial REYBETIA puede ser incompleto.</p>';
+ return '<div class="rx-scroll"><table class="rx-dtable"><thead><tr><th>Estadísticas</th><th>Local</th><th>Visitante</th></tr></thead><tbody>'+rows+equipoRow+'</tbody></table></div><p class="rx-help">Probabilidades de marcar derivadas de cuotas. * indica falta de cuota opuesta. Los promedios generales y las rachas por sede tienen muestras distintas.</p>';
 }
 function rxCheckDetail(p){
  const a=rxCheck(p);
@@ -4476,9 +4570,9 @@ function rxManualText(p,k,q,cs){
 }
 function rxDetail(p,k,cs){
  const {x,prob,source}=rxP(p,k),m=revDatos(p,k).m,a=revDatos(p,k).a;
- const h=statsVerificada(DATA,RR_MK[k],p["motivo_"+k]),snap=p.probabilidades_v2;
+ const h=statsVerificada(DATA,RR_MK[k],rfClave(p,k)),snap=p.probabilidades_v2;
  const qManual=rxPrices.get(p)?.[k]??null,ref=rxRefQ(p,k),v3det=v3Info(p,k,qManual);
- const movement=k==="btts"&&m.mov!=null&&revQ(m.inicial)&&revQ(m.actual)?'Referencia '+rxFmt(m.inicial)+' → '+rxFmt(m.actual)+' ('+rxSigned(m.mov)+').':"";
+ const movement=!rfEvento(p,k)&&k==="btts"&&m.mov!=null&&revQ(m.inicial)&&revQ(m.actual)?'Referencia '+rxFmt(m.inicial)+' → '+rxFmt(m.actual)+' ('+rxSigned(m.mov)+').':"";
  const soccer=[a.h2h_n>0&&a.h2h_btts!=null?"H2H "+a.h2h_btts+"/"+a.h2h_n+" BTTS":"",a.pred_pct_local!=null&&a.pred_pct_visit!=null?"API 1X2 "+rxFmt(revNum(a.pred_pct_local),0)+"% / "+rxFmt(revNum(a.pred_pct_empate),0)+"% / "+rxFmt(revNum(a.pred_pct_visit),0)+"%":"",a.les_local_n!=null?"Bajas local "+a.les_local_n:"",a.les_visit_n!=null?"Bajas visitante "+a.les_visit_n:""].filter(Boolean).map(vipEsc).join(" · ");
  const hes=rxNombre(p,k);
  return '<details class="rx-details"><summary>Ver análisis del partido</summary><div class="rx-detailbody">'+
@@ -4487,7 +4581,7 @@ function rxDetail(p,k,cs){
   v3Contexto(p,k)+(movement?'<p>'+vipEsc(movement)+'</p>':"")+
   (!v3det&&k==="btts"&&revQ(p.detalle_partido?.comparador?.btts?.max_api)?'<p>Mayor cuota observada por API: '+rxFmt(p.detalle_partido.comparador.btts.max_api)+' · '+vipEsc(p.detalle_partido.comparador.btts.casa_max_api||"")+' · pendiente de verificar.</p>':"")+
   '</div><div class="rb-detail-box"><h3>Estadísticas deportivas</h3>'+rxStatsTable(p)+(soccer?'<p>'+soccer+'</p>':"")+
-  '<p>Modelo deportivo: goles y estadísticas de los equipos. Las cuotas solo se comparan con la estimación; las rachas son informativas.</p>'+
+  '<p>Modelo deportivo: goles y estadísticas de los equipos. Las rachas por sede son descriptivas y no cambian la probabilidad. BTTS requiere goles de ambos equipos. Over 2,5 exige tres o más goles totales, incluida una victoria 3 a 0.</p>'+
   (h?.n?'<p>Previas de '+vipEsc(hes.actual||hes.nom||"")+' · '+vipEsc(h.desde)+' a '+vipEsc(h.ultimo)+' · '+vipEsc(stTexto(h))+'.</p>':"")+
   (rxGrupoPrueba(p,k)?'<p>Grupo en prueba: '+vipEsc(rxGrupoPrueba(p,k).nombre||rxGrupoPrueba(p,k).clave)+'. El motor admite estas etiquetas por su rango aunque la decisión general sea EVITAR. La alerta anterior no acredita que siga cumpliendo los criterios.</p>':"")+
 
@@ -4500,7 +4594,7 @@ function rxCard(p,k,cs,prioritarias=[],plan=false){
  const q=manual??(k==="combo"?null:(maxima??ref)),ev=v3Ausente(k,d3)?null:rxValue(v.prob,qc??(d3?d3.live?d3.q:null:q)),pr=rxProfile(p);
  const nam=rxNombre(p,k),sig=nam.actual||nam.nom||"Sin señal activa";
 
- const hist=nam.actual?stEnlace(k,p["motivo_"+k]):"";
+ const fija=rfEvento(p,k),hist=nam.actual?stEnlace(k,rfClave(p,k)):"";
  const prof=d3?"":pr.ofensivo?"Perfil ofensivo":pr.frecuente?"BTTS frecuente":"";
  const chk=rbMarcadorVip(p,k);
  const chosen=cs[0],nine=cs.find(x=>x.key==="9");
@@ -4508,24 +4602,24 @@ function rxCard(p,k,cs,prioritarias=[],plan=false){
  const time=rxStart(p),dia=vipEsc(rcFecha(String(p.fecha_partido||p.fecha).slice(0,10)).slice(0,5));
  const hh=time?new Date(time).toLocaleTimeString("es-CO",{timeZone:"America/Bogota",hour:"2-digit",minute:"2-digit",hour12:false}):"";
  const score=st.final&&p.marcador_exacto_real?" · "+vipEsc(p.marcador_exacto_real):"",id=PICKS_DIA.indexOf(p);
- const stats=rxQuickStats(p);
+ const stats=rxQuickStats(p,k);
  const grupoAlerta=rxAlert(p,k)?rxGrupoRegistrado(p,k):"",pruebaGrupo=grupoAlerta?rxGrupoPrueba(p,k):null;
  const fijaGrupo=pruebaGrupo?rgFijo(DATA,RR_MK[k],pruebaGrupo.clave):null;
  const historialGrupo=fijaGrupo?.n&&rgRangoIgual(fijaGrupo.rango,rxGrupoRango(p,k))?
   '<div class="rb-record">Rango fijo del grupo '+(k==="combo"?"· ROI estimado ":"")+'· desde '+vipEsc(fijaGrupo.desde||"sin fecha")+' · '+vipN(fijaGrupo.n)+' p. · '+rrPct(fijaGrupo.acierto)+' ac. · ROI '+rrRoi(fijaGrupo.roi)+'</div>':"";
- const elig=grupoAlerta?'Grupo registrado · '+grupoAlerta:sig;
+ const elig=fija?"Señal inicial · "+sig:grupoAlerta?'Grupo registrado · '+grupoAlerta:sig;
  const contextoAlerta=rxAlertaResumen(p,k)+rxSeguimiento(p,k);
- const context=[chk?'<span class="rb-check">'+vipEsc(chk)+'</span>':"",prof?'<span class="rb-profile">'+vipEsc(prof)+'</span>':"",!grupoAlerta&&nam.nom&&nam.nom!==sig?'<span>'+vipEsc(nam.nom)+'</span>':""].filter(Boolean).join("");
+ const context=[chk?'<span class="rb-check">'+vipEsc(chk)+'</span>':"",prof?'<span class="rb-profile">'+vipEsc(prof)+'</span>':"",!grupoAlerta&&nam.nom&&nam.nom!==sig&&!fija?'<span>'+vipEsc(nam.nom)+'</span>':""].filter(Boolean).join("");
  return '<article class="rx-card '+(rxAlert(p,k)?(st.final||rxGrupoFuera(p,k)||p.vip_revision?.[k]?.coincide===false?"":"rx-vip"):(rxObs(p,k)||rxSeguible(p,k))?"rx-observa":"")+'" data-rx-index="'+id+'" data-rx-market="'+k+'">'+
  '<div class="rx-main"><div class="rb-match"><div class="rx-top"><div><div class="rx-teams">'+vipEsc(p.local)+' vs '+vipEsc(p.visitante)+'</div><div class="rx-meta">'+vipEsc(p.liga||"")+' · '+dia+(hh?" · "+hh:"")+score+'</div></div>'+rbEtiquetaMotor(p,k,st)+'</div>'+rbFiltroLinea(p,k)+
- (plan?sieteFicha(p,k):"")+'<div class="rb-signal"><span class="rb-signal-name">'+vipEsc(elig)+'</span></div>'+historialGrupo+(grupoAlerta&&sig!==grupoAlerta?'<div class="rb-record">Señal actual: <b>'+vipEsc(sig)+'</b>'+(hist?' · '+hist:"")+'</div>':hist?'<div class="rb-record">'+hist+'</div>':"")+
- (context?'<div class="rb-context">'+context+'</div>':"")+
+ (plan?sieteFicha(p,k):"")+'<div class="rb-signal"><span class="rb-signal-name">'+vipEsc(elig)+'</span></div>'+(fija&&grupoAlerta?'<div class="rb-record">Grupo de la alerta · '+vipEsc(grupoAlerta)+'</div>':"")+historialGrupo+(!fija&&grupoAlerta&&sig!==grupoAlerta?'<div class="rb-record">Señal actual: <b>'+vipEsc(sig)+'</b>'+(hist?' · '+hist:"")+'</div>':hist?'<div class="rb-record">'+hist+'</div>':"")+
+ rfMovimiento(p,k)+(context?'<div class="rb-context">'+context+'</div>':"")+
  (d3?'<div class="rb-record" data-v3-line style="color:var(--amber)">'+vipEsc(v3Linea(p,k,manual))+'</div>':"")+contextoAlerta+'</div>'+
  '<div class="rx-scoregrid"><div class="rx-metric"><small>Prob. deportiva</small><strong>'+pctVisual(v.shown)+'</strong></div>'+
  '<div class="rx-metric"><small data-rx-qlabel>'+(manual?"Cuota ingresada":k==="combo"?"Cuota estimada":maxima?"Máx. observada":"Cuota referencia")+'</small><strong data-rx-q>'+rxFmt(manual??maxima??ref)+'</strong><small data-rx-ref>'+((manual||maxima)&&ref?"Ref. "+rxFmt(ref):"")+'</small></div>'+
  '<div class="rx-metric"><small data-rx-vtitle>'+(qc?"VE teórico":"VE deportivo")+'</small><strong data-rx-ve class="'+v3Color(d3,ev)+'">'+rxSigned(ev)+'</strong><small data-rx-vlabel>'+(qc?"Previa "+rxFmt(qc):ev==null?(v.prob==null?"Sin prob. deportiva":v3Ausente(k,d3)||(!d3?.live&&d3)?"Sin revisión activa":k==="combo"?"Falta cuota directa":ref?"Sin oferta reciente":"Falta cuota"):"Equilibrio "+rxFmt(rxMin(v.prob)))+'</small></div></div>'+
  (stats?'<div class="rx-stats">'+stats+'</div>':"")+(mini?'<div class="rx-profileline">Perfil similar: '+mini+' <span title="Auditoría retrospectiva fija hasta 20 de diciembre">(al 20/12)</span></div>':"")+
- '</div>'+rxPrioridadFicha(prioritarias,k)+rrLigaFicha(p,k)+rgDetalles(p,k)+rrCoincidencias(p,k)+rxDetail(p,k,cs)+'</article>';
+ '</div>'+rfRachas(p,k)+rxPrioridadFicha(prioritarias,k)+rrLigaFicha(p,k)+rgDetalles(p,k)+rrCoincidencias(p,k)+rxDetail(p,k,cs)+'</article>';
 }
 function rxManual(el,actualizando=false){
  const card=el.closest(".rx-card"),p=PICKS_DIA[Number(card.dataset.rxIndex)],k=card.dataset.rxMarket;
@@ -4661,7 +4755,7 @@ function sieteExportar(btn){
   const a=v3Leer(),o={};
   for(const p of DATA.picks_hoy){
    if(!v3Vigente(p,"combo",DATA))continue;
-   const conSenal=[p.motivo_combo,...String(p.motivos_combo_todos||"").split("|")].some(t=>t&&!stIgnorar.has(t)&&! /^(ninguno|candado|—)/.test(t));
+   const conSenal=[rfClave(p,"combo"),p.motivo_combo,...String(p.motivos_combo_todos||"").split("|")].some(t=>t&&!stIgnorar.has(t)&&! /^(ninguno|candado|—)/.test(t));
    if(!conSenal&&!sieteFilas(p,"combo").some(([,e])=>e.vigente&&!e.q))continue;
    const x=a[p.v3.id+".combo"];
    if(x&&Number.isFinite(x.q)&&x.q>1&&x.q<=100&&Date.parse(x.cap)<Date.parse(p.v3.inicio)&&x.ini===p.v3.inicio)o[p.v3.id]=x.q;
@@ -4925,7 +5019,8 @@ function amSenalCif(mk, t){
 }
 function amTags(p, mkKey){
   const cols = {btts: ["motivo_btts", "motivos_btts_todos"], combo: ["motivo_combo", "motivos_combo_todos"], o25: ["motivo_o25", "motivos_o25_todos"]}[mkKey];
-  const out = [];
+  const fija = rfEvento(p,mkKey);
+  const out = fija?[fija.clave]:[];
   cols.forEach(c => String(p[c] || "").split("|").forEach(t => { t = t.trim(); if(t && !/^ninguno|^candado_sin_cuota/.test(t) && !out.includes(t)) out.push(t); }));
   return out;
 }
@@ -4933,7 +5028,7 @@ function amTodosHtml(data, fechaSel, diaTxt){
   const P = (data.picks_hoy || []).filter(p => p.america && String(p.fecha_partido || p.fecha).slice(0, 10) === fechaSel);
   if(!P.length) return `<div class="vip-pick-vacio">No hay partidos de América cargados ${diaTxt}.</div>`;
   const MKN = {btts: "BTTS", combo: "Combinada", o25: "Over 2.5"};
-  const principal = p => { const t = amTags(p, "btts"); return t.length ? amSenalCif("BTTS", p.motivo_btts && t.includes(p.motivo_btts) ? p.motivo_btts : t[0]) : null; };
+  const principal = p => { const t = amTags(p, "btts"); return t.length ? amSenalCif("BTTS", t[0]) : null; };
   const conS = P.filter(p => amTags(p, "btts").length), sinS = P.filter(p => !amTags(p, "btts").length);
   const clave = p => { const c = principal(p); return c ? (c.roi != null ? c.roi : -999) : -9999; };
   conS.sort((a, b) => clave(b) - clave(a));
@@ -4941,8 +5036,8 @@ function amTodosHtml(data, fechaSel, diaTxt){
     return `<div style="font-size:12px;line-height:1.5;margin-top:4px;">${ppal ? "🎯 " : "• "}<b${ppal ? "" : ' style="font-weight:600;"'}>${vipEsc(ccNombre(MKN[mk], t))}</b>${ppal ? ' <span class="vip-dim">(señal principal)</span>' : ""}<br><span style="padding-left:14px;display:inline-block;">${c.txt}</span></div>`; };
   const tarjeta = p => {
     const tb = amTags(p, "btts"), tc = amTags(p, "combo"), to = amTags(p, "o25");
-    const ppal = p.motivo_btts && tb.includes(p.motivo_btts) ? p.motivo_btts : tb[0];
-    const res = p.resultado_btts, cu = Number(p.cuota_btts_actual || p.cuota_btts);
+    const ppal = tb[0];
+    const res = p.resultado_btts, cu = rxRefQ(p,"btts");
     const jugar = p.nivel_final === "JUGAR";
     const vip = p.vip_grupo != null && p.vip_grupo !== "x";
     const otras = (tc.length || to.length) ? `<div class="detalle-fijo" style="margin-top:6px;"><b>Otras señales: ${tc.length ? `Combinada (${tc.length})` : ""}${tc.length && to.length ? " · " : ""}${to.length ? `Over 2.5 (${to.length})` : ""}</b>${tc.map((t, i) => lineaSen("combo", t, false)).join("")}${to.map(t => lineaSen("o25", t, false)).join("")}</div>` : "";
@@ -4953,7 +5048,7 @@ function amTodosHtml(data, fechaSel, diaTxt){
         <span class="vip-chip ${jugar ? "fuerte" : "gris"}">Motor BTTS: ${jugar ? "JUGAR" : "EVITAR"}</span>${vip ? `<span class="vip-chip" style="border-color:var(--win);color:var(--win);">💎 VIP · ${vipEsc(((((data.vip_btts || {}).niveles || {}).grupos || {})[String(p.vip_grupo)] || {}).nombre || "grupo " + p.vip_grupo)}</span>` : ""}${p.alerta_btts ? '<span class="vip-chip fuerte">📨 enviado</span>' : ""}</div>
       ${tb.length ? lineaSen("btts", ppal, true) + (tb.length > 1 ? `<div class="detalle-fijo" style="margin-top:4px;"><b>+${tb.length - 1} ${tb.length === 2 ? "señal más" : "señales más"} de Ambos Marcan</b>${tb.filter(t => t !== ppal).map(t => lineaSen("btts", t, false)).join("")}</div>` : "")
                   : `<div class="vip-dim" style="font-size:12px;margin-top:6px;">Sin señal de Ambos Marcan.</div>`}
-      ${otras}</div>
+      ${rfMovimiento(p,"btts")}${rfRachas(p,"btts")}${otras}</div>
       <div class="conf-tier"><div class="conf-tier-val">${res === true ? "✅" : (res === false ? "❌" : "⏳")}</div><div class="conf-cuota">BTTS ${isFinite(cu) && cu > 1 ? cu.toFixed(2) : "—"}</div></div>
       <div class="conf-prob">${ladoProb(p,"btts")}</div></div>`;
   };
@@ -8430,7 +8525,7 @@ function rrLigaFicha(p,k){
  const d=DATA,m=RR_MK[k], dia=String(p.fecha_partido||p.fecha||"").slice(0,10);
  if(!rrValida(d)||p.copa_liga===true||p.copa_liga===1||p.copa_liga==="True")return "";
  const tags=new Set(String(p["motivos_"+k+"_todos"]||"").split("|").map(x=>x.trim()).filter(Boolean));
- if(p["motivo_"+k])tags.add(p["motivo_"+k]);
+ if(p["motivo_"+k])tags.add(p["motivo_"+k]);if(rfEvento(p,k))tags.add(rfClave(p,k));
  const L=(d.rendimiento_real.perfiles_liga||[]).filter(x=>x.mercado===m&&dia>=x.desde&&rrLigaNorm(x.liga)===rrLigaNorm(p.liga)&&tags.has(x.senal)).sort(rrComparar);
  if(!L.length)return "";
  return '<div class="rg-details" style="padding:8px 16px;border-left:2px solid var(--amber);margin:5px 0"><b style="color:var(--amber)">Liga en seguimiento · '+L.length+' perfil'+(L.length>1?'es':'')+'</b>'+L.map(x=>'<div class="rg-row">'+vipEsc(nombreCortoSenal(k==="combo"?ETIQUETAS_COMBO:ETIQUETAS_BTTS,x.senal))+' · desde '+vipEsc(x.desde)+' · '+(x.n?x.n+' p. · '+rrPct(x.acierto)+' acierto · ROI '+rrRoi(x.roi)+(x.precio==="estimado"?' est.':''):'sin partidos liquidados')+' · '+vipEsc(x.estado)+'</div>').join("")+'<div class="rg-caption">Registro desde el alta del perfil · no modifica el VIP.</div></div>';
@@ -8554,7 +8649,7 @@ function stFilas(d,m,fuente){
   const faltantes=new Set();
   for(const p of d.picks_hoy||[]){
    const k=RR_KEY[m];
-   const t=k==="no"?p.no_btts||[]:[p["motivo_"+k],...String(p["motivos_"+k+"_todos"]||"").split("|")];
+   const t=k==="no"?p.no_btts||[]:[rfClave(p,k),p["motivo_"+k],...String(p["motivos_"+k+"_todos"]||"").split("|")];
    for(const s of t)if(s&&!/^(ninguno|candado|—)/.test(s)&&!stIgnorar.has(s)&&!statsVerificada(d,m,s))faltantes.add(s);
   }
   for(const clave of faltantes)out.push({clave,mercado:m,tipo:"previa",n:0,ganados:0,con:0,roi:null});
@@ -8668,8 +8763,8 @@ function stPanel(d,fijo=null){
 
 function rrRegistro(d,m,s){return rrValida(d)?d.rendimiento_real.senales?.[m]?.[s]||null:null;}
 function rrCoincidencias(p,k){
- const m=RR_MK[k],s0=p["motivo_"+k];
- const a=[...new Set(String(p["motivos_"+k+"_todos"]||"").split("|").map(v=>v.trim()))].filter(s=>s&&s!==s0&&!stIgnorar.has(s)&&! /^(ninguno|candado)/.test(s)).map(s=>({s,z:statsVerificada(DATA,m,s)}));
+ const m=RR_MK[k],s0=rfClave(p,k),fija=rfEvento(p,k);
+ const a=[...new Set([...(fija?[p["motivo_"+k]]:[]),...String(p["motivos_"+k+"_todos"]||"").split("|").map(v=>v.trim())])].filter(s=>s&&s!==s0&&!stIgnorar.has(s)&&! /^(ninguno|candado)/.test(s)).map(s=>({s,z:statsVerificada(DATA,m,s)}));
  if(!a.length)return "";
  a.sort((x,y)=>ordenFirme(x.z,y.z));
  return '<details class="rg-details"><summary>Otras señales del partido · '+a.length+'</summary><div class="rg-body">'+a.map(({s,z})=>'<div class="rg-row st-otra"><b>'+vipEsc(nombreSenalComun(DATA,m,s))+'</b>'+stEnlace(k,s)+'</div>').join("")+'</div></details>';
@@ -8754,7 +8849,7 @@ function ordenComparar(a,ka,b,kb){
  const dif=ordenVisible(pb)-ordenVisible(pa);
  if(dif)return dif;
  const registro=(p,k)=>{
-   const id=p["motivo_"+k],m=RR_MK[k];
+   const id=rfClave(p,k),m=RR_MK[k];
    if(!m||!DATA||typeof statsVerificada!=="function")return null;
    const primera=statsVerificada(DATA,m,id);
    if(primera?.n)return primera;
@@ -8810,7 +8905,7 @@ function radarEstado(z,periodo=false){
 }
 function radarFicha(p,k,lista){
  if(p.copa_liga===true||p.copa_liga===1||p.copa_liga==="True")return [];
- const tags=new Set([p["motivo_"+k],...String(p["motivos_"+k+"_todos"]||"").split("|").map(x=>x.trim())]);
+ const tags=new Set([rfClave(p,k),p["motivo_"+k],...String(p["motivos_"+k+"_todos"]||"").split("|").map(x=>x.trim())]);
  return lista.filter(z=>tags.has(z.clave));
 }
 function radarDetalle(d,z){
@@ -8898,7 +8993,7 @@ function rrPartidos(picks,k){
  if(!rows.length)return '<div class="empty">Sin partidos en esta vista.</div>';
  if(k==="btts"||k==="combo")return '<div class="rx-list">'+rows.map(p=>rxCard(p,k,[])).join("")+'</div>';
  return '<div class="match-list">'+rows.map(p=>{
-  const q=k==="no"?p.cuota_btts_no:k==="ht15"?p.cuota_ht_over15:k==="ht05"?p.cuota_ht_over05:p["cuota_"+k];
+  const q=k==="no"?p.cuota_btts_no:k==="ht15"?p.cuota_ht_over15:rfEvento(p,k)?rxRefQ(p,k):k==="ht05"?p.cuota_ht_over05:p["cuota_"+k];
   const r=resultadoDe(p,k);
   const obs=k==="no"?(p.no_btts||[]).map(s=>DATA.no_btts?.reglas?.find(x=>x.clave===s)).filter(Boolean):[];
   const obsHtml=obs.length?'<details class="rg-details"><summary>Señales de Ambos NO marcan · '+obs.length+'</summary>'+[...obs].sort((a,b)=>ordenFirme(statsVerificada(DATA,"BTTS NO",a.clave),statsVerificada(DATA,"BTTS NO",b.clave))).map(x=>'<div class="rg-row st-otra"><b>'+vipEsc(nombreSenalComun(DATA,"BTTS NO",x.clave))+'</b>'+stEnlace("no",x.clave)+'</div>').join("")+'</details>':"";
@@ -8945,7 +9040,7 @@ function rrObservacionesDia(d,picks,k,soloPrioridad){
 }
 function rrCuota(d,picks,k){
  const mk=RR_MK[k],A=rrRows(d).filter(z=>z.mercado===mk&&z.n>=30&&rrNum(z.equilibrio)&&z.tipo==="senal");
- const m=p=>p["motivo_"+k], q=p=>k==="combo"?revQ(p.cuota_combo_est):revQ(p["cuota_"+k]);
+ const m=p=>rfClave(p,k), q=p=>k==="combo"?revQ(p.cuota_combo_est):rfEvento(p,k)?rxRefQ(p,k):revQ(p["cuota_"+k]);
  const rec=new Map(A.map(z=>[z.clave,z]));
  const L=picks.map(p=>({p,z:rec.get(m(p)),q:q(p)})).filter(x=>x.z&&x.q).sort((a,b)=>ordenPartido(k)(a.p,b.p));
  return '<section><p class="section-title">Cuota mínima · equilibrio teórico desde alta</p><p class="vip-dim">Solo muestra señales con 30+ resultados desde el alta. El equilibrio no equivale a rentabilidad observada a una cuota mayor. La prueba del umbral requiere un precio capturado antes del partido y se mide por separado.</p>'+
